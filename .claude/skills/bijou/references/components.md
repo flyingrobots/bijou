@@ -1,7 +1,8 @@
 # Components: which one, when, and how
 
-Authority: the component-family guidance (`docs/design-system/component-families.md`, read it in bounded chunks with
-`node --import tsx scripts/read-documentation.ts docs/design-system/component-families.md START LIMIT`). Live
+Authority: the component-family guidance (`docs/design-system/component-families.md`, an archived source: read it in
+bounded chunks with `node --import tsx scripts/read-documentation.ts docs/design-system/component-families.md START
+LIMIT`). A parsed copy of the 37 families is `examples/components/generated/component-families.json`. Live
 examples of every variant in every mode: `npm run components`. Sources: `packages/bijou/src/core/components/`,
 `packages/bijou/src/core/forms/`, `packages/bijou-tui/src`.
 
@@ -44,7 +45,8 @@ Format: **Family** `functions` [ownership]: use when / avoid when / content / lo
     process (use `stepper()`) / title is the outcome; short step titles with honest status; one imperative next
     action / pipe lowers to indented sections and a labelled next action.
 12. **Inspector panels** `inspector()` [core]: a calm side summary of the current selection / a recommendation or an
-    alert / the selection outranks supporting copy.
+    alert / the selection outranks supporting copy. Related: `inspectorDrawer()` [TUI] puts inspector content in a
+    shell-owned drawer overlay; `preferenceListSurface()` [core] renders settings-style rows (toggles as `☑`/`☐`).
 13. **Formatted documents** `markdown()` [core]: bounded help, reference, release notes / deep navigation or layout
     / scannable headings; move to `pager` once it becomes reading.
 14. **Linked destinations** `hyperlink()` [core]: the destination matters / untrusted targets or app actions /
@@ -92,15 +94,35 @@ Format: **Family** `functions` [ownership]: use when / avoid when / content / lo
 33. **Notification system** `pushNotification()`, `dismissNotification()`, `tickNotifications()`,
     `renderNotificationStack()`, `renderNotificationHistory()`: messaging as a system with history / the user must
     stop and decide (use a modal).
-34. **App shell** `createFramedApp()`, `statusBar()`, `commandPalette()`: multiple views, overlays, navigation / one
-    screen. The palette groups actions and navigation by intent; events go to notifications, not the status rail.
-35. **Keybinding help** `createKeyMap()`, `helpView()`, `helpShort()`, `helpFor()`: discoverable shortcuts / help
-    that only restates visible labels.
-36. **Workspace layout** `splitPane()`, `grid()`, `flex()`, `vstack()`, `hstack()`, `place()` and `*Surface` forms:
+34. **App shell** `createFramedApp()`, `statusBar()`, `statusBarSurface()`, `commandPalette()`,
+    `commandPaletteSurface()`: multiple views, overlays, navigation / one screen. The palette groups actions and
+    navigation by intent; events go to notifications, not the status rail.
+35. **Keybinding help** `createKeyMap()`, `helpView()`, `helpShort()`, `helpFor()`, and `helpViewSurface()`,
+    `helpShortSurface()`, `helpForSurface()`: discoverable shortcuts / help that only restates visible labels.
+36. **Workspace layout** `splitPane()`, `grid()`, `flex()`, `vstack()`, `hstack()`, `place()` and their Surface forms
+    (`splitPaneSurface()`, `gridSurface()`, `flexSurface()`, `vstackSurface()`, `hstackSurface()`, `placeSurface()`):
     spatial arrangement helps / a sequential flow is clearer. Pipe gives a sensible sequential order.
 37. **Data visualization** `sparkline()`, `brailleChartSurface()`, `statsPanelSurface()`, `perfOverlaySurface()`
     [core], plus `@flyingrobots/bijou/viz`: trends at a glance / precision (use a table) / pass `min`/`max` when
     comparing; accessible speaks the trend.
+
+## Exported Components outside the family guidance
+
+These are exported and documented in source, but no family entry names them. Prefer a family Component when one
+fits.
+
+- `note({ message, title? })` [core, forms]: a display-only step in a `group()` or `wizard()` flow; resolves to
+  `undefined`. Pipe and accessible print `Note: {message}`.
+- `constrain(content, { maxWidth?, maxHeight? })` [core]: clips a multiline string with an ellipsis in `interactive`
+  and `static`; `pipe` and `accessible` pass the content through unchanged.
+- `timer(ms)`, `createTimer({ duration, ... })`, `createStopwatch()` [core]: a formatted time, a live countdown, a
+  live count-up. Accessible output reads `2 minutes, 30 seconds`; pipe prints `02:30`.
+- `withHiddenCursor(io, fn)` and `cursorGuard(io)` [core]: hide the cursor for the length of `fn` and always restore
+  it.
+- `proseSurface(text, { width })` and `contentSurface(text)` [TUI]: bring wrapped prose or preformatted text onto the
+  Surface path.
+- Developer overlays [TUI]: `layoutInspectorOverlay()`, `focusMapSurface()`, `inputRoutingInspectorSurface()`,
+  `surfaceDiffSurface()`, `debugOverlay()` (composites `perfOverlaySurface()`), `renderFramePerfHudOverlay()`.
 
 ## Choosing between look-alikes
 
@@ -136,5 +158,6 @@ Format: **Family** `functions` [ownership]: use when / avoid when / content / lo
   `confirm({ title, defaultValue? })`: all return Promises.
 - Overlays return `Overlay { content, surface?, row, col }`: `modal({ body, screenWidth, screenHeight, title?, hint? })`,
   `drawer({ content, anchor, width|height, screenWidth, screenHeight })`, `toast({ message, variant?, anchor? })`
-  (no warning variant), `tooltip({ content, row, col, direction? })`.
+  (variants `success`, `error`, `info`; no warning variant), `tooltip({ content, row, col, direction? })`.
+  `toast()` and `tooltip()` also require `screenWidth` and `screenHeight`; `drawer()` defaults `anchor` to the right edge.
 - Notifications: `pushNotification(state, { title, message?, variant?, tone?, durationMs?, placement?, action? }, nowMs)`.

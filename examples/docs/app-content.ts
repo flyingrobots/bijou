@@ -41,16 +41,13 @@ export const PACKAGE_TEXT = Object.freeze({
   node: readMarkdownDocExcerpt('../../packages/bijou-node/README.md', [
     '## Install',
   ]),
-  tui: readMarkdownDocExcerpt('../../packages/bijou-tui/README.md', [
-    '## Installation',
-  ]),
+  // The bijou-tui and create-bijou-tui-app guides show the whole README; their
+  // translations under content/i18n translate the whole README too.
+  tui: readMarkdownDoc('../../packages/bijou-tui/README.md'),
   app: readMarkdownDocExcerpt('../../packages/bijou-tui-app/README.md', [
     '## Quick Scaffold',
   ]),
-  create: readMarkdownDocExcerpt(
-    '../../packages/create-bijou-tui-app/README.md',
-    ['## Flags'],
-  ),
+  create: readMarkdownDoc('../../packages/create-bijou-tui-app/README.md'),
   i18n: readMarkdownDoc('../../packages/bijou-i18n/README.md'),
   tools: readMarkdownDoc('../../packages/bijou-i18n-tools/README.md'),
   toolsNode: readMarkdownDoc(

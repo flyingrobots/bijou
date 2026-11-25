@@ -20,7 +20,7 @@ Bijou caches layout trees and rect calculations to optimize input routing and re
 import { createRuntimeRetainedLayouts, retainRuntimeLayout, invalidateRuntimeLayouts } from '@flyingrobots/bijou-tui';
 ```
 
-Read [docs/strategy/layout-localization-pipeline.md](../../docs/book/bijou-designs.pdf#page=218)
+Read the historical record [Layout Localization Pipeline (R24)](../../docs/book/bijou-designs.pdf#page=218)
 alongside this section so retained-layout work does not get confused with the
 runtime's separate localization handoff from author coordinates into a local
 paint root.
@@ -34,12 +34,18 @@ import { routeRuntimeInput, hitTestRuntimeLayout } from '@flyingrobots/bijou-tui
 ## Programmable Pipeline
 
 The render path is composed of five stages:
-1. **Layout**: Resolve node dimensions and positions.
-2. **Paint**: Rasterize components into surface buffers.
-3. **Post-Process**: Apply global effects (e.g., shaders, grayscale).
-4. **Diff**: Compute the minimal ANSI delta between front and back buffers, or
-   hand both buffers to a [Surface presenter](#surface-presenters).
-5. **Output**: Write the diff buffer to the terminal.
+1. **Layout** (`'Layout'`): Call `view()`, resolve node dimensions and
+   positions, run `motion()` and, when `css` is set, BCSS.
+2. **Paint** (`'Paint'`): Rasterize components into the target Surface.
+3. **Post-Process** (`'PostProcess'`): Apply global effects (e.g., shaders,
+   grayscale). The runtime installs nothing here by default.
+4. **Diff** (`'Diff'`): Compute the minimal ANSI delta between the current
+   and target Surfaces and write it to `ctx.io`, or hand both Surfaces to a
+   [Surface presenter](#surface-presenters).
+5. **Output** (`'Output'`): Adopt the target Surface as the current frame.
+
+Middleware that `configurePipeline` adds to a stage runs after the built-in
+middleware of that stage.
 
 For the specific `LayoutNode` handoff between localization and paint, use the
 dedicated [layout localization pipeline note](../../docs/book/bijou-designs.pdf#page=218).
@@ -47,10 +53,12 @@ dedicated [layout localization pipeline note](../../docs/book/bijou-designs.pdf#
 ### Custom Middleware
 Extend the pipeline via `options.configurePipeline` in `run()`:
 ```typescript
-run(app, {
+import { grayscaleFilter, run } from '@flyingrobots/bijou-tui';
+
+await run(app, {
   configurePipeline: (p) => {
-    p.use('PostProcess', grayscaleMiddleware());
-  }
+    p.use('PostProcess', grayscaleFilter());
+  },
 });
 ```
 
@@ -139,14 +147,32 @@ window title. The runtime sends none of these to a presenter.
 
 ## Transition Shaders
 
-Shaders provide per-cell control over page-to-page movement:
-```typescript
-import { createFramedApp, type TransitionShaderFn } from '@flyingrobots/bijou-tui';
+A framed app animates page changes with `transition`. Pass a built-in name,
+such as `'wipe'`, `'dissolve'` or `'melt'`, or a `TransitionShaderFn`. The
+shader runs once per cell per frame and returns whether that cell shows the
+next page:
+This example is illustrative: `pages` comes from your application.
 
-const myShader: TransitionShaderFn = ({ progress, x, width, ctx }) => {
-  // Return showNext, overrideCell, or overrideChar based on progress.
-};
+```typescript
+import { chain, createFramedApp, wipe, type TransitionShaderFn } from '@flyingrobots/bijou-tui';
+
+// Reveal the next page from the center column outward.
+const fromCenter: TransitionShaderFn = ({ x, width, progress }) => ({
+  showNext: Math.abs(x - width / 2) / (width / 2) < progress,
+});
+
+const app = createFramedApp({
+  pages,
+  transition: chain(wipe('left'), fromCenter),
+  transitionDuration: 400,
+});
 ```
+
+A shader can also return `overrideChar` or `overrideCell` to draw a cell of
+its own, with `overrideRole: 'marker'` for positional marks such as a cursor.
+The built-in names, the parameterized factories, and the `reverse`, `chain`
+and `overlay` combinators are listed in
+[API.md](./API.md#page-transitions).
 
 For canvas-style shader authoring, `@flyingrobots/bijou-tui` now re-exports the
 core types that usually travel with the API:
@@ -222,9 +248,13 @@ const asciiGlyph = fitCellGlyph([1, 1, 1, 1, 0, 0, 0, 0], { mode: 'ascii' });
 
 ## Advanced Logic
 
-- **Event Bus Middleware**: Intercept or transform every message in the system.
-- **Command Capabilities**: Access the system clock and pulse from within `Cmd`.
-- **Worker Runtime Seams**: Map main-thread input to off-thread logic.
+- **Event bus middleware**: `run(app, { middlewares })` installs
+  `(msg, next) => void` functions that see every message before `update()`.
+  A middleware can pass a changed message to `next`, or drop it by not
+  calling `next`.
+- **Command capabilities**: a `Cmd` receives `emit` and a capabilities object
+  with `onPulse(handler)`, `sleep(ms)`, `defer()` and
+  `now()`.
 
 ## Motion Keys
 
@@ -309,6 +339,7 @@ feature events. `createInputActionMap()` then maps one or more feature events to
 an app or shell action.
 
 ```typescript
+import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -320,7 +351,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const inputEvent = recognizer.observeKey(keyMsg, ctx.runtime.clock.now());
+const inputEvent = recognizer.observeKey(keyMsg, resolveClock(ctx).now());
 const action = actions.handle(inputEvent);
 ```
 
@@ -437,8 +468,12 @@ The runtime crash surface shows:
 - the last stable model snapshot when it can be serialized
 - an explicit `Press Enter to exit.` prompt
 
-This is a developer-facing post-mortem path, not a recovery system. The runtime
-still rethrows the original failure after the user dismisses the surface.
+When stdin is not a TTY, the surface says
+`Stdin is not interactive; exiting automatically.` and the runtime shuts down
+without waiting. The runtime also writes the error to the context error port.
+
+This is a developer-facing post-mortem path, not a recovery system. `run()`
+rejects with the original failure after the user dismisses the surface.
 
 With a [Surface presenter](#surface-presenters), the runtime passes the crash
 Surface to `present()` instead of writing it to the terminal.
@@ -493,7 +528,7 @@ projection.helpSource;        // what the help overlay should explain right now
 ```
 
 Keep this boundary narrow:
-- pages own `workspace` and `page-modal` metadata
+- pages own `workspace`, `context-drawer` and `page-modal` metadata; a `context-drawer` entry names a `paneId` and is active only while that pane has focus
 - pages may emit transient shell notifications via `notify(...)`, but the frame still owns notification state/history
 - the frame still owns shell layers like settings, help, notifications, and quit confirm
 - agents should inspect `projectFrameControls()` instead of reverse-engineering rendered chrome

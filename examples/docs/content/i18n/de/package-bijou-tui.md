@@ -25,8 +25,8 @@ npm install @flyingrobots/bijou @flyingrobots/bijou-node @flyingrobots/bijou-tui
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
-import { createSubAppAdapter, mount, type App } from '@flyingrobots/bijou-tui';
-import { createSurface } from '@flyingrobots/bijou';
+import { createSubAppAdapter, mount, type App, type ViewOutput } from '@flyingrobots/bijou-tui';
+import { createSurface, type Surface } from '@flyingrobots/bijou';
 
 type ChildMsg = { type: 'tick' };
 type ParentModel = {
@@ -53,22 +53,33 @@ const mapRight = createSubAppAdapter<ParentMsg, ChildMsg>({
   tick: (msg) => ({ type: 'right', msg }),
 });
 
+// mount() returns the child's view output, a Surface or a LayoutNode.
+// This child always returns a Surface.
+function asSurface(view: ViewOutput): Surface {
+  if ('rect' in view) throw new Error('expected a Surface');
+  return view;
+}
+
 const app: App<ParentModel, ParentMsg> = {
   init: () => [{ left: { count: 0 }, right: { count: 0 } }, []],
   update: (msg, model) => [model, []],
   view: (model) => {
     const [left] = mount(childApp, { model: model.left, onMsg: mapLeft });
     const [right] = mount(childApp, { model: model.right, onMsg: mapRight });
-    
+
     const screen = createSurface(80, 24);
-    screen.blit(left, 0, 0);
-    screen.blit(right, 40, 0);
+    screen.blit(asSurface(left), 0, 0);
+    screen.blit(asSurface(right), 40, 0);
     return screen;
   }
 };
 
 await startApp(app);
 ```
+
+`mount()` rendert nur: Seine Befehlsliste ist immer leer. Verwende
+`initSubApp()` und `updateSubApp()` in `init()` und `update()` der Eltern-App,
+um die Befehle der Kind-App auszuführen und ihre Nachrichten auf die Eltern-App abzubilden.
 
 Für Node-Hosts ist `startApp()` der bevorzugte Weg zur ersten App. Greife zu
 `run(app, { ctx })`, wenn der Host die Kontexterzeugung explizit selbst übernimmt.
@@ -112,6 +123,10 @@ Wähle die Familie anhand der Interaktionssemantik.
 - **`splitPane()`**: Dynamischer Vergleich von Haupt- und Nebenkontext.
 - **`grid()`**: Stabile Bereiche, die gleichzeitig sichtbar sind.
 - **`viewport()`**: Die kanonische Scroll-Maske für reichhaltige Komposition.
+- **`findKeyBindingConflicts()`** / **`describeKeyBindingConflict()`**: Melden
+  Tastenkombinationen, die mehr als einmal beansprucht werden, innerhalb einer
+  Keymap oder über eine Seite und ihren Rahmen hinweg, und nennen die Belegung,
+  die zur Laufzeit gewinnt. Deaktivierte Belegungen werden ebenfalls gemeldet.
 
 Auch für gerahmte Shells können Node-Hosts `startApp(app)` bevorzugen: Der gehostete
 Node-Bootstrap delegiert automatisch an selbstlaufende gerahmte Apps. Nutze den
@@ -132,6 +147,27 @@ die gemeinsame Laufzeitschleife erledigt weiterhin die Schwerarbeit, und die Tel
 bleibt für die shell-eigene Oberfläche am Frame-Modell angehängt. Für Node-gehostete
 Apps bleibt `startApp(app)` der Standard-Bootstrap.
 
+## Laufzeitoptionen
+
+`run(app, options)` akzeptiert diese Optionen. [API.md](./API.md#running-an-app)
+enthält die vollständige Tabelle.
+
+| Option | Standard | Zweck |
+| --- | --- | --- |
+| `ctx` | Standardkontext | Der `BijouContext` für I/O, Styling und Modus. |
+| `altScreen`, `hideCursor` | `true`, `true` | Alternativer Bildschirm, verborgener Cursor und kein Zeilenumbruch. Die Laufzeit wendet alle drei an, wenn eine der beiden Optionen `true` ist; setze beide auf `false`, um sie zu überspringen. |
+| `mouse` | `false` | SGR-Mauseingabe im Modus `drag`. |
+| `mouseMode` | keiner | `'press'`, `'drag'` oder `'any'`; das Setzen aktiviert die Mauseingabe. |
+| `middlewares` | keine | Middleware für den Event-Bus, `(msg, next) => void`. |
+| `configurePipeline` | keine | Fügt Middleware zur Render-Pipeline hinzu. |
+| `surfaceBudget` | keines | Nicht fatale Warnungen zu Surface- und Timing-Budgets. |
+| `commandBackpressureThreshold` | `1000` | Warnschwelle für ausstehende Befehle; `0` deaktiviert sie. |
+| `css` | keines | Ein BCSS-Stylesheet als String. |
+| `presenter` | keiner | Ein `SurfacePresenter` für einen Host, der kein Terminal ist. |
+
+In den Modi `static`, `pipe` und `accessible` schreibt `run()` die erste
+`view()`-Ausgabe einmal und kehrt zurück, ohne die Befehle aus `init()` auszuführen.
+
 ## Laufzeitdiagnose
 
 Der EventBus stellt Fakten zur Befehlswarteschlange über `getCommandDiagnostics()` bereit.
@@ -143,6 +179,33 @@ Middleware der Render-Pipeline ist per Vertrag synchron. Gibt eine Middleware ei
 Promise zurück, meldet Bijou eine Pipeline-Diagnose, lässt den aktuellen Frame weiterlaufen
 und ignoriert jede verspätete `next()`-Fortsetzung, damit die Reihenfolge der Stufen
 deterministisch bleibt.
+
+## Semantic-Scene-Apps
+
+Eine `SemanticSceneApp` ist eine `App`, die ihr Modell zusätzlich mit
+`viewScene()` auf eine `ui-scene-ir/1`-Szene projiziert und mit
+`dispatchAction()` eine deklarierte Aktion auf eine Nachricht abbildet.
+`createSemanticSceneController()` führt eine solche App ohne Terminal und ohne
+DOM aus: Er validiert jede Szene, löst nur Aktions-IDs aus, die die aktuelle
+Szene deklariert, und schickt jede Nachricht über den EventBus an `update()`.
+`run()` verwendet diesen Vertrag nicht.
+
+Siehe den
+[Vertrag für Semantic-Scene-Apps](../../docs/topics/semantic-scene-app/README.md).
+
+## Hosts, die keine Terminals sind
+
+`SurfacePresenter` ist eine synchrone Schnittstelle für einen Host, der Frames
+selbst zeichnet, etwa ein Browser-Canvas. Übergib einen an `run()` als
+`RunOptions.presenter`. Im Modus `interactive` ruft die Laufzeit dann
+`enter?()`, `present(current, target, ctx)`, `onResize?(cols, rows)` und
+`exit?()` auf und schreibt keine Frame-, Bildschirm-, Cursor- oder Maus-Bytes
+nach `ctx.io`. `present()` muss lesen, was es braucht, bevor es zurückkehrt,
+denn die Laufzeit verwendet beide Surfaces wieder. Ein Lauf ohne Presenter
+bleibt unverändert, und die Ausgaben `static`, `pipe` und `accessible`
+ignorieren ihn. Der Vertrag umfasst weder ein Overlay für den Hardware-Cursor
+noch OSC-8-Hyperlinks oder einen Fenstertitel. Das Workspace-Paket
+`@flyingrobots/bijou-web` nutzt ihn in `mountBijouCanvas()`.
 
 ## Animation
 
@@ -324,6 +387,7 @@ wie `press`, `held`, `release`, `tap`, `double-tap` und
 `long-press` mit und lässt Apps eigene Ereignistyp-Strings angeben.
 
 ```typescript
+import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -335,7 +399,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const action = actions.handle(recognizer.observeKey(keyMsg, ctx.runtime.clock.now()));
+const action = actions.handle(recognizer.observeKey(keyMsg, resolveClock(ctx).now()));
 ```
 
 Verwende `focusMapText()` oder `focusMapSurface()`, wenn Fokuszuständigkeit und Tab-Reihenfolge
@@ -417,10 +481,15 @@ Der Aufrufer wählt seine eigene Caching-Strategie; die Bibliothek hat keinen gl
 
 ## Dokumentation
 
-- **[GUIDE.md](./GUIDE.md)**: Der schnelle, produktive Weg zum Bauen von Apps.
-- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Shell-Doktrin, Shader und Interna der Bewegung.
-- **[Leitfaden zur Render-Pipeline](../../docs/book/bijou-designs.pdf#page=332)**: Reihenfolge der Stufen, `RenderState` und die Wahrheit über `configurePipeline()`.
-- **[Designsystem](../../docs/book/bijou-designs.pdf#page=338)**: Semantische Hinweise und Muster.
+- **[GUIDE.md](./GUIDE.md)**: Der schnelle, produktive Weg zum Bauen von Apps, einschließlich der Tasten gerahmter Apps und des Tasten-Routings.
+- **[API.md](./API.md)**: Jeder Export, gruppiert, mit Signaturen und Standardwerten.
+- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Laufzeit-Engine, Render-Pipeline, Surface-Presenter, Übergänge, Inspektoren.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Ereignisfluss, Modulübersicht und Interna der Subsysteme.
+- **[Tutorial für gerahmte Apps](../../docs/guides/framed-app-tutorial.md)**: Baue Schritt für Schritt eine gerahmte App.
+- **[Vertrag für Semantic-Scene-Apps](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` und ihr Controller.
+- **[Migrationsleitfaden für 8.0.0](../../docs/releases/8.0.0/migration-guide.md)**: Hinweise zum Upgrade auf dieses Release.
+- **[Leitfaden zur Render-Pipeline (R49, historische Quelle)](../../docs/book/bijou-designs.pdf#page=332)**: Reihenfolge der Stufen, `RenderState` und `configurePipeline()`.
+- **[Bijou-Designsystem (R50, historische Quelle)](../../docs/book/bijou-designs.pdf#page=338)**: Semantische Hinweise und Muster.
 
 ---
 Gebaut mit 💎 von [FLYING ROBOTS](https://github.com/flyingrobots)

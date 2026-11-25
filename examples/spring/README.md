@@ -1,6 +1,8 @@
-# `animate()`, `springStep()`, `SPRING_PRESETS`
+# `animate()` with spring presets
 
-Spring physics comparison (4 presets)
+Spring physics comparison of four named presets from `SPRING_PRESETS`: `gentle`, `default`, `wobbly`
+and `stiff`. All four bars launch together with `animate()`; once the first animation completes,
+`Space` sends them back the other way and `q` or `Ctrl+C` quits.
 
 ![demo](demo.gif)
 
@@ -14,13 +16,14 @@ npx tsx examples/spring/main.ts
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { badge, kbd } from '@flyingrobots/bijou';
+import { kbd, type Surface } from '@flyingrobots/bijou';
 import {
-  run, quit, isKeyMsg, type App,
-  animate, vstack, SPRING_PRESETS,
+  run, quit, isKeyMsg, type App, type Cmd,
+  animate,
 } from '@flyingrobots/bijou-tui';
+import { badgeSurface, column, line, row, spacer } from '../_shared/example-surfaces.js';
 
-initDefaultContext();
+const ctx = initDefaultContext();
 
 const PRESETS = ['gentle', 'default', 'wobbly', 'stiff'] as const;
 const WIDTH = 50;
@@ -36,15 +39,14 @@ type Msg =
   | { type: 'go' }
   | { type: 'quit' };
 
-function launchAll(from: number, to: number): ReturnType<typeof animate>[] {
-  return PRESETS.map(preset =>
+function launchAll(from: number, to: number): Cmd<Msg>[] {
+  return PRESETS.map((preset): Cmd<Msg> =>
     animate({
       from,
       to,
       spring: preset,
-      fps: 60,
       onFrame: (value: number) => ({ type: 'frame' as const, preset, value }),
-      onComplete: () => ({ type: 'done' as const }),
+      onComplete: (): Msg => ({ type: 'done' }),
     })
   );
 }
@@ -79,28 +81,28 @@ const app: App<Model, Msg> = {
   },
 
   view: (model) => {
-    const lines: string[] = ['', '  Spring Physics Comparison', ''];
+    const rows: Surface[] = [spacer(), line('  Spring Physics Comparison'), spacer()];
 
     for (const preset of PRESETS) {
       const pos = Math.round(model.positions[preset] ?? 0);
       const bar = ' '.repeat(Math.max(0, pos)) + '\u2588';
       const label = preset.padEnd(9);
-      lines.push(`  ${badge(label, { variant: 'primary' })} ${bar}`);
+      rows.push(row(['  ', badgeSurface(label, 'primary', ctx), ` ${bar}`]));
     }
 
-    lines.push('');
+    rows.push(spacer());
     if (model.running) {
-      lines.push('  animating...');
+      rows.push(line('  animating...'));
     } else {
-      lines.push(`  ${kbd('Space')} bounce  ${kbd('q')} quit`);
+      rows.push(line(`  ${kbd('Space')} bounce  ${kbd('q')} quit`));
     }
-    lines.push('');
+    rows.push(spacer());
 
-    return lines.join('\n');
+    return column(rows);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

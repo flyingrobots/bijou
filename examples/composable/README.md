@@ -13,17 +13,14 @@ npx tsx examples/composable/main.ts
 ## Code
 
 ```typescript
-import { initDefaultContext } from '@flyingrobots/bijou-node';
 import {
-  box, headerBox, badge, alert, separator, kbd,
+  headerBox, alert, separator, kbd,
   tabs, table, tree, progressBar, timeline,
 } from '@flyingrobots/bijou';
 import {
   run, quit, isKeyMsg, isResizeMsg, type App,
-  flex, vstack,
+  flexSurface, vstack,
 } from '@flyingrobots/bijou-tui';
-
-initDefaultContext();
 
 const TAB_ITEMS = [
   { label: 'Overview' },
@@ -37,17 +34,13 @@ interface Model {
   rows: number;
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
 
 function overviewTab(): string {
   return vstack(
     headerBox('bijou', { detail: 'v0.2.0 — physics-powered TUI engine' }),
     '',
-    '  ' + [
-      badge('TypeScript', { variant: 'info' }),
-      badge('MIT', { variant: 'muted' }),
-      badge('Zero Deps', { variant: 'success' }),
-    ].join(' '),
+    '  TypeScript · MIT · Zero Deps',
     '',
     alert('All tests passing — 42 tests in 3 suites', { variant: 'success' }),
     '',
@@ -101,8 +94,8 @@ function timelineTab(): string {
 const app: App<Model, Msg> = {
   init: () => [{
     activeTab: 0,
-    cols: process.stdout.columns ?? 80,
-    rows: process.stdout.rows ?? 24,
+    cols: process.stdout.columns,
+    rows: process.stdout.rows,
   }, []],
 
   update: (msg, model) => {
@@ -133,7 +126,7 @@ const app: App<Model, Msg> = {
       default: content = '';
     }
 
-    return flex(
+    return flexSurface(
       { direction: 'column', width: model.cols, height: model.rows },
       { basis: 1, content: `  ${tabBar}` },
       { basis: 1, content: separator({ width: model.cols }) },
@@ -143,7 +136,7 @@ const app: App<Model, Msg> = {
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

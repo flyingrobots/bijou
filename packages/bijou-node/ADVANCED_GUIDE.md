@@ -8,7 +8,7 @@ Node boundary between the pure packages and the real terminal process.
 
 ## Context Ownership
 
-There are two distinct paths:
+There are three distinct paths:
 
 - `startApp()` when you want the hosted Node fast path
 - `initDefaultContext()` when you want a convenient ambient default

@@ -16,6 +16,9 @@ Dieser Abschnitt ist der Paketleitfaden für Bijous veröffentlichten Workspace.
 - `@flyingrobots/bijou-i18n*` — Lokalisierungslaufzeit, Werkzeuge und Adapter
 - `@flyingrobots/bijou-mcp` — Rendern von Komponenten und semantische Daten für MCP-Clients
 
+`@flyingrobots/bijou-web` (Browser-Host: `mountBijouCanvas()`, `mountBijouDom()`)
+ist ein Workspace-Paket, das nicht auf npm veröffentlicht wird; deshalb hat es hier keine Seite.
+
 ## So nutzt du diesen Abschnitt
 
 - öffne im linken Fenster das Paket, das dich interessiert

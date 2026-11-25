@@ -9,7 +9,7 @@ Bijou est un moteur d’interface de terminal haute fidélité doté d’un part
 ## Principes fondamentaux
 
 ### 1. Le focus possède la saisie
-La région active doit être sans ambiguïté et détenir la surface de contrôle principale. L’utilisateur ne doit jamais se demander si une touche agit sur le volet courant, sur une fenêtre modale masquée ou sur une indication de pied de page périmée.
+La région active doit être sans ambiguïté et détenir l’interface de contrôle principale. L’utilisateur ne doit jamais se demander si une touche agit sur le volet courant, sur une fenêtre modale masquée ou sur une indication de pied de page périmée.
 
 ### 2. Les contrôles visibles sont une promesse
 Si une indication de contrôle est visible, elle doit fonctionner pour la couche active. Annoncer des contrôles inactifs ou recouverts est un manquement à l’intégrité du shell.

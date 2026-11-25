@@ -98,6 +98,19 @@ These calls refuse with a `WebUnsupportedCapabilityError`. Its `code` is
 runtime's `NO_COLOR` controls both the resolved theme and the style port, and
 runtime resizes reach `io.onResize()` listeners.
 
+| Option | Contract |
+| --- | --- |
+| `runtime` | `createWebRuntime()` options: `env`, `columns`, `rows`, `refreshRate`, `stdoutIsTTY`, `stdinIsTTY`. |
+| `output` | `WebOutputSinks`: `write`, `writeError`, `writeBytes`. A stream without a sink is buffered in memory. |
+| `clock` | A `ClockPort`. Defaults to `createWebClock()`. |
+| `mode` | The output mode. Detected from the runtime when absent. |
+| `theme`, `presets`, `envVar` | Passed to `createBijou()`: the fallback theme, the preset map the theme variable selects from, and that variable's name (default `BIJOU_THEME`). |
+| `colorScheme` | `'light'` or `'dark'`. Detected from `COLORFGBG` in the runtime environment when absent. |
+
+The returned context exposes the browser types: `ctx.runtime` is a
+`WebRuntime` (with `setEnv()` and `resize()`) and `ctx.io` a `WebOutputIO`
+(with `output()`, `errorOutput()` and `clear()`).
+
 `options.mode` sets the output mode. Without it, the mode is detected from the
 runtime: `BIJOU_ACCESSIBLE=1` gives `accessible`, `TERM=dumb` or a false
 `stdoutIsTTY` gives `pipe`, a defined `CI` gives `static`, and anything else
@@ -177,6 +190,9 @@ policy is:
 Ctrl+R, Ctrl+L, and Ctrl+W reach the application on `other`, because a page
 can intercept them. Other Meta chords on `mac` arrive as `alt`.
 
+`createPassThrough(platform)` returns this default policy as a function, so a
+custom `passThrough` can extend it rather than restate it.
+
 ### IME and text
 
 The adapter tracks composition state. `compositionend` delivers the committed
@@ -222,9 +238,13 @@ does not.
 
 ### Not verified
 
-Every test drives an in-memory event target. Nothing here has run in a real
-browser, so cross-browser event ordering, Safari's `keydown` after
-`compositionend`, and real virtual keyboards are unverified.
+The package's own tests drive in-memory event targets. In a real browser, the
+[web-gpu showcase](../web-gpu-showcase/README.md) browser suite types keys
+into a canvas mount's textarea and moves the pointer over its canvas in
+Chrome; that is the extent of real-browser coverage for this adapter. IME
+composition, paste, wheel, pointer buttons, cross-browser event ordering,
+Safari's `keydown` after `compositionend`, and real virtual keyboards are
+unverified in a browser.
 
 ## `mountBijouCanvas(app, container, options)`
 
@@ -350,7 +370,14 @@ mount rejects with `BijouCanvasError` `BIJOU_WEB_CANVAS_NO_BACKEND`, whose
 
 A forced `backend` makes one attempt. Its unavailability rejects with the
 factory's own error, and a missing factory with `BIJOU_WEB_CANVAS_NO_FACTORY`.
-Nothing is left in `container` after any rejection.
+Nothing is left in `container` after any rejection. The `'auto'` order is
+exported as `BIJOU_CANVAS_LADDER`.
+
+Two more refusals come from the default host pieces: the default `host`
+rejects with `BIJOU_WEB_CANVAS_NO_RESIZE_OBSERVER` where there is no
+`ResizeObserver`, and the default textarea rejects with
+`BIJOU_WEB_CANVAS_NO_TEXTAREA` when `container` has no `ownerDocument`. Pass
+`options.host` or `options.createTextarea` on such hosts.
 
 ### Frames
 

@@ -14,15 +14,17 @@ TUI-App-Gerüst mit allem Nötigen, aufgebaut auf `createFramedApp()`.
 
 Es liefert eine sofort lauffähige Shell mit vernünftigen Standards:
 - gerahmte Vollbild-App-Shell
-- obere Tab-Leiste (`|`-Trenner, Hintergründe für aktive/inaktive Tabs)
-- animierter Zusatz-Drawer im ersten Tab (`o` schaltet um)
+- obere Tab-Leiste (` | `-Trenner, Hintergründe für aktive/inaktive Tabs), darunter
+  eine Kopfzeile, die den Titel und den aktiven Tab zeigt
+- animierter Zusatz-Drawer im ersten Tab, beim Start geöffnet (`o` schaltet um)
 - Seitenwechsel über `[` und `]`
-- Beenden-Bestätigungsdialog bei `q` und `ctrl+c`
+- Befehlspalette (`ctrl+p` oder `:`)
+- Beenden-Bestätigung bei `q`, `escape` und `ctrl+c`
 - zweizeiliger Footer: Statuszeile über der Steuerungszeile
-- `\`-Trennzeile über die volle Breite oberhalb des Footers
+- `─`-Trennzeile über die volle Breite oberhalb des Footers
 - standardmäßig zwei Tabs:
-  - Tab 1: Hauptfenster + Zusatz-Drawer
-  - Tab 2: horizontale Teilung für Vergleichs-/Inspektionsabläufe
+  - Tab 1 (`Home`): Hauptfenster + Zusatz-Drawer
+  - Tab 2 (`Split`): Teilung nebeneinander im Verhältnis 1:2 für Vergleichs-/Inspektionsabläufe
 
 ## Wann du es verwenden solltest
 

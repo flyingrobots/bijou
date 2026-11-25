@@ -4,12 +4,12 @@ summary: "La historia detallada de la versión para la línea 8.0.0."
 ---
 # Novedades de Bijou 8.0.0
 
-Estado: preparada en `main`, aún sin etiquetar ni publicar. El paquete de
-aceptación estable registra qué controles de versión quedan pendientes.
+Estado: preparada en `main`, aún sin etiquetar ni publicar. El
+[paquete de aceptación estable](./stable-acceptance.md) registra qué controles de versión quedan pendientes.
 `8.0.0-rc.1` es la última versión publicada.
 
-Todos los paquetes del espacio de trabajo pasan juntos a `8.0.0`. Lee la guía de
-migración antes de actualizar desde `7.2.0` o desde la versión candidata.
+Todos los paquetes del espacio de trabajo pasan juntos a `8.0.0`. Lee la
+[guía de migración](./migration-guide.md) antes de actualizar desde `7.2.0` o desde la versión candidata.
 
 ## Dos cambios de comportamiento
 
@@ -17,8 +17,8 @@ migración antes de actualizar desde `7.2.0` o desde la versión candidata.
 
 `detectOutputMode()` ya no consulta `NO_COLOR`. La variable pide que no haya
 color; nunca pidió que no hubiera interfaz. Antes, quien tenía `NO_COLOR=1` en
-el perfil del shell perdía la TUI: cada Component bajaba a su forma de un solo
-fotograma y la confirmación de salida dejaba de preguntar. Ahora obtiene una TUI
+el perfil del shell perdía la TUI: cada componente se reducía a su forma de un
+solo fotograma y la confirmación de salida dejaba de preguntar. Ahora obtiene una TUI
 monocroma. El color no cambia: `NO_COLOR` sigue dando `theme.noColor === true` y
 salida sin estilos.
 
@@ -28,7 +28,7 @@ salida sin estilos.
 preset incluido, así que una clave mal escrita tachaba su texto. Ahora recurre a
 `semantic.muted`, que solo atenúa.
 
-### `extendTheme()` llega a todos los grupos de tokens
+## `extendTheme()` llega a todos los grupos de tokens
 
 `border` y `semantic` se suman a `status`, `ui`, `gradient` y `surface`. Los
 presets incluidos reutilizan un color entre grupos; quien solo sobrescribía
@@ -40,7 +40,7 @@ presets incluidos reutilizan un color entre grupos; quien solo sobrescribía
   sistema de referencia anclado en el tono. Grafito y hielo dominan el modo
   oscuro; porcelana cálida y tinta zafiro, el claro. Foco, advertencia,
   información, éxito y error siguen distinguiéndose en truecolor, ANSI-256 y
-  ANSI-16. Los presets vivos anteriores no cambian.
+  ANSI-16. Los presets vívidos heredados no cambian.
 - **Color perceptual.** `@flyingrobots/bijou` exporta conversiones entre sRGB,
   OKLAB y OKLCH, ayudas de gama, distancia OKLAB, interpolación de tono y
   `createSapphireReferencePalette()`.
@@ -56,7 +56,7 @@ presets incluidos reutilizan un color entre grupos; quien solo sobrescribía
 
 `BijouContext` y `createBijou()` aceptan `direction: 'ltr' | 'rtl'`.
 `resolveDirection()`, `mirrorsLayout()` y las ayudas de glifos asignan bordes
-lógicos y glifos direccionales. Estos Components se reflejan en la salida
+lógicos y glifos direccionales. Estos componentes se reflejan en la salida
 `interactive` y `static`: `breadcrumb()`, `progressBar()`, `stepper()`,
 `paginator()`, `tree()`, `enumeratedList()`, `accordion()` y los títulos de borde
 de `box()` y `headerBox()`. `pipe` y `accessible` mantienen el orden lógico, y la
@@ -76,7 +76,7 @@ salida de izquierda a derecha no cambia.
   (WebGPU, WebGL2 o canvas 2D), `mountBijouDom()` y `createWebInteractiveIO()`. Es
   un paquete del espacio de trabajo y **no se publica en npm** con 8.0.0.
 - `examples/web-gpu` es una página de muestra con galería que monta DOGFOOD, la
-  Components Library, la app hero, el banco de resistencia y las demos fun. Una
+  Biblioteca de componentes, la app hero, el banco de resistencia y las demos fun. Una
   suite de navegador la ejecuta en Chrome.
 
 ## Texto y fuentes
@@ -86,7 +86,7 @@ por punto de código y renderizado de fuente a Surface. `npm run markdown-font`
 dibuja los encabezados de Markdown con fuentes reales, y la demo tipográfica fija
 fuente y tamaño por elemento.
 
-## DOGFOOD y la Components Library
+## DOGFOOD y la Biblioteca de componentes
 
 - DOGFOOD abre con un título V8 que hace rodar glifos Jacquard 12 alrededor de un
   cilindro, con datos de versión legibles en cada modo inferior.
@@ -96,8 +96,8 @@ fuente y tamaño por elemento.
   redactaron agentes y esperan la revisión de hablantes nativos.
 - Las páginas de documentación tienen un cajón contextual (`i`) con metadatos de
   variantes y guías.
-- La Components Library (`npm run components`) es una presentación: una
-  diapositiva por sección seguida de sus Components, cada uno con pestañas de
+- La Biblioteca de componentes (`npm run components`) es una presentación: una
+  diapositiva por sección seguida de sus componentes, cada uno con pestañas de
   variantes, pestañas de modo de salida y la guía de su familia.
 - `npm run audit:components` comprueba el ajuste y el contraste de cada variante
   en cada modo de salida y tema de shell.
@@ -117,9 +117,12 @@ fuente y tamaño por elemento.
 
 ## Plataformas
 
-Bijou se desarrolla y verifica en macOS y Linux, con Node.js 20 y 22. Windows no
-está soportado por ahora: su línea de CI está desactivada (#788).
+Bijou se desarrolla en macOS y Linux y se verifica en Linux, con Node.js 20 y 22;
+las pruebas locales también se ejecutan en contenedores Linux, así que macOS no
+se verifica por separado. Windows no
+está soportado por ahora: su línea de CI está desactivada
+([#788](https://github.com/flyingrobots/bijou/issues/788)).
 
 ## Lista completa
 
-`docs/CHANGELOG.md` recoge cada cambio, incluida la entrada de `8.0.0-rc.1`.
+[`docs/CHANGELOG.md`](../../CHANGELOG.md) recoge cada cambio, incluida la entrada de `8.0.0-rc.1`.

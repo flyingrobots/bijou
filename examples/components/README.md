@@ -6,7 +6,7 @@ English · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](RE
 npm run components
 ```
 
-The Components Library is a deck of 59 slides: a title, a slide for each of 15 sections followed by its components, and an end slide. A section groups related component families for browsing; the 42 components cover 36 of the 37 families in `docs/design-system/component-families.md`. It shows one Bijou component at a time in the centre of the screen, with nothing else competing for attention. It uses the same 42-story catalog as DOGFOOD and Block Lab, and runs inside Bijou's standard app frame, so search, settings, and quit behave as they do in DOGFOOD.
+The Components Library is a deck of 59 slides: a title, a slide for each of 15 sections followed by its components, and an end slide. A section groups related component families for browsing; the 42 components cover 36 of the 37 families in the Component Families reference (book record R52, kept in the book corpus at its original path `docs/design-system/component-families.md`). It shows one Bijou component at a time in the centre of the screen, with nothing else competing for attention. It uses the same 42-story catalog as DOGFOOD and Block Lab, and runs inside Bijou's standard app frame, so search, settings, and quit behave as they do in DOGFOOD.
 
 The library opens on a "Components Library" title screen, set in DM Sans. Press Enter to start.
 
@@ -53,11 +53,11 @@ Unknown options or values print the problem and the usage, and exit with status 
 
 Each section's slide shows the Bijou wordmark, in its own face (Jacquard 12), above the section name. Stepping onto it shows the slide. It lists the section's functions one per line, grouped under their design-system family names, for example **Transient app notifications** or **Activity stream**. Every section slide enters and leaves with the same Bijou transition, a cell dissolve.
 
-slides never advance on their own. Press Enter, Space, `l`, the right arrow, or Tab to continue into the section's first component, or `h` or the left arrow to go back. The title and end slides show the wordmark too.
+Slides never advance on their own. Press Enter, Space, `l`, the right arrow, or Tab to continue into the section's first component, or `h` or the left arrow to go back. The title and end slides show the wordmark too.
 
 ## Info and examples
 
-`i` shows the component's entry in the vocabulary of the design system's Component Families reference (book record R52). It opens with the family name and a summary, then a box titled **Tip for this variant** with the tip for the variant on screen. Below that, **When to use each variant** lists every variant with its tip; it stays the same as you change variant. Then come **Use when**, **Avoid when**, **Content guidance**, **Ownership**, **Graceful lowering**, and **Related families**, then an **Example**. The component's own story supplies a field where it has one; its family entry in `docs/design-system/component-families.md` supplies **Content guidance** and **Ownership**, and fills any field the story lacks. `guidedFlow()` belongs to Guided flows; its panel includes that family’s Content guidance and Ownership.
+`i` shows the component's entry in the vocabulary of the design system's Component Families reference (book record R52). It opens with the family name and a summary, then a box titled **Tip for this variant** with the tip for the variant on screen. Below that, **When to use each variant** lists every variant with its tip; it stays the same as you change variant. Then come **Use when**, **Avoid when**, **Content guidance**, **Ownership**, **Graceful lowering**, and **Related families**, then an **Example**. The component's own story supplies a field where it has one; its family entry in that reference supplies **Content guidance** and **Ownership**, and fills any field the story lacks. `guidedFlow()` belongs to Guided flows; its panel includes that family’s Content guidance and Ownership.
 
 The example is the variant's own `render()` call, read from its story file in `examples/docs/`. Long examples are abridged and labelled as such. Some stories call a shared preview helper, so their example shows that helper rather than a bare component call.
 
@@ -73,4 +73,4 @@ The app frame mirrors only what it supports today: the settings drawer and notif
 
 ## Recording a walkthrough
 
-`npm run record:components` records `components.webp`, a full-colour animated WebP (not committed; needs `img2webp` from `brew install webp`): every slide in deck order, from the title to the end slide, one `l` press at a time on a mock clock. Title, family, and end slides hold longer than component slides. `npm run record:components -- --out=path.webp` writes elsewhere (a `.gif` path writes a GIF), and `-- --stills=1,45` also writes PNG stills at those times in seconds.
+`npm run record:components` writes `examples/components/components.webp`, a full-colour animated WebP (not committed; needs `img2webp` from libwebp, for example `brew install webp`): every slide in deck order, from the title to the end slide, each recorded on a mock clock. The title and end slides hold 3 s and each section slide 2 s; a component slide shows every variant in each of the four output modes, 0.9 s per mode. `npm run record:components -- --out=path.webp` writes elsewhere; the codec follows the extension (`.webp`, `.gif`, or `.mp4`, which needs `ffmpeg`). `-- --stills=component:12:3` also writes a PNG still of one slide (`title`, `end`, `family:<section>`, or `component:<index>`) at that second.

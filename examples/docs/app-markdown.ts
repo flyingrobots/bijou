@@ -10,5 +10,7 @@ export function readMarkdownDocExcerpt(path: string, stopAtHeadings: readonly st
   const content = readMarkdownDoc(path);
   const lines = content.split('\n');
   const stopIndex = lines.findIndex((line) => stopAtHeadings.includes(line.trim()));
-  return (stopIndex === -1 ? lines : lines.slice(0, stopIndex)).join('\n').trim();
+  // A renamed heading used to make DOGFOOD show the whole document silently.
+  if (stopIndex === -1) throw new Error(`${path}: no stop heading ${stopAtHeadings.join(' | ')}`);
+  return lines.slice(0, stopIndex).join('\n').trim();
 }

@@ -3,7 +3,7 @@
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · Deutsch
 
 Wenn du Bijou lernen möchtest, beginne mit
-[../../docs/DOGFOOD.md](../../docs/book/bijou-designs.pdf#page=292). Diese Datei ist die
+dem DOGFOOD-Kapitel der [eingefrorenen vollständigen Ausgabe](../../docs/book/bijou-designs.pdf#page=292). Diese Datei ist die
 implementierungsnahe Notiz zur aktuellen DOGFOOD-App-Oberfläche.
 
 Erster DOGFOOD-Schnitt: eine storygetriebene Dokumentationsoberfläche, gebaut mit Bijou selbst.
@@ -38,9 +38,9 @@ Release-Fakten als Text aus.
 
 Nur auf dem Landing-Bildschirm wählen `1`–`6` ein Landing-Theme, `←` / `→`
 schalten durch die Themes und `↑` / `↓` ändern die Renderqualität. Der Backtick
-schaltet das gemeinsame Perf-HUD der Shell direkt ein und aus, `Esc` oder `q`
-fragen nach dem Beenden, und jede andere Taste ohne Modifikator öffnet die
-Dokumentations-Shell.
+schaltet das gemeinsame Perf-HUD der Shell direkt ein und aus, `Esc`, `q` oder
+`Ctrl+C` fragen nach dem Beenden, und `Enter` öffnet die Dokumentations-Shell.
+Andere Tasten bewirken auf dem Landing-Bildschirm nichts.
 
 Die Maus ist in dieser Vorschau aktiviert. In der Dokumentations-Shell fokussiert ein Klick auf einen Bereich diesen,
 und mit dem Mausrad scrollst du lange Dokumente oder Hilfeinhalte.
@@ -68,14 +68,14 @@ und mit dem Mausrad scrollst du lange Dokumente oder Hilfeinhalte.
 ## Tasten
 
 - `Enter`: vom Landing-Bildschirm in die Dokumentation wechseln
-- `Esc` / `q`: vom Landing-Bildschirm beenden
+- `Esc` / `q`: vom Landing-Bildschirm die Beenden-Bestätigung öffnen
 - `↑` / `↓`: Qualitätsmodi des Landing-Bildschirms durchschalten, bevor du die Dokumentation betrittst
-- `1` `2` `3` `4` `5`: Theme-Vorgaben des Landing-Bildschirms wechseln
+- `1`–`6`: Theme-Vorgaben des Landing-Bildschirms wechseln
 - `←` / `→`: Themes des Landing-Bildschirms durchschalten
 - `[` / `]`: zwischen den Dokumentationsabschnitten der obersten Ebene wechseln
-- `?`: Tastaturhilfe öffnen
 - `/`: Komponenten-Stories und Dokumentationsseiten in der Standard-Suchoberfläche der Shell durchsuchen
 - `F2`: die Standard-Einstellungsschublade der Shell öffnen
+- `F10`: die Schublade des Theme Inspectors öffnen oder schließen
 - Backtick: das Standard-Performance-HUD der Shell umschalten
 - `↑` / `↓`: durch die Zeilen des fokussierten Bereichs navigieren
 - `Enter` / `Space`: den fokussierten Leitfaden öffnen, eine Familie aufklappen, eine Komponente auswählen oder die fokussierte Zeile aktivieren

@@ -57,6 +57,29 @@ The glossary and topic finder support practical lookup.
 - [Job Monitor tutorial](https://github.com/flyingrobots/bijou-job-monitor): a complete application and the teaching book.
 - [Developing Bijou](./development.md): toolchain, testing, localization, and contribution workflow.
 - [Run tests in a disposable Docker copy](./guides/sealed-tests.md): copy-in isolation, offline execution, and validation receipts.
+- [Framed app tutorial](./guides/framed-app-tutorial.md): pages, panes, overlays, and the command palette with `createFramedApp()`.
+- [Declarative data visualization](./guides/declarative-data-viz.md): scales, marks, `plotSurface()`, and `BrailleCanvas`.
+
+## Examples
+
+Every directory under `examples/` is a runnable app with its own README. The
+[examples inventory](../examples/README.md) lists most of them; start with
+these:
+
+- [hello](../examples/hello/README.md) (`npm run hello`) and
+  [counter](../examples/counter/README.md) (`npm run counter`): the smallest apps.
+- [app-frame](../examples/app-frame/README.md) (`npm run app-frame`): a framed shell.
+- [Components Library](../examples/components/README.md) (`npm run components`):
+  every component, one slide at a time.
+- [hero](../examples/hero/README.md) (`npm run hero`): the README reel and its recorder.
+- [fun](../examples/fun/README.md) (`npm run fun`): animated demos.
+- [plot](../examples/plot/README.md) (`npm run plot`, `npm run btop`): data visualization.
+- [markdown-font](../examples/markdown-font/README.md) (`npm run markdown-font`): raster Markdown typography.
+- [image-viewer](../examples/image-viewer/README.md) (`npm run img`): images as glyph art.
+- [perf-gradient](../examples/perf-gradient/README.md) (`npm run perf`): a renderer stress test.
+- [web-gpu](../examples/web-gpu/README.md) (`npm run web-gpu`): example apps in a browser.
+- [grid-layout](../examples/grid-layout/README.md) and
+  [enumerated-list](../examples/enumerated-list/README.md): single-Component references.
 
 ## Current operating references
 
@@ -83,7 +106,6 @@ The glossary and topic finder support practical lookup.
 - [Bijou skill for coding agents](../.claude/skills/bijou/SKILL.md): how to build Bijou apps, choose components, theme, animate, and test
 - [V8 product witness replay](./releases/8.0.0/product-witness-replay.md)
 - [V8 stable acceptance packet](./releases/8.0.0/stable-acceptance.md)
-- [Framed app tutorial](./guides/framed-app-tutorial.md)
 
 GitHub issues and milestones own current scope. Historical proposals in the book
 retain their original status. Linear migration still requires a connected team.

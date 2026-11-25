@@ -151,12 +151,18 @@ value changes.
 ## Limits
 
 - No browser engine runs in the sealed test runner. Those tests use an
-  in-memory document that models the browser rules the host relies on. One
-  case runs in Google Chrome, in the [web GPU showcase](../web-gpu-showcase/README.md)
-  browser suite: a real `document` and element are passed to
-  `mountBijouDom()`, a click and Enter and Space on a focused `<button>` each
-  dispatch once, and typing, a caret move and an IME commit (driven through
-  the DevTools protocol) keep the same `<input>` focused with its selection.
+  in-memory document that models the browser rules the host relies on. The
+  [web GPU showcase](../web-gpu-showcase/README.md) browser suite runs a few
+  cases in Google Chrome against a real `document`:
+  - `dom.e2e.ts`: a click and Enter and Space on a focused `<button>` each
+    dispatch once, and typing, a caret move and an IME commit (driven through
+    the DevTools protocol) keep the same `<input>` focused with its selection;
+  - `keys.e2e.ts`: keys typed into a mounted `<input>`, and keys pressed on a
+    focused mounted `<button>`, stay with that element and do not reach the
+    page's own key handling;
+  - `host.e2e.ts`: the dual-host counter moves between the canvas and the
+    DOM host with its state, and takes a click on the DOM host.
+
   Other browsers, a person's IME, screen readers, and the focus fallback are
   not verified in a browser.
 - The seam lowers `group` and `text` nodes only, so `box`, `image`, `list`,

@@ -18,7 +18,7 @@ Die Components Library zeigt jede Bijou-Komponente Folie für Folie, mit ihren V
 
 ## Bijou ausprobieren
 
-Verwende Node.js 22.12 oder neuer und npm und starte dann die oben gezeigte Anwendung:
+Verwende Node.js 20.19 oder neuer in der 20er-Linie oder Node.js 22.12 oder neuer und npm und starte dann die oben gezeigte Anwendung:
 
 ```sh
 git clone https://github.com/flyingrobots/bijou.git
@@ -64,17 +64,18 @@ npm run markdown-font -- examples/markdown-font/sample.md --configure
 
 Außerdem in diesem Release: Rechts-nach-links-Layout für `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` und Box-Titel; die Sapphire-Noir-Palette hinter `BIJOU_DARK` und `BIJOU_LIGHT`, mit Funktionen für wahrnehmungsbasierte Farben; DOGFOOD auf Französisch, Spanisch und Deutsch; die Components Library als Foliensatz (`npm run components`); animierte Demos (`npm run fun`); und `SurfacePresenter`, eine Schnittstelle für Hosts, die keine Terminals sind, die [`examples/web-gpu`](examples/web-gpu/README.md) im Browser zeigt.
 
-Details zum Release und Änderungen an der Kompatibilität stehen im [Changelog](docs/CHANGELOG.md).
+Version 8.0.0 ist auf `main` vorbereitet und noch nicht auf npm veröffentlicht; dort ist 7.2.0 das neueste Release. Der Scaffolder oben installiert das neueste veröffentlichte Release. Details zum Release und Änderungen an der Kompatibilität stehen im [Changelog](docs/CHANGELOG.md).
 
 ## Unterstützte Plattformen
 
-Bijou wird unter macOS und Linux mit Node.js 20 und 22 entwickelt und geprüft. Die CI
-führt die vollständige Testsuite unter Linux für beide Versionen aus.
+Bijou wird unter macOS und Linux entwickelt und unter Linux geprüft, mit Node.js 20 und 22.
+Die CI führt die vollständige Testsuite unter Linux für beide Versionen aus. Auch lokale
+Tests laufen in Linux-Containern, daher wird das Verhalten unter macOS nicht gesondert geprüft.
 
 > [!NOTE]
 > **Windows wird derzeit nicht unterstützt.** Nichts prüft Bijou unter Windows:
 > Der CI-Job, der eine gezielte Auswahl von Tests in nativen Windows-Containern ausführte,
-> wurde am 2026-11-24 abgeschaltet, weil seinem Worker der Speicher ausging, bevor ein Test
+> wurde am 2026-11-24 abgeschaltet, weil seinem Worker der Speicherplatz ausging, bevor ein Test
 > begann; er schlug deshalb bei jedem Lauf fehl und bewies nichts
 > ([flyingrobots/bijou#788](https://github.com/flyingrobots/bijou/issues/788)).
 > Bijou funktioniert unter Windows, im Windows Terminal oder unter WSL vielleicht, aber das ist

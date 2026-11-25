@@ -16,7 +16,8 @@ npm install @flyingrobots/bijou@8.0.0 \
 Todos los paquetes del espacio de trabajo se versionan a la vez. No se admite
 mezclar paquetes `8.0.0` con paquetes `7.x` u `8.0.0-rc.1`.
 
-Dos cambios rompen la compatibilidad, ambos de DX-052 (#518). La mayoría de las
+Dos cambios rompen la compatibilidad, ambos de
+[DX-052](https://github.com/flyingrobots/bijou/issues/518). La mayoría de las
 aplicaciones no necesita cambiar código, pero los dos cambian lo que hace una
 aplicación en situaciones que quizá no has probado. Las paletas por defecto
 también cambiaron; consulta la sección 4.
@@ -92,7 +93,7 @@ contraste.
 Sapphire Noir. Los nombres de los tokens no cambian; sus colores sí. Si guardas
 instantáneas de salida con estilos, comparas colores con un preset o derivas un
 tema de los valores hex del preset por defecto, actualiza esas expectativas. Los
-presets vivos anteriores no cambian.
+presets vívidos heredados no cambian.
 
 ## 5. Mensajes de validación de MCP
 
@@ -110,4 +111,5 @@ eliminarlos. No hace falta cambiar nada más.
 ## Fuera de esta versión
 
 `@flyingrobots/bijou-web` es un paquete del espacio de trabajo y no se publica en
-npm con 8.0.0. Windows no está soportado por ahora (#788).
+npm con 8.0.0. Windows no está soportado por ahora
+([#788](https://github.com/flyingrobots/bijou/issues/788)).

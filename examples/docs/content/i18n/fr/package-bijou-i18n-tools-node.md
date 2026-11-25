@@ -37,7 +37,7 @@ const runtime = await createI18nRuntimeAsync({
 ```
 
 Bijou dispose ainsi d’un chemin intégré de chargement de fichiers sous Node sans coupler
-directement le runtime du cœur aux API du système de fichiers.
+directement le runtime du core aux API du système de fichiers.
 
 Pour les catalogues d’exécution générés par locale, utilisez le chargeur de répertoire :
 
@@ -55,10 +55,46 @@ const runtime = await createI18nRuntimeAsync({
 ```
 
 Le chargeur ne lit que `./i18n/catalogs/fr/*.json` pour la locale sélectionnée.
-Pour le comportement de repli en production, chargez `./i18n/catalogs/en/*.json` comme catalogues
-de repli explicites via `createI18nRuntime({ fallbackCatalogs })` et laissez au
-chargeur de répertoire la seule responsabilité de la locale active sélectionnée.
+Pour le comportement de repli en production, passez `./i18n/catalogs/en/*.json`
+comme `fallbackCatalogs` explicites dans les mêmes options du runtime, et laissez
+au chargeur de répertoire la seule responsabilité de la locale active sélectionnée :
+
+```ts
+import { createI18nRuntimeAsync } from '@flyingrobots/bijou-i18n';
+import {
+  createRuntimeCatalogDirectoryLoader,
+  readRuntimeCatalogFilesForLocaleSync,
+} from '@flyingrobots/bijou-i18n-tools-node';
+
+const runtime = await createI18nRuntimeAsync({
+  locale: 'fr',
+  direction: 'ltr',
+  fallbackLocale: 'en',
+  fallbackCatalogs: readRuntimeCatalogFilesForLocaleSync('./i18n/catalogs', 'en'),
+  loader: createRuntimeCatalogDirectoryLoader({ rootDir: './i18n/catalogs' }),
+});
+```
+
+`createCatalogBundleFileLoader()` lit le bundle situé à `resolvePath(locale)` et
+le compile avec `compileCatalogs()` ; le résultat contient donc toutes les locales
+que le bundle renferme.
+
+## Utilitaires de fichiers
+
+Un chemin de feuille ou de table de chaînes doit se terminer par `.csv` ou `.tsv`,
+sauf si vous passez `format` ; un chemin de bundle doit se terminer par `.json`.
+Toute autre extension lève une exception. Les fonctions d’écriture créent les
+répertoires parents manquants.
+
+| Fonction | Rôle |
+| --- | --- |
+| `readStringTableFile(path, format?)`, `readStringTableFileSync(path, format?)`, `writeStringTableFile(path, table, format?)` | Lire ou écrire une table de chaînes source. |
+| `writeRuntimeCatalogFiles(dir, table)`, `writeRuntimeCatalogFilesSync(dir, table)` | Écrire `dir/<locale>/<namespace>.json` pour chaque locale d’une table de chaînes. L’espace de noms est encodé en URI dans le nom de fichier. |
+| `readRuntimeCatalogFilesForLocale(dir, locale)`, `readRuntimeCatalogFilesForLocaleSync(dir, locale)` | Lire chaque fichier `.json` de `dir/<locale>`, dans l’ordre des noms de fichiers. |
+| `readExchangeSheetFile(path, format?)`, `writeExchangeSheetFile(path, sheet, format?)` | Lire ou écrire une feuille de classeur. À la lecture, la feuille prend le nom du fichier. |
+| `readCatalogBundleFile(path)`, `writeCatalogBundleFile(path, bundle)` | Lire ou écrire un bundle de catalogues en JSON. |
+| `writeExchangeWorkbookDirectory(dir, workbook, format)`, `readExchangeWorkbookDirectory(dir)` | Écrire chaque feuille dans un fichier CSV ou TSV, plus un manifeste version 1, `workbook.json` (`WorkbookDirectoryManifest` : `version`, `format` et `sheets` composé de `{ name, fileName }`) ; puis le relire. La lecture lève une exception lorsque le manifeste est absent ou invalide. |
 
 ## Documentation
 
-Consultez le [dépôt Bijou](https://github.com/flyingrobots/bijou) pour la carte complète de la documentation, le guide d’architecture et le système de design.
+Consultez le [dépôt Bijou](https://github.com/flyingrobots/bijou) pour la carte complète de la documentation, le guide d’architecture et le design system.

@@ -1,6 +1,8 @@
 # `createBijou()` — Theme Presets
 
-Same components in all built-in themes
+Same components in every built-in theme. The example loops over `PRESETS` and renders a separator,
+a gradient title, a box, five badges, an alert and a progress bar once per theme. The six presets are
+`bijou-dark`, `bijou-light`, `cyan-magenta`, `teal-orange-pink`, `nord` and `catppuccin`.
 
 ![demo](demo.gif)
 
@@ -15,8 +17,13 @@ npx tsx examples/theme/main.ts
 ```typescript
 import { createNodeContext } from '@flyingrobots/bijou-node';
 import {
-  box, alert, progressBar, separatorSurface,
-  gradientText, PRESETS, setDefaultContext,
+  box,
+  alert,
+  progressBar,
+  separatorSurface,
+  gradientText,
+  PRESETS,
+  setDefaultContext,
 } from '@flyingrobots/bijou';
 import { createBijou } from '@flyingrobots/bijou';
 import { nodeRuntime } from '@flyingrobots/bijou-node';
@@ -29,13 +36,14 @@ import {
   renderSurface,
   row,
   spacer,
-} from '../_shared/example-surfaces.ts';
+} from '../_shared/example-surfaces.js';
 
 // Show the same components rendered in each built-in theme.
 
 function renderTheme(themeName: string): void {
   // Set the theme via env and create a context
-  process.env.BIJOU_THEME = themeName;
+  // Set the theme via env and create a context
+process.env['BIJOU_THEME'] = themeName;
   const ctx = createBijou({
     runtime: nodeRuntime(),
     io: nodeIO(),
@@ -43,7 +51,6 @@ function renderTheme(themeName: string): void {
   });
 
   const stops = ctx.theme.theme.gradient.brand;
-
   const output = column([
     separatorSurface({ label: themeName, ctx }),
     spacer(1, 1),
@@ -66,6 +73,7 @@ function renderTheme(themeName: string): void {
     contentSurface(alert('All systems operational.', { variant: 'success', ctx })),
     spacer(1, 1),
     contentSurface(progressBar(75, { width: 40, showPercent: true, ctx })),
+    spacer(1, 1),
   ]);
 
   console.log(renderSurface(output, ctx));

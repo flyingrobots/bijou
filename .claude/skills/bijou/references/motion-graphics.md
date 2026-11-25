@@ -47,7 +47,8 @@ Clone a surface before storing it: renderers may reuse one buffer between frames
 
 ## Raster text and glyph art
 
-- `RasterFont({ family, lineHeight, glyphs, fallback? })`, `layoutRasterText(text, font)`, and
+- `RasterFont({ family, lineHeight, glyphs, fallback? })` (glyphs: a `Map` of precompiled `RasterFontGlyph`s),
+  `layoutRasterText(text, font)`, and
   `rasterTextSurface(text, font, { columns, rows, fit, renderer, fg, bg })` draw large lettering.
 - Renderers: `{ kind: 'braille' }` (2×4 dots per cell; fine detail, best for small or detailed lettering),
   `{ kind: 'quad' }` (2×2 blocks; solid, best for large titles), `{ kind: 'charset', chars }`.

@@ -18,7 +18,7 @@ La Biblioteca de componentes muestra cada componente de Bijou en una diapositiva
 
 ## Prueba Bijou
 
-Usa Node.js 22.12 o posterior y npm, y luego ejecuta la aplicación que se muestra arriba:
+Usa Node.js 20.19 o posterior en la rama 20, o Node.js 22.12 o posterior, y npm, y luego ejecuta la aplicación que se muestra arriba:
 
 ```sh
 git clone https://github.com/flyingrobots/bijou.git
@@ -64,12 +64,14 @@ npm run markdown-font -- examples/markdown-font/sample.md --configure
 
 También en esta versión: diseño de derecha a izquierda para `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` y los títulos de caja; la paleta Sapphire Noir de `BIJOU_DARK` y `BIJOU_LIGHT`, con funciones de color perceptual; DOGFOOD en francés, español y alemán; la Biblioteca de componentes en diapositivas (`npm run components`); demos animadas (`npm run fun`); y `SurfacePresenter`, una interfaz para hosts que no son terminales, que [`examples/web-gpu`](examples/web-gpu/README.md) muestra en un navegador.
 
-Consulta el [registro de cambios](docs/CHANGELOG.md) para ver los detalles de la versión y los cambios de compatibilidad.
+La versión 8.0.0 está preparada en `main` y aún no se ha publicado en npm, donde la última versión es la 7.2.0; el generador de arriba instala la última versión publicada. Consulta el [registro de cambios](docs/CHANGELOG.md) para ver los detalles de la versión y los cambios de compatibilidad.
 
 ## Plataformas compatibles
 
-Bijou se desarrolla y se verifica en macOS y Linux, con Node.js 20 y 22. La CI
-ejecuta la suite de pruebas completa en Linux para ambas versiones.
+Bijou se desarrolla en macOS y Linux y se verifica en Linux, con Node.js 20 y 22.
+La CI ejecuta la suite de pruebas completa en Linux para ambas versiones. Las pruebas
+locales también se ejecutan en contenedores Linux, así que el comportamiento en macOS
+no se verifica por separado.
 
 > [!NOTE]
 > **Windows no es compatible por ahora.** Nada verifica Bijou en Windows:

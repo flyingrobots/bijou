@@ -2,6 +2,9 @@
 
 Canonical multi-view app-shell demo built on `createFramedApp()`.
 
+`main.ts` only runs `createCanonicalWorkbenchApp()`; the app itself lives in the
+shared `examples/_shared/canonical-app*.ts` files.
+
 ## Run
 
 ```sh
@@ -37,6 +40,7 @@ npx tsx examples/release-workbench/main.ts
 - `a`: cycle drawer anchor (`right` -> `left` -> `bottom` -> `top`)
 - `y`: cycle drawer target (focused panel or full frame)
 - `n` / `b`: next/previous release train
+- `.` / `,`: next/previous incident or ticket on the current page
 - `?`: help (`?` or `esc` closes help)
 - `q` or `esc`: open quit confirmation dialog (when closed)
 - `enter`: confirm quit when dialog is open

@@ -8,6 +8,15 @@ Compact app-shell example with tabs, pane focus, overlays, and shared shell chro
 npx tsx examples/app-frame/main.ts
 ```
 
+or, from the repository root:
+
+```sh
+npm run app-frame
+```
+
+Press `o` to toggle the inspector drawer, `x` to increment the page counter, `Tab` to move pane
+focus, and `Ctrl+P` to open the command palette.
+
 ## Use this when
 
 - the app has multiple peer destinations or work areas

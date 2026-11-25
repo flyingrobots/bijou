@@ -34,11 +34,14 @@ npx vite preview --config examples/web-gpu/vite.config.ts --port 41797
 `/dogfood.html` shows DOGFOOD with no page chrome, its Surface filling the window.
 
 `/gallery.html` lists the demos in the registry (`src/gallery/demos.ts`), each loaded
-on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns.
+on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns
+to the list while focus is in the page chrome, not inside the demo.
 
-The first mount is chosen in the address: `?app=counter`, `?app=components`,
-`?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
-and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`.
+The first mount is chosen in the address: `?app=counter` (the default),
+`?app=components`, `?app=hero`, `?app=showcase`, the gallery demos
+`?app=dogfood`, `?app=soak` and `?app=fun`, or `?app=dual`
+(`src/apps.ts`), and `&backend=auto` (the default), `webgpu`, `webgl2` or
+`canvas2d`.
 
 ## The page chrome
 

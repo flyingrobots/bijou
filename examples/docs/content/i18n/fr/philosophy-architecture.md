@@ -4,7 +4,7 @@ summary: "La référence structurelle de l’espace de travail à neuf paquets e
 ---
 # ARCHITECTURE
 
-Ceci est le court repère d’architecture de la surface de documentation.
+Ceci est le court repère d’architecture de l’interface de documentation.
 
 Bijou est un monorepo de neuf paquets pour le logiciel de terminal en TypeScript. Le
 [ARCHITECTURE.md](../ARCHITECTURE.md) racine est le point d’entrée principal, mais DOGFOOD et
@@ -12,7 +12,7 @@ le couloir de documentation ont tout de même besoin ici d’un résumé propre 
 
 ## Structure
 
-- `@flyingrobots/bijou` possède le cœur pur : invites, thèmes, composants et
+- `@flyingrobots/bijou` possède le core pur : invites, thèmes, composants et
   surfaces
 - `@flyingrobots/bijou-tui` possède le runtime plein écran, la mise en page, le mouvement,
   les superpositions et le shell encadré
@@ -26,4 +26,4 @@ le couloir de documentation ont tout de même besoin ici d’un résumé propre 
 - [repère d’architecture racine](../ARCHITECTURE.md)
 - [architecture du runtime](../packages/bijou-tui/ARCHITECTURE.md)
 - [architecture de node](../packages/bijou-node/ARCHITECTURE.md)
-- [architecture du cœur](../packages/bijou/ARCHITECTURE.md)
+- [architecture du core](../packages/bijou/ARCHITECTURE.md)

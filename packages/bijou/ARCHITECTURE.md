@@ -8,7 +8,8 @@ Many core components are pure functions that take data and return strings. The p
 
 ## Ports
 
-Three port interfaces define the boundary between core and platform:
+Three main port interfaces define the boundary between core and platform. An
+optional `ClockPort` supplies time and scheduling.
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -36,25 +37,61 @@ interface RuntimePort {
   stdinIsTTY: boolean;
   columns: number;
   rows: number;
+  refreshRate: number;
 }
 ```
 
 ### IOPort
 
 All I/O operations — writing output, reading input, timers, file access, resize events.
+`IOPort` is composed from narrower ports, so a function can ask for only the
+capability it uses:
 
 ```typescript
-interface IOPort {
+interface WritePort {
   write(data: string): void;
+  writeError(data: string): void;
+  writeBytes?(buf: Uint8Array, len: number): void;
+}
+
+interface QueryPort extends WritePort {
   question(prompt: string): Promise<string>;
+}
+
+interface InteractivePort extends QueryPort {
   rawInput(onKey: (key: string) => void): RawInputHandle;
-  onResize(callback: (cols: number, rows: number) => void): RawInputHandle;
+  keyInput?(onKey: (key: KeyInputMsg) => void): RawInputHandle;
   setInterval(callback: () => void, ms: number): TimerHandle;
+}
+
+interface FilePort {
   readFile(path: string): string;
   readDir(path: string): string[];
   joinPath(...segments: string[]): string;
 }
+
+interface IOPort extends InteractivePort, FilePort {
+  onResize(callback: (cols: number, rows: number) => void): RawInputHandle;
+  onData?(callback: (payload: unknown) => void): RawInputHandle;
+}
 ```
+
+`RawInputHandle` and `TimerHandle` each expose `dispose()`.
+
+### ClockPort
+
+```typescript
+interface ClockPort {
+  now(): number;
+  date(ms?: number): Date;
+  setTimeout(callback: () => void, ms: number): TimerHandle;
+  setInterval(callback: () => void, ms: number): TimerHandle;
+  queueMicrotask(callback: () => void): void;
+}
+```
+
+`systemClock()` wraps the host timers. `mockClock()` from the test adapters
+advances time only when a test asks it to.
 
 ### StylePort
 
@@ -65,6 +102,8 @@ interface StylePort {
   styled(token: TokenValue, text: string): string;
   rgb(r: number, g: number, b: number, text: string): string;
   hex(color: string, text: string): string;
+  bgRgb(r: number, g: number, b: number, text: string): string;
+  bgHex(color: string, text: string): string;
   bold(text: string): string;
 }
 ```
@@ -79,11 +118,28 @@ interface BijouContext {
   readonly mode: OutputMode;  // 'interactive' | 'static' | 'pipe' | 'accessible'
   readonly runtime: RuntimePort;
   readonly io: IOPort;
+  readonly clock?: ClockPort;
   readonly style: StylePort;
+  readonly tokenGraph: TokenGraph;
+  readonly direction?: 'ltr' | 'rtl';
+
+  resolveBCSS(identity: { type: string; id?: string; classes?: string[] }): Record<string, string>;
+  semantic(key: keyof Theme['semantic']): TokenValue;
+  border(key: keyof Theme['border']): TokenValue;
+  surface(key: keyof Theme['surface']): TokenValue;
+  status(key: string): TokenValue;
+  ui(key: string): TokenValue;
+  gradient(key: string): GradientStop[];
 }
 ```
 
-Every component accepts an optional `ctx?: BijouContext`. If omitted, it calls `getDefaultContext()` which returns the global singleton set by `initDefaultContext()`.
+`createBijou({ runtime, io, style, ... })` assembles a context from adapter
+ports. Every component accepts an optional `ctx?: BijouContext`. If omitted,
+it calls `getDefaultContext()`, which returns the context registered with
+`setDefaultContext()`, or builds one with the initializer registered through
+`setDefaultContextInitializer()`. `initDefaultContext()` in
+`@flyingrobots/bijou-node` sets the default context. With neither registered,
+`getDefaultContext()` throws.
 
 ## Component Pattern
 
@@ -121,11 +177,18 @@ Theme<StatusKeys, UiKeys, GradientKeys>
   └─ gradient: Record<GradientKeys, GradientStop[]>
 ```
 
-DTCG interop (`fromDTCG`/`toDTCG`) bridges external design token systems. Theme resolution loads from `BIJOU_THEME` env var, falls back to presets.
+DTCG interop (`fromDTCG`/`toDTCG`) bridges external design token systems.
+`createBijou()` reads the theme name from `BIJOU_THEME` (or the `envVar`
+option). A value ending in `.json` is read through `io.readFile()` and parsed
+as a DTCG document; any other value names a preset in `PRESETS` (or the
+`presets` option). An unknown name or an unreadable file falls back to the
+`theme` option, and without one to `CYAN_MAGENTA`. `NO_COLOR` produces a
+no-color resolved theme; `COLORFGBG` selects the light or dark color scheme
+unless `colorScheme` is passed.
 
 The type system defines the token families; the intended first-party usage
-rules are documented in
-[`docs/design-system/theme-tokens.md`](../../docs/book/bijou-designs.pdf#page=440).
+rules are documented in the
+[Theme Token Vocabulary](../../docs/book/bijou-designs.pdf#page=440).
 Third-party code that needs reactivity should observe a context with
 `observeTheme(ctx, handler)` rather than subscribing to `tokenGraph.on()`
 directly.
@@ -143,10 +206,15 @@ See [The Buffer Holds Facts](../../docs/book/bijou-designs.pdf#page=163).
 
 The `@flyingrobots/bijou/adapters/test` export provides:
 
-- `mockRuntime()` — configurable env, TTY state, dimensions
-- `mockIO()` — captures `write()` calls, provides canned answers/keys
+- `mockRuntime()` — configurable env, TTY state, dimensions, refresh rate
+- `mockIO()` — captures `write()` and `writeError()` calls, provides canned
+  answers, keys, files, and directories
+- `mockClock()` — deterministic time that advances only on request
 - `plainStyle()` — returns text unchanged (no ANSI)
+- `auditStyle()` — returns text unchanged and records every style call
 - `createTestContext()` — bundles the above with an explicit `mode`
+- `expectNoAnsi()`, `expectWritten()`, and related assertions, which import
+  `vitest`
 
 Tests can assert on returned strings or structured surfaces without process mocking or real TTY simulation.
 
@@ -154,14 +222,22 @@ Tests can assert on returned strings or structured surfaces without process mock
 
 ```
 src/
-├── ports/           # Port interfaces (runtime, io, style, context)
-├── adapters/test/   # Test adapter implementations
+├── ports/              # Port interfaces (runtime, io, clock, style, context) and Surface
+├── adapters/test/      # Test adapter implementations
 ├── core/
-│   ├── components/  # All UI components (box, table, spinner, etc.)
-│   ├── forms/       # Interactive form components
-│   ├── theme/       # Theme engine, presets, DTCG, gradient
-│   └── detect/      # Output mode detection
-├── context.ts       # Default context singleton
-├── factory.ts       # createBijou() factory
-└── index.ts         # Public API barrel
+│   ├── components/     # Components (box, table, spinner, dag, etc.)
+│   ├── forms/          # Prompt components
+│   ├── theme/          # Theme engine, presets, DTCG, color math, doctor
+│   ├── detect/         # Output mode and color scheme detection
+│   ├── direction/      # Inline direction resolution and glyph mirroring
+│   ├── layout/         # Flex, grid and split solvers, layout envelopes
+│   ├── render/         # Surface diffing and the packed cell codec
+│   ├── text/           # Grapheme width, wrapping, clipping, sanitizing
+│   ├── viz/            # Scales, canvases, marks, plot, heatmap, force, flamegraph
+│   ├── standard-blocks/ # First-party Block definitions and schema adapters
+│   └── *.ts            # Blocks, bindings, selection, ui-scene-ir/1 and its lowerings
+├── context.ts          # Default context singleton
+├── context-theme.ts    # Theme cloning and observeTheme()
+├── factory.ts          # createBijou() factory
+└── index.ts            # Public API barrel (re-exports index.part*.ts)
 ```

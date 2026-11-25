@@ -28,7 +28,7 @@ gleich: `NO_COLOR` ergibt weiterhin `theme.noColor === true` und ungestylte Ausg
 mitgelieferten Preset `strikethrough` trägt; ein vertippter Schlüssel strich
 seinen Text also durch. Jetzt greift `semantic.muted`, das nur gedimmt ist.
 
-### `extendTheme()` erreicht jede Token-Gruppe
+## `extendTheme()` erreicht jede Token-Gruppe
 
 `border` und `semantic` kommen zu `status`, `ui`, `gradient` und `surface` hinzu.
 Die mitgelieferten Presets verwenden eine Farbe gruppenübergreifend; wer nur
@@ -114,7 +114,9 @@ Schrift und Größe pro Element.
 
 ## Plattformunterstützung
 
-Bijou wird unter macOS und Linux mit Node.js 20 und 22 entwickelt und geprüft.
+Bijou wird unter macOS und Linux entwickelt und unter Linux mit Node.js 20 und 22
+geprüft; auch lokale Tests laufen in Linux-Containern, macOS wird also nicht
+eigens geprüft.
 Windows wird derzeit nicht unterstützt: Sein CI-Lauf ist abgeschaltet (#788).
 
 ## Vollständige Liste

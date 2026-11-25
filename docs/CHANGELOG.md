@@ -8,6 +8,22 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- Tests cover runtime behaviour only. 55 test files and 6 support files are
+  removed, and 68 test files lose assertions, about 4,300 lines in all. What
+  went: assertions on the wording or existence of Markdown documents, design
+  records, release packets and the changelog; checks that grep TypeScript,
+  JSON, CSS or workflow YAML for text (barrel exports, `package.json`
+  scripts, CI job settings, git-locks use); and pinned counts of documentation
+  and debt inventories. Tests that run code stay, including code that takes
+  Markdown as input and the debt ratchets' pass/fail results.
+- Every public export of `@flyingrobots/bijou` and `@flyingrobots/bijou-tui` is
+  documented, in new `packages/bijou/API.md` and `packages/bijou-tui/API.md`
+  references. The bijou-node, bijou-mcp (all 24 tool inputs), bijou-web and
+  i18n package READMEs cover their full public API. `docs/development.md`
+  has a script reference and describes every CI workflow; every example
+  directory has a README and an entry in `examples/README.md`. German, Spanish
+  and French translations of the READMEs and DOGFOOD articles follow the
+  corrected English.
 - DOGFOOD reads as v8 throughout. The Release page's What's New and Migration
   Guide come from live `docs/releases/8.0.0/whats-new.md` and
   `migration-guide.md`, translated into French, Spanish and German, instead of
@@ -212,6 +228,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   and hide the HUD in their own `update`.
 
 ### Fixed
+
+- DOGFOOD's `readMarkdownDocExcerpt()` refuses a stop heading the document
+  does not have. A renamed heading had made the bijou-tui and
+  create-bijou-tui-app package guides show the whole README without notice;
+  those two guides now read the whole README on purpose.
 
 - `scripts/docker-seal/bootstrap.mjs` builds a toolchain image whose seal
   marker the worker can read. The marker took its mode from the host umask, so

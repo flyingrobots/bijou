@@ -30,7 +30,7 @@ counted on the UAX #11 cell grid. Origin: flyingrobots/bijou#678.
 | TW-15 | A spaceless 200-character Chinese paragraph wraps at widths 10, 11, 40 and 80. | `wraps at width 10 into forty lines of five ideographs`, `wraps at odd width 11 into five ideographs per line, one cell unused`, `wraps at width 40 into ten copies of the twenty-ideograph run`, `wraps at width 80 into five lines of forty ideographs` | Implemented |
 | TW-16 | For mixed CJK and Latin text and widths 2..120, no line exceeds the width and no grapheme is lost. | `keeps every line within widths 2..120 and loses no grapheme` | Implemented |
 | TW-17 | Width 1 never emits a two-cell line. | none: flyingrobots/bijou#852 | Defect |
-| TW-18 | A line starting with a space never wraps too wide. | none: flyingrobots/bijou#853 | Defect |
+| TW-18 | A line starting with a space never wraps too wide. | `wrap-leading-whitespace.test.ts`: `moves the wide grapheme to the next line (the reported case)`, `holds when the space leads a continuation line, not the paragraph`; `wrap-width-invariant.test.ts`: `holds when every line starts with whitespace` (flyingrobots/bijou#853) | Implemented |
 
 ## Truncation: `constrain-wide.test.ts`, `interactive` and `static`
 
@@ -41,7 +41,7 @@ counted on the UAX #11 cell grid. Origin: flyingrobots/bijou#678.
 | TW-22 | Only wide characters at an odd width truncate to the exact width. | `truncates a line of only wide characters at an odd width` | Implemented |
 | TW-23 | At width 1 the ellipsis stands alone. | `keeps the ellipsis alone at width 1 rather than half a wide character` | Implemented |
 | TW-24 | No truncated line exceeds the width. | `never returns a line wider than maxWidth` | Implemented |
-| TW-25 | A wide character meeting the edge with one cell left is padded to the exact width. | none: flyingrobots/bijou#851 | Defect |
+| TW-25 | `maxWidth` is a maximum: a wide character meeting the edge with one cell left leaves the line one cell short, unpadded. | none: flyingrobots/bijou#851 was closed as the intended contract; `never returns a line wider than maxWidth` holds the upper bound | Documented contract |
 
 ## Tables: `table-wide.part01.test.ts` and `table-wide.part02.test.ts`, `interactive` and `static`
 

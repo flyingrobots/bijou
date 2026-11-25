@@ -15,15 +15,17 @@ Esqueleto de app TUI completo construido sobre `createFramedApp()`.
 
 Incluye un shell listo para ejecutarse con valores predeterminados sensatos:
 - shell de app enmarcado a pantalla completa
-- barra de pestañas superior (separadores `|`, fondos de pestaña activa/inactiva)
-- cajón complementario animado en la primera pestaña (`o` lo alterna)
+- barra de pestañas superior (separadores ` | `, fondos de pestaña activa/inactiva), con una
+  fila de encabezado debajo que muestra el título y la pestaña activa
+- cajón complementario animado en la primera pestaña, abierto al arrancar (`o` lo alterna)
 - cambio de página con `[` y `]`
-- modal de confirmación de salida con `q` y `ctrl+c`
+- paleta de comandos (`ctrl+p` o `:`)
+- confirmación de salida con `q`, `escape` y `ctrl+c`
 - pie de dos líneas: línea de estado sobre la línea de controles
-- fila separadora `\` a todo el ancho sobre el pie
+- fila separadora `─` a todo el ancho sobre el pie
 - dos pestañas predeterminadas:
-  - pestaña 1: panel principal + cajón complementario
-  - pestaña 2: división horizontal para flujos de comparación/inspección
+  - pestaña 1 (`Home`): panel principal + cajón complementario
+  - pestaña 2 (`Split`): división lado a lado en proporción 1:2 para flujos de comparación/inspección
 
 ## Cuándo usarlo
 

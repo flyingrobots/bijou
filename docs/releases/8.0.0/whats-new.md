@@ -25,7 +25,7 @@ monochrome TUI. Colour handling is unchanged: `NO_COLOR` still yields
 `strikethrough` in every shipped preset, so a mistyped key drew a line through
 its text. It now falls back to `semantic.muted`, which is dim and nothing else.
 
-### `extendTheme()` reaches every token group
+## `extendTheme()` reaches every token group
 
 `border` and `semantic` join `status`, `ui`, `gradient` and `surface`. The shipped
 presets alias one colour across groups, so overriding only `status` used to leave
@@ -107,7 +107,8 @@ in real fonts, and the typography demo sets fonts and sizes per element.
 
 ## Platform support
 
-Bijou is developed and verified on macOS and Linux, on Node.js 20 and 22.
+Bijou is developed on macOS and Linux and verified on Linux, on Node.js 20 and 22;
+local tests also run in Linux containers, so macOS is not verified separately.
 Windows is not supported at present: its CI lane is switched off
 ([#788](https://github.com/flyingrobots/bijou/issues/788)).
 

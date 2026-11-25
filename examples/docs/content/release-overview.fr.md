@@ -1,7 +1,7 @@
 # Version et migration
 
 Cette section publie dans DOGFOOD le récit de la ligne actuelle et les conseils
-de migration. Le numéro de version est lu depuis package.json au démarrage; les
+de migration. Le numéro de version est lu depuis package.json au démarrage ; les
 pages Release montrent la version actuelle.
 
 ## Disponible dans ce lecteur
@@ -16,16 +16,17 @@ pages Release montrent la version actuelle.
 
 ## Comment utiliser cette section
 
-- Lis d'abord la vue d'ensemble si tu veux la frontière et le récit de version.
-- Ouvre `Nouveautés` pour l'explication longue de la ligne de version.
-- Ouvre `Récit de version actuel` pour la version en cours et la portée de ses preuves.
-- Ouvre `Guides → Fonctionnalités récentes` pour les nouvelles polices, la typographie et les thèmes.
-- Ouvre `Parcours de preuve GraphQL` pour montrer le GraphQL SDL versionné,
+- Lisez d'abord la vue d'ensemble si vous voulez la frontière et le récit de version.
+- Ouvrez `Nouveautés` pour l'explication longue de la ligne de version.
+- Ouvrez `Récit de version actuel` pour la version en cours et la portée de ses preuves.
+- Ouvrez `Guides → Fonctionnalités récentes` pour les nouvelles polices, la typographie et les thèmes.
+- Ouvrez `Parcours de preuve GraphQL` pour montrer le GraphQL SDL versionné,
   `bijou-block/1`, `ui-scene-ir/1`, la preuve terminal et les faits debug.
-- Ouvre `Historique du CHANGELOG` pour parcourir les bornes de version.
-- Ouvre `Guide de migration` si tu mets à jour depuis un major/minor précédent.
+- Ouvrez `Historique du CHANGELOG` pour parcourir les bornes de version.
+- Ouvrez `Guide de migration` si vous mettez à jour depuis une version majeure ou mineure précédente.
 
 Nouveautés et le guide de migration décrivent 8.0.0 telle qu’elle est préparée
 sur `main`. Elle n’est pas encore étiquetée ni publiée ; le dossier de preuves
-de la version suit les étapes restantes. Le livre pédagogique appartient au dépôt compagnon du
-job monitor ; son application 7.2.0 est distincte de la version du paquet en cours.
+de la version suit les étapes restantes. Le livre pédagogique se trouve
+désormais dans le dépôt compagnon du job monitor ; son application pédagogique
+7.2.0 est distincte de la version du paquet en cours.

@@ -19,3 +19,5 @@ What to look for:
 - `SPACE` runs a heavy task without freezing the shell chrome,
 - the worker reports completion back to the main thread,
 - `q` exits.
+
+[← Examples](../README.md)

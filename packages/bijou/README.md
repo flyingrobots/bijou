@@ -72,7 +72,8 @@ fake duplication rather than a real second API.
 
 ### Progress and Wayfinding
 - **`progressBar()`**: Determinate completion. Takes `direction`; under `'rtl'` the fill grows from the right edge (see Layout Direction).
-- **`spinner()`**: Indeterminate activity.
+- **`spinnerFrame()` / `createSpinner()`**: Indeterminate activity, as one
+  frame string or as a live controller.
 - **`breadcrumb()`**: Path context. Mirrors flow and separator under `direction: 'rtl'`.
 - **`stepper()`**: Ordered stages in a linear process. Steps run right to left under `direction: 'rtl'`.
 
@@ -200,9 +201,10 @@ status keys fall back to `semantic.muted`.
 - **`standardBlocks` / standard block exports**: Import the first-party
   standard block definitions for AppShell, ReaderSurface, InspectorPanel,
   inline status, in-flow status, transient overlay feedback, activity stream,
-  shortcut cues, and progress. These expose contracts, stories, data
-  requirements, command intents, and schema-bound posture, with deterministic
-  first-proof render output across all output modes. Production AppShell
+  shortcut cues, progress, and the component-family Blocks listed in
+  [GUIDE.md](./GUIDE.md#first-party-standard-blocks). These expose
+  contracts, stories, data requirements, command intents, and schema-bound
+  posture, with deterministic first-proof render output across all output modes. Production AppShell
   behavior remains a later runtime slice.
 - **`defineBlockPackage()`**: Declare exported blocks, docs, tags, version, and
   Bijou peer compatibility for ordinary NPM block packages.
@@ -251,7 +253,8 @@ think in start and end, not left and right).
 - **`resolveDirection(options)`**: The single resolver. The explicit option
   overrides the context; absent both, the direction is `'ltr'`.
 - **`mirrorsLayout(options)`**: True only for `'rtl'` in `interactive` and
-  `static` modes. `pipe` and `accessible` output keep logical order.
+  `static` modes. `pipe` and `accessible` output keep logical order. When
+  `options` carries no `ctx`, a resolved `'rtl'` counts as mirrored.
 - **`directionalSide('start' | 'end', direction)`** and
   **`orderForDirection(items, direction)`**: Map logical edges to physical
   sides and logical sequences to visual order without mutating the input.
@@ -335,10 +338,25 @@ const items = orderForDirection(crumbs, visual);
 - **[Parity witness reference](../../docs/topics/ui-scene-parity/README.md)**:
   Review the facts that must be equal, the named gaps, and the limits.
 
+## Entry Points
+
+| Import path | Contents |
+| :--- | :--- |
+| `@flyingrobots/bijou` | Components, forms, themes, Surfaces, layout, Blocks, bindings, `ui-scene-ir/1`, and the data-visualization exports. |
+| `@flyingrobots/bijou/viz` | The data-visualization exports alone: scales, canvases, marks, `plot()`, heatmaps, force graphs, and flamegraphs. The root entry point re-exports all of them. |
+| `@flyingrobots/bijou/perf` | Byte layout constants and codec helpers for `PackedSurface` buffers. |
+| `@flyingrobots/bijou/adapters/test` | `createTestContext()`, mock ports, and test assertions. It imports `vitest`, so load it only from test files where `vitest` is installed. |
+
+[API.md](./API.md) lists every export by area with its signature.
+
 ## Documentation
 
 - **[GUIDE.md](./GUIDE.md)**: Productive-fast path.
 - **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Rendering doctrine, themes, and testing.
+- **[API.md](./API.md)**: Export reference grouped by area.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Ports, context, and directory layout.
+- **[East Asian text width](../../docs/topics/text-width/README.md)**: How
+  cell width, wrapping, truncation, and tables treat wide characters.
 - **[Design System](../../docs/book/bijou-designs.pdf#page=338)**: Foundations, token vocabulary, and component families.
 
 ---

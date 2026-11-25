@@ -11,8 +11,9 @@ honestly in four **output modes**: `interactive`, `static`, `pipe`, and `accessi
 meaning in a less capable mode is its **lowering**. Lowering is the idea to hold onto: every choice below serves it.
 
 Packages: `@flyingrobots/bijou` (core: components, themes, Surface, viz), `@flyingrobots/bijou-tui` (runtime,
-framed app shell, layout, overlays, motion), `@flyingrobots/bijou-node` (Node host: context, styling, recording),
-`@flyingrobots/bijou-tui-app` (an opinionated shell), `@flyingrobots/bijou-i18n` (localization runtime).
+framed app shell, layout, overlays, motion, and the `SurfacePresenter` seam for hosts that are not terminals),
+`@flyingrobots/bijou-node` (Node host: context, styling, recording), `@flyingrobots/bijou-tui-app` (an opinionated
+shell), `@flyingrobots/bijou-i18n` (localization runtime).
 `@flyingrobots/bijou-web` (browser host: `mountBijouCanvas()`, `mountBijouDom()`) is a workspace package in the
 Bijou repository and is not published to npm.
 
@@ -21,7 +22,8 @@ Bijou repository and is not published to npm.
 1. **Pick the app shape.** One screen or one prompt: a plain `App` run with `startApp(app)`. Several views,
    overlays, a command palette, settings, or help: `createFramedApp({ pages })`. A tab-bar-and-drawer app fast:
    `createTuiAppSkeleton()` from bijou-tui-app, or `npm create bijou-tui-app@latest my-app`.
-   Read [references/app-runtime.md](references/app-runtime.md) before writing the loop, keys, or pages.
+   Read [references/app-runtime.md](references/app-runtime.md) before writing the loop, keys, or pages, and
+   check page keys against the frame with `findKeyBindingConflicts()`.
 2. **Choose each component by its job**, not its look. Find the family whose *Use when* matches and whose
    *Avoid when* doesn't, using [references/components.md](references/components.md). Look-alikes (tabs vs
    stepper vs paginator, alert vs toast vs notification, modal vs drawer) are disambiguated there.

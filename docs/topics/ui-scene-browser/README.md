@@ -20,7 +20,7 @@ The terminal renderer, `lowerUiSceneToSurface()`, is separate and unchanged.
 
 | Function | Result |
 | --- | --- |
-| `lowerUiSceneToBrowser(scene, options?)` | A `UiSceneBrowserLowering`: the element tree `root`, its `markup`, the `targetProfile`, `sceneHash`, and `markupHash`. |
+| `lowerUiSceneToBrowser(scene, options?)` | A `UiSceneBrowserLowering`: the `endpoint` (`ui-scene-browser/1`, also exported as `UI_SCENE_BROWSER_ENDPOINT_VERSION`), the element tree `root`, its `markup`, the `targetProfile`, `sceneHash`, and `markupHash`. |
 | `renderUiSceneBrowserMarkup(element)` | The markup for an element tree, with no whitespace between elements. |
 | `createUiSceneBrowserDom(element, document)` | The detached root element, built through the host `document`. The host attaches it. |
 | `createUiSceneBrowserReceipt(scene, lowering)` | A `ui-scene-receipt/1` with `outputs.browser` filled in. |

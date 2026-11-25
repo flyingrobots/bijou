@@ -34,7 +34,8 @@ The options are those of the two renderers: `lowerMode`, `tokenColors`, and
 
 ## Result
 
-A witness has `witnessVersion: 'ui-scene-parity/1'` and a `status`.
+A witness has `witnessVersion: 'ui-scene-parity/1'` (exported as
+`UI_SCENE_PARITY_VERSION`) and a `status`.
 
 With `status: 'compared'` it holds `sceneHash`, `surfaceHash`, `markupHash`,
 and `findings`. With `status: 'refused'` it holds `refusals`: one

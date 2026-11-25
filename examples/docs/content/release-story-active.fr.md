@@ -1,4 +1,4 @@
-# Histoire de la version actuelle
+# Récit de version actuel
 
 Ce lecteur suit la ligne de version v{{RELEASE_LINE}}. La version du paquet
 en cours d'exécution est {{RELEASE_VERSION}}.

@@ -18,7 +18,7 @@ La bibliothèque de composants présente chaque composant Bijou, une diapositive
 
 ## Essayer Bijou
 
-Utilisez Node.js 22.12 ou une version plus récente et npm, puis lancez l'application présentée ci-dessus :
+Utilisez Node.js 20.19 ou plus récent dans la branche 20, ou Node.js 22.12 ou plus récent, et npm, puis lancez l'application présentée ci-dessus :
 
 ```sh
 git clone https://github.com/flyingrobots/bijou.git
@@ -64,12 +64,14 @@ npm run markdown-font -- examples/markdown-font/sample.md --configure
 
 Également dans cette version : la mise en page de droite à gauche pour `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` et les titres de boîte ; la palette Sapphire Noir de `BIJOU_DARK` et `BIJOU_LIGHT`, avec des fonctions de couleur perceptuelle ; DOGFOOD en français, en espagnol et en allemand ; la bibliothèque de composants en diapositives (`npm run components`) ; des démonstrations animées (`npm run fun`) ; et `SurfacePresenter`, une interface pour les hôtes qui ne sont pas des terminaux, montrée dans un navigateur par [`examples/web-gpu`](examples/web-gpu/README.md).
 
-Consultez le [journal des modifications](docs/CHANGELOG.md) pour le détail des versions et les changements de compatibilité.
+La version 8.0.0 est préparée sur `main` et n'est pas encore publiée sur npm, où la dernière version est la 7.2.0 ; l'outil de génération ci-dessus installe la dernière version publiée. Consultez le [journal des modifications](docs/CHANGELOG.md) pour le détail des versions et les changements de compatibilité.
 
 ## Plateformes prises en charge
 
-Bijou est développé et vérifié sur macOS et Linux, avec Node.js 20 et 22. La CI
-exécute la suite de tests complète sous Linux pour les deux.
+Bijou est développé sur macOS et Linux et vérifié sous Linux, avec Node.js 20 et 22.
+La CI exécute la suite de tests complète sous Linux pour les deux. Les tests locaux
+s'exécutent aussi dans des conteneurs Linux ; le comportement sous macOS n'est donc
+pas vérifié séparément.
 
 > [!NOTE]
 > **Windows n'est pas pris en charge pour le moment.** Rien ne vérifie Bijou sous Windows :

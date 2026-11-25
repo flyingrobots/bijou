@@ -14,7 +14,7 @@ Un Block n’est pas :
 
 - une composition de démonstration ponctuelle
 - un composant primitif isolé
-- un bricolage propre à un shell que seule une surface de mise à l’épreuve comprend
+- un bricolage propre à un shell que seule une interface de mise à l’épreuve comprend
 
 Un Block est :
 
@@ -152,7 +152,7 @@ Il devrait composer :
 - un langage d’étapes ou de chronologie
 - des actions suivantes explicites
 
-DL-005 prouve la première jointure canonique de cette famille avec `explainability()`, qui transforme la doctrine d’explicabilité de l’IA en une surface de parcours guidé structurée au lieu de la laisser à l’état de simple prose.
+DL-005 prouve la première jointure canonique de cette famille avec `explainability()`, qui transforme la doctrine d’explicabilité de l’IA en une interface de parcours guidé structurée au lieu de la laisser à l’état de simple prose.
 DL-008 promeut la jointure de Block réutilisable avec `guidedFlow()`, qui standardise une assistance en plusieurs étapes plus sereine, le rythme des sections et le traitement de l’action suivante sans obliger chaque surface guidée à se faire passer pour de l’explicabilité de l’IA.
 
 ### Panneau d’inspection
@@ -164,14 +164,14 @@ Un panneau latéral de type inspecteur est un autre candidat solide parce qu’i
 - la mise en valeur de la valeur courante
 - un espacement compact mais serein
 
-DL-006 prouve désormais la première jointure canonique de cette famille avec `inspector()`, qui transforme le rythme du panneau d’inspection en composant réutilisable du cœur au lieu de le laisser enfermé dans une boîte de détail DOGFOOD faite sur mesure.
+DL-006 prouve désormais la première jointure canonique de cette famille avec `inspector()`, qui transforme le rythme du panneau d’inspection en composant réutilisable du core au lieu de le laisser enfermé dans une boîte de détail DOGFOOD faite sur mesure.
 DL-007 promeut la première jointure au niveau Block de cette famille avec `inspectorDrawer()`, qui standardise la composition d’inspecteurs attachés à un tiroir dans les shells TUI au lieu de laisser les tiroirs d’inspection existants assembler des chaînes à la main.
 
 ## Critères d’acceptation d’un Block
 
 Une structure est prête à devenir un Block canonique lorsque :
 
-- elle revient sur plus d’une surface ou d’un besoin produit
+- elle revient sur plus d’une interface ou d’un besoin produit
 - la propriété de ses interactions est stable
 - ses modèles sont déjà canoniques ailleurs
 - son comportement d’abaissement est explicite

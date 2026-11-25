@@ -39,6 +39,13 @@ next line; it is never split.
 is too wide and appends `…` (one cell). It never splits a wide character. In
 `pipe` and `accessible` modes the content passes through unchanged.
 
+`maxWidth` is a maximum, not an exact width. `constrain()` does not pad, so a
+short line keeps its width, and a truncated line is one cell narrower than
+`maxWidth` when a wide character meets the edge with one cell left:
+`constrain('abcd漢字', { maxWidth: 6 })` is `abcd…`, five cells. A caller
+that needs an exact width pads the result itself (flyingrobots/bijou#851,
+closed as the intended contract).
+
 ## Tables
 
 `table()` in `interactive` and `static` modes sizes each column by the widest
@@ -53,12 +60,8 @@ These cases do not yet follow the rules above. The repository has no
 expected-failure test mechanism, so each case is recorded in its issue rather
 than in the suite.
 
-- `constrain()` leaves a truncated line one cell short instead of padding it
-  when a wide character meets the edge: flyingrobots/bijou#851.
 - At width 1, `wrapToWidth()` and wrapping table cells emit a two-cell
   character: flyingrobots/bijou#852.
-- A line that starts with a space can wrap one cell too wide:
-  flyingrobots/bijou#853.
 - Hangul written as conjoining jamo measures one cell instead of two:
   flyingrobots/bijou#854.
 - The halfwidth voiced marks `ﾞ` and `ﾟ` measure zero cells instead of one:

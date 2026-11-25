@@ -21,8 +21,8 @@ npm install @flyingrobots/bijou @flyingrobots/bijou-node @flyingrobots/bijou-tui
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
-import { createSubAppAdapter, mount, type App } from '@flyingrobots/bijou-tui';
-import { createSurface } from '@flyingrobots/bijou';
+import { createSubAppAdapter, mount, type App, type ViewOutput } from '@flyingrobots/bijou-tui';
+import { createSurface, type Surface } from '@flyingrobots/bijou';
 
 type ChildMsg = { type: 'tick' };
 type ParentModel = {
@@ -49,22 +49,33 @@ const mapRight = createSubAppAdapter<ParentMsg, ChildMsg>({
   tick: (msg) => ({ type: 'right', msg }),
 });
 
+// mount() returns the child's view output, a Surface or a LayoutNode.
+// This child always returns a Surface.
+function asSurface(view: ViewOutput): Surface {
+  if ('rect' in view) throw new Error('expected a Surface');
+  return view;
+}
+
 const app: App<ParentModel, ParentMsg> = {
   init: () => [{ left: { count: 0 }, right: { count: 0 } }, []],
   update: (msg, model) => [model, []],
   view: (model) => {
     const [left] = mount(childApp, { model: model.left, onMsg: mapLeft });
     const [right] = mount(childApp, { model: model.right, onMsg: mapRight });
-    
+
     const screen = createSurface(80, 24);
-    screen.blit(left, 0, 0);
-    screen.blit(right, 40, 0);
+    screen.blit(asSurface(left), 0, 0);
+    screen.blit(asSurface(right), 40, 0);
     return screen;
   }
 };
 
 await startApp(app);
 ```
+
+`mount()` only renders: its command list is always empty. Use
+`initSubApp()` and `updateSubApp()` in the parent's `init()` and `update()`
+to run the child's commands with their messages mapped to the parent.
 
 For Node hosts, prefer `startApp()` for the first-app path. Reach for
 `run(app, { ctx })` when the host owns context creation explicitly.
@@ -131,6 +142,27 @@ This path keeps the shell batteries included: mouse input defaults to `true`,
 the shared runtime loop still does the heavy lifting, and frame timing/budget
 telemetry stays attached to the frame model for shell-owned UI. For Node-hosted
 apps, `startApp(app)` remains the default bootstrap.
+
+## Runtime Options
+
+`run(app, options)` accepts these options. [API.md](./API.md#running-an-app)
+gives the full table.
+
+| Option | Default | Use |
+| --- | --- | --- |
+| `ctx` | default context | The `BijouContext` for I/O, styling and mode. |
+| `altScreen`, `hideCursor` | `true`, `true` | Alternate screen, hidden cursor and no wrap. The runtime applies all three when either option is `true`; set both to `false` to skip them. |
+| `mouse` | `false` | SGR mouse input in `drag` mode. |
+| `mouseMode` | none | `'press'`, `'drag'` or `'any'`; setting it enables mouse input. |
+| `middlewares` | none | Event-bus middleware, `(msg, next) => void`. |
+| `configurePipeline` | none | Add render-pipeline middleware. |
+| `surfaceBudget` | none | Non-fatal surface and timing budget warnings. |
+| `commandBackpressureThreshold` | `1000` | Pending-command warning threshold; `0` disables it. |
+| `css` | none | A BCSS stylesheet string. |
+| `presenter` | none | A `SurfacePresenter` for a host that is not a terminal. |
+
+In `static`, `pipe` and `accessible` modes, `run()` writes the first `view()`
+once and returns without running `init()` commands.
 
 ## Runtime Diagnostics
 
@@ -349,6 +381,7 @@ event names such as `press`, `held`, `release`, `tap`, `double-tap`,
 `long-press`, and lets apps provide their own event type strings.
 
 ```typescript
+import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -360,7 +393,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const action = actions.handle(recognizer.observeKey(keyMsg, ctx.runtime.clock.now()));
+const action = actions.handle(recognizer.observeKey(keyMsg, resolveClock(ctx).now()));
 ```
 
 Use `focusMapText()` or `focusMapSurface()` when focus ownership and tab order
@@ -442,10 +475,15 @@ The caller chooses its own caching policy; the library has no global font cache.
 
 ## Documentation
 
-- **[GUIDE.md](./GUIDE.md)**: Productive-fast path for building apps.
-- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Shell doctrine, shaders, and motion internals.
-- **[Render Pipeline Guide](../../docs/book/bijou-designs.pdf#page=332)**: Stage order, `RenderState`, and `configurePipeline()` truth.
-- **[Design System](../../docs/book/bijou-designs.pdf#page=338)**: Semantic guidance and patterns.
+- **[GUIDE.md](./GUIDE.md)**: Productive-fast path for building apps, including framed-app keys and key routing.
+- **[API.md](./API.md)**: Every export, grouped, with signatures and defaults.
+- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Runtime engine, render pipeline, Surface presenters, transitions, inspectors.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Event flow, module map, and subsystem internals.
+- **[Framed app tutorial](../../docs/guides/framed-app-tutorial.md)**: Build a framed app step by step.
+- **[Semantic scene app contract](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` and its controller.
+- **[8.0.0 migration guide](../../docs/releases/8.0.0/migration-guide.md)**: Upgrade notes for this release.
+- **[Render Pipeline Guide (R49, historical record)](../../docs/book/bijou-designs.pdf#page=332)**: Stage order, `RenderState`, and `configurePipeline()`.
+- **[Bijou Design System (R50, historical record)](../../docs/book/bijou-designs.pdf#page=338)**: Semantic guidance and patterns.
 
 ---
 Built with 💎 by [FLYING ROBOTS](https://github.com/flyingrobots)

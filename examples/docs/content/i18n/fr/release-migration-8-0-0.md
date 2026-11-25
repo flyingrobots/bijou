@@ -16,7 +16,8 @@ npm install @flyingrobots/bijou@8.0.0 \
 Tous les paquets de l’espace de travail sont versionnés ensemble. Mélanger des
 paquets `8.0.0` avec des paquets `7.x` ou `8.0.0-rc.1` n’est pas pris en charge.
 
-Deux changements sont incompatibles, tous deux issus de DX-052 (#518). La
+Deux changements sont incompatibles, tous deux issus de
+[DX-052](https://github.com/flyingrobots/bijou/issues/518). La
 plupart des applications n’ont rien à modifier dans leur code, mais les deux
 changent ce que fait une application dans des situations que vous n’avez
 peut-être pas testées. Les palettes par défaut ont aussi changé ; voir la
@@ -113,4 +114,5 @@ contournements peut les retirer. Rien d’autre n’est à changer.
 ## Hors de cette version
 
 `@flyingrobots/bijou-web` est un paquet de l’espace de travail, non publié sur
-npm avec 8.0.0. Windows n’est pas pris en charge pour l’instant (#788).
+npm avec 8.0.0. Windows n’est pas pris en charge pour l’instant
+([#788](https://github.com/flyingrobots/bijou/issues/788)).

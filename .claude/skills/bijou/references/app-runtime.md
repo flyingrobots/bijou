@@ -18,7 +18,14 @@ interface App<Model, M = never> {
 - Start on Node with `await startApp(app)` (bijou-node). It creates and registers the context
   (`initDefaultContext()`), accepts theme options (`theme`, `presets`, `themes`, `themeMode`, `themeOverride`), and
   runs framed apps through their own `run`. `run(app, options)` (bijou-tui) is the lower-level loop:
-  `altScreen`, `hideCursor` (both default true), `mouse` / `mouseMode`, `ctx`, `css` (BCSS), `middlewares`.
+  `altScreen`, `hideCursor` (both default true), `mouse` / `mouseMode`, `ctx`, `css` (BCSS), `middlewares`,
+  `presenter`.
+- A host that is not a terminal passes `presenter: SurfacePresenter` (bijou-tui). The runtime then calls
+  `present(current, target, ctx)` synchronously for each `interactive` frame, plus optional `enter()`, `exit()` and
+  `onResize(cols, rows)`, and writes no frame or terminal-control bytes to `ctx.io`. Copy what you need before
+  `present` returns: both Surfaces are reused. `static`, `pipe` and `accessible` ignore the presenter.
+  `mountBijouCanvas()` in `@flyingrobots/bijou-web` (a workspace package, not published to npm) uses this seam;
+  its `mountBijouDom()` renders a semantic scene to DOM instead.
 - In any mode other than `interactive`, `run` renders `view(initModel)` once and returns: there is no loop. Design
   `init` so the first view is meaningful on its own.
 - Ctrl+C reaches `update` first; a second press within 1 s force-quits.
@@ -36,8 +43,9 @@ interface App<Model, M = never> {
 call `emit` any number of times, return `QUIT`, or return a cleanup (`() => void` or `{ dispose() }`) for
 long-lived work. `caps` offers `onPulse(handler)`, `sleep(ms)`, `now()`.
 
-Built-ins are deliberately few: `quit()`, `tick(ms, msg)`, `batch(...cmds)`, and `animate(...)` (see
-motion-graphics.md). Write a custom `Cmd` for anything else (`after`, intervals, I/O).
+Built-ins are deliberately few: `quit()`, `tick(ms, msg)`, `batch(...cmds)`, `animate(...)` and `sequence(...cmds)`
+(runs commands one after another; see motion-graphics.md). Write a custom `Cmd` for anything else (`after`,
+intervals, I/O).
 
 ## Key maps
 
@@ -51,6 +59,12 @@ const action = keys.handle(keyMsg); // Msg | undefined
 Descriptors are lowercased before parsing, so write `shift+g`, not `G`. `enable`/`disable`, `enableGroup`, and
 `bindings()` exist; `helpView`, `helpShort`, `helpFor` render help from any key map. Group names describe jobs
 (Navigation, Actions, Selection).
+
+Key handling takes the first matching binding, so a second claim on the same combo never fires and raises no error.
+Check with `findKeyBindingConflicts([{ source: 'frame', bindings: frameKeys.bindings() }, { source: 'home', bindings:
+pageKeys.bindings() }])` and print each result with `describeKeyBindingConflict(conflict)`; disabled bindings are
+reported too. Under the default `keyPriority: 'frame-first'`, a framed app with notifications enabled also reports a
+runtime warning, once per page, the first time a pressed key is bound by both the page and the frame.
 
 ## createFramedApp
 
@@ -81,10 +95,13 @@ await startApp(app);
 - **Settings rows:** `{ id, label, description?, valueLabel?, kind: 'toggle'|'choice'|'action'|'info', action?: Msg,
   feedback?: { title?, message } }`.
 - **Messaging the frame** from a page: `notify(spec)`, `emitFrameAction(action)`, `emitMsgForPage`.
-- **Built-in frame keys:** `?` help, `/` search, `ctrl+p` palette, `f2` or `ctrl+,` settings, `[`/`]` tabs,
-  `tab`/`shift+tab` panes, `j k d u g G h l` scroll, `ctrl+t` theme mode, `shift+n` notifications, `` ` `` perf
-  HUD. `q`, `escape`, and `ctrl+c` open the quit confirmation (immediate in pipe mode). Pick page keys that do not
-  collide; `keyPriority: 'page-first'` lets the page win.
+- **Built-in frame keys:** `?` help, `/` search, `ctrl+p` or `:` palette, `[`/`]` tabs, `tab`/`shift+tab` panes,
+  `ctrl+m` fold a pane, `ctrl+f` full-screen pane, `ctrl+shift+arrows` move a pane, `j k d u g shift+g h l` scroll,
+  `` ` `` perf HUD. Conditional: `f2` or `ctrl+,` settings (with `settings`, or `shellThemes` that offer a
+  choice), `ctrl+t` theme mode (a shell theme family with two modes), `shift+n` notifications (unless
+  `runtimeNotifications: false`). `q`, `escape`, and `ctrl+c` open the quit confirmation (immediate in pipe mode).
+  The default `keyPriority` is `'frame-first'`; pick page keys that do not collide, or set
+  `keyPriority: 'page-first'` to let the page win.
 - **Help scrolls** with the arrows and the frame scroll keys when it is taller than the screen.
 
 ## Context gotchas

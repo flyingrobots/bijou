@@ -4,8 +4,6 @@ Scrollable pane with colored focus gutter and horizontal overflow
 
 This example now uses the surface-native focus-area path: `createFocusAreaStateForSurface()` + `focusAreaSurface()`.
 
-![demo](demo.gif)
-
 ## Run
 
 ```sh
@@ -25,14 +23,14 @@ import {
   focusAreaScrollByX,
   focusAreaKeyMap, helpShort, type FocusAreaState,
 } from '@flyingrobots/bijou-tui';
-import { column, contentSurface, line } from '../_shared/example-surfaces.ts';
+import { column, contentSurface, line } from '../_shared/example-surfaces.js';
 
 const ctx = initDefaultContext();
 
 // Generate some content to scroll through
 const CONTENT = Array.from({ length: 60 }, (_, i) => {
   if (i === 0) return 'Welcome to the focus area demo!';
-  if (i % 10 === 0) return `── Section ${i / 10} ${'─'.repeat(60)}`;
+  if (i % 10 === 0) return `── Section ${String(i / 10)} ${'─'.repeat(60)}`;
   return `Line ${String(i).padStart(2, ' ')}: ${('Lorem ipsum dolor sit amet, consectetur adipiscing elit. ').repeat(Math.ceil(Math.random() * 2))}`;
 }).join('\n');
 const CONTENT_SURFACE = contentSurface(CONTENT);
@@ -110,6 +108,7 @@ const app: App<Model, Msg> = {
         case 'bottom': return [{ ...model, fa: focusAreaScrollToBottom(model.fa) }, []];
         case 'scroll-left': return [{ ...model, fa: focusAreaScrollByX(model.fa, -3) }, []];
         case 'scroll-right': return [{ ...model, fa: focusAreaScrollByX(model.fa, 3) }, []];
+        case 'quit': return [model, [quit()]];
       }
     }
 
@@ -121,11 +120,15 @@ const app: App<Model, Msg> = {
     const focusLabel = model.focused ? 'focused' : 'unfocused';
     const body = focusAreaSurface(CONTENT_SURFACE, model.fa, { focused: model.focused, ctx });
     const help = `  ${helpShort(keys)}  Tab: toggle focus (${focusLabel})  q: quit`;
-    return column([contentSurface(header), body, line(help, model.cols)]);
+    return column([
+      contentSurface(header),
+      body,
+      line(help, model.cols),
+    ]);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

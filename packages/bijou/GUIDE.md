@@ -65,8 +65,9 @@ would only create fake API duplication.
 
 ### Layout & Containers
 - **`box()` / `boxSurface()`**: Visible containment with optional titles.
-- **`headerBox()`**: Region with a title and a detail line.
-- **`separator()`**: Section divider with an optional label.
+- **`headerBox()` / `headerBoxSurface()`**: A label with an optional muted
+  detail, inside a box.
+- **`separator()` / `separatorSurface()`**: Section divider with an optional label.
 
 ### Data & Hierarchy
 - **`table()` / `tableSurface()`**: Passive row/column comparison. `table()`
@@ -180,7 +181,7 @@ export const readerSurfaceBlock = defineBlock({
 export const docsBlocks = defineBlockPackage({
   packageName: '@example/bijou-blocks-docs',
   version: '1.0.0',
-  bijouPeerRange: '^5.0.0',
+  bijouPeerRange: '^8.0.0',
   blocks: [readerSurfaceBlock.metadata.blockName],
 });
 ```
@@ -439,3 +440,9 @@ const ctx = createTestContext({ mode: 'pipe' });
 const result = box('hello', { ctx });
 expect(result).toBe('hello'); // In pipe mode, boxes are stripped.
 ```
+
+`createTestContext()` defaults to `interactive` mode, the `CYAN_MAGENTA`
+theme, a dark color scheme, an 80 by 24 runtime, and `plainStyle()`, which
+returns text without ANSI escapes. Pass `style: auditStyle()` to record which
+tokens were applied. The `adapters/test` entry point imports `vitest`, so use
+it only from test files.

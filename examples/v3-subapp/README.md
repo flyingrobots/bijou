@@ -20,3 +20,5 @@ What to look for:
 - the parent status line reflects which child handled the action,
 - `a/z` drive the left counter, `k/m` drive the right counter,
 - `q` exits.
+
+[← Examples](../README.md)

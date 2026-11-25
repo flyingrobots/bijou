@@ -6,23 +6,25 @@ summary: "Le point de départ de shell encadré, aux choix assumés, pour les ap
 
 Squelette d'application TUI tout compris, construit sur `createFramedApp()`.
 
-## Rôle du package
+## Rôle du paquet
 
-- **Contrat de shell pur** — les volets encadrés restent désormais sur le chemin surface/mise en page. Les volets du shell rendent une `Surface` ou un `LayoutNode`, pas des vues sous forme de chaînes.
-- **Rôle de shell fidèle** — ce package est la couche de shell aux choix assumés de la pile Bijou, pas le runtime tout entier. Utilisez-le lorsque vous voulez des onglets, un habillage de pied de page et d'aide, des superpositions et un cadre d'application prêt à l'emploi.
-- **Point de départ canonique de la version** — le générateur de projet et les références actuelles du runtime considèrent ce package comme la manière par défaut de mettre en place une application Bijou plein écran soignée.
+- **Contrat de shell pur** — les volets encadrés restent désormais sur le chemin Surface/mise en page. Les volets du shell rendent une `Surface` ou un `LayoutNode`, pas des vues sous forme de chaînes.
+- **Rôle de shell fidèle** — ce paquet est la couche de shell aux choix assumés de la pile Bijou, pas le runtime tout entier. Utilisez-le lorsque vous voulez des onglets, un habillage de pied de page et d'aide, des superpositions et un cadre d'application prêt à l'emploi.
+- **Point de départ canonique de la version** — le générateur de projet et les références actuelles du runtime considèrent ce paquet comme la manière par défaut de mettre en place une application Bijou plein écran soignée.
 
 Il fournit un shell prêt à l'emploi avec des valeurs par défaut raisonnables :
 - shell d'application encadré plein écran
-- barre d'onglets en haut (séparateurs `|`, arrière-plans des onglets actif/inactif)
-- tiroir complémentaire animé sur le premier onglet (`o` pour basculer)
+- barre d'onglets en haut (séparateurs ` | `, arrière-plans des onglets actif/inactif), avec
+  en dessous une ligne d'en-tête qui affiche le titre et l'onglet actif
+- tiroir complémentaire animé sur le premier onglet, ouvert au démarrage (`o` pour basculer)
 - changement de page via `[` et `]`
-- modale de confirmation de sortie sur `q` et `ctrl+c`
+- palette de commandes (`ctrl+p` ou `:`)
+- modale de confirmation de sortie sur `q`, `escape` et `ctrl+c`
 - pied de page sur deux lignes : ligne d'état au-dessus de la ligne des contrôles
-- ligne de séparation `\` pleine largeur au-dessus du pied de page
+- ligne de séparation `─` pleine largeur au-dessus du pied de page
 - deux onglets par défaut :
-  - onglet 1 : volet principal + tiroir complémentaire
-  - onglet 2 : partage horizontal pour les parcours de comparaison et d'inspection
+  - onglet 1 (`Home`) : volet principal + tiroir complémentaire
+  - onglet 2 (`Split`) : partage côte à côte au rapport 1:2 pour les parcours de comparaison et d'inspection
 
 ## Quand l'utiliser
 

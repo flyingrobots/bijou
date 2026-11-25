@@ -20,6 +20,63 @@ The in-memory localization runtime for Bijou.
 
 This package is intentionally runtime-only. Spreadsheet workflows, stale detection, pseudo-localization, and catalog compilation belong in `@flyingrobots/bijou-i18n-tools`.
 
+## Catalogs And Lookup
+
+A catalog is a namespace and a list of entries. Each entry has a key
+(`{ namespace, id }`), a kind (`message`, `resource` or `data`), a source
+locale, and one value per locale. A value may be `ref(key)`, which points at
+another entry.
+
+```ts
+import { createI18nRuntime, ref, type I18nCatalog } from '@flyingrobots/bijou-i18n';
+
+const app: I18nCatalog = {
+  namespace: 'app',
+  entries: [
+    {
+      key: { namespace: 'app', id: 'greeting' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: 'Hello, {name}', fr: 'Bonjour, {name}' },
+    },
+    {
+      key: { namespace: 'app', id: 'title' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: ref({ namespace: 'app', id: 'greeting' }) },
+    },
+  ],
+};
+
+const runtime = createI18nRuntime({ locale: 'fr', direction: 'ltr', catalogs: [app] });
+
+runtime.t({ namespace: 'app', id: 'greeting' }, { name: 'Ada' }); // 'Bonjour, Ada'
+runtime.formatNumber(1234.5, runtime.locale);
+```
+
+- `t(key, values?)` returns a message string. `{name}` placeholders are
+  replaced from `values`; a placeholder with no value stays as written. `t()`
+  throws when the key is missing and no `missingMessage` is set, when the entry
+  is not a message, or when the value is not a string.
+- `resource(key)` returns the frozen value of a `resource` or `data` entry, or
+  `undefined` when the key is missing.
+- `localize(request)` returns the structured `LocalizedObject` described in
+  [Localization Port](#localization-port).
+- A value resolves from the active locale, then the entry's source locale,
+  then `fallbackLocale` (default `en`), then the entry's `fallbackValue`. A
+  missing or cyclic `ref()` target throws.
+- `loadCatalog()`, `loadCatalogs()` and `unloadCatalog(namespace)` change the
+  loaded catalogs at run time. Entries with the same key in fallback catalogs,
+  loaded catalogs and loader catalogs merge their per-locale values, with later
+  sources winning for the same locale. Merged entries must agree on kind and
+  source locale, or the merge throws.
+- `setLocale(locale, direction?)` switches locale. Without a loader it takes
+  effect at once; with a loader it loads the locale's catalogs first, and an
+  older request that finishes after a newer one is discarded.
+- `formatNumber`, `formatDate`, `formatTime` and `formatList` use `Intl`
+  (`dateStyle: 'medium'`, `timeStyle: 'short'`, and a long conjunction list).
+  Replace any of them with the `formatter` option.
+
 ## Loader Seam
 
 Use `createI18nRuntime()` for fully preloaded catalogs, or

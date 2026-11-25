@@ -4,12 +4,12 @@ summary: "Le récit détaillé de la version pour la ligne 8.0.0."
 ---
 # Nouveautés de Bijou 8.0.0
 
-État : préparée sur `main`, pas encore étiquetée ni publiée. Le dossier
-d’acceptation stable indique quelles étapes de publication restent ouvertes.
+État : préparée sur `main`, pas encore étiquetée ni publiée. Le [dossier
+d’acceptation stable](./stable-acceptance.md) indique quelles étapes de publication restent ouvertes.
 `8.0.0-rc.1` est la dernière version publiée.
 
 Tous les paquets de l’espace de travail passent ensemble à `8.0.0`. Lisez le
-guide de migration avant de mettre à niveau depuis `7.2.0` ou depuis la version
+[guide de migration](./migration-guide.md) avant de mettre à niveau depuis `7.2.0` ou depuis la version
 candidate.
 
 ## Deux changements de comportement
@@ -18,7 +18,7 @@ candidate.
 
 `detectOutputMode()` ne consulte plus `NO_COLOR`. La variable demande l’absence
 de couleur ; elle n’a jamais demandé l’absence d’interface. Auparavant, avec
-`NO_COLOR=1` dans le profil du shell, on perdait la TUI : chaque Component
+`NO_COLOR=1` dans le profil du shell, on perdait la TUI : chaque composant
 passait à sa forme en une seule image, et la confirmation de sortie ne demandait
 plus rien. On obtient désormais une TUI monochrome. La couleur ne change pas :
 `NO_COLOR` donne toujours `theme.noColor === true` et une sortie sans style.
@@ -29,7 +29,7 @@ plus rien. On obtient désormais une TUI monochrome. La couleur ne change pas :
 dans chaque preset fourni ; une clé mal saisie barrait donc son texte. Le repli
 est désormais `semantic.muted`, simplement atténué.
 
-### `extendTheme()` atteint tous les groupes de tokens
+## `extendTheme()` atteint tous les groupes de tokens
 
 `border` et `semantic` rejoignent `status`, `ui`, `gradient` et `surface`. Les
 presets fournis réutilisent une couleur d’un groupe à l’autre ; surcharger
@@ -57,7 +57,7 @@ seulement `status` laissait cette couleur sur les titres, curseurs et bordures.
 
 `BijouContext` et `createBijou()` acceptent `direction: 'ltr' | 'rtl'`.
 `resolveDirection()`, `mirrorsLayout()` et les aides de glyphes associent bords
-logiques et glyphes directionnels. Ces Components se reflètent dans la sortie
+logiques et glyphes directionnels. Ces composants se reflètent dans la sortie
 `interactive` et `static` : `breadcrumb()`, `progressBar()`, `stepper()`,
 `paginator()`, `tree()`, `enumeratedList()`, `accordion()` et les titres de bordure
 de `box()` et `headerBox()`. `pipe` et `accessible` gardent l’ordre logique, et la
@@ -82,7 +82,7 @@ sortie de gauche à droite ne change pas.
 
 ## Texte et polices
 
-`@flyingrobots/bijou-tui` exporte des polices matricielles immuables, une mise en
+`@flyingrobots/bijou-tui` exporte des polices raster immuables, une mise en
 page du texte par point de code et un rendu de police vers Surface.
 `npm run markdown-font` dessine les titres Markdown avec de vraies polices, et la
 démo typographique règle police et taille par élément.
@@ -100,7 +100,7 @@ démo typographique règle police et taille par élément.
 - Les pages de documentation ont un tiroir contextuel (`i`) avec les
   métadonnées des variantes et des guides.
 - La Components Library (`npm run components`) est un diaporama : une
-  diapositive par section suivie de ses Components, chacun avec des onglets de
+  diapositive par section suivie de ses composants, chacun avec des onglets de
   variantes, des onglets de mode de sortie et les conseils de sa famille.
 - `npm run audit:components` vérifie l’ajustement et le contraste de chaque
   variante dans chaque mode de sortie et thème de shell.
@@ -120,11 +120,13 @@ démo typographique règle police et taille par élément.
 
 ## Plateformes
 
-Bijou est développé et vérifié sous macOS et Linux, avec Node.js 20 et 22.
+Bijou est développé sous macOS et Linux et vérifié sous Linux, avec Node.js 20
+et 22 ; les tests locaux s’exécutent aussi dans des conteneurs Linux, donc macOS
+n’est pas vérifié séparément.
 Windows n’est pas pris en charge pour l’instant : sa ligne de CI est désactivée
-(#788).
+([#788](https://github.com/flyingrobots/bijou/issues/788)).
 
 ## Liste complète
 
-`docs/CHANGELOG.md` recense chaque changement, y compris l’entrée de
+[`docs/CHANGELOG.md`](../../CHANGELOG.md) recense chaque changement, y compris l’entrée de
 `8.0.0-rc.1`.

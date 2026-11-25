@@ -12,6 +12,9 @@ This section is the package guide for Bijou's published workspace.
 - `@flyingrobots/bijou-i18n*` — localization runtime, tools, and adapters
 - `@flyingrobots/bijou-mcp` — component rendering and semantic data for MCP clients
 
+`@flyingrobots/bijou-web` (browser host: `mountBijouCanvas()`, `mountBijouDom()`)
+is a workspace package that is not published to npm, so it has no page here.
+
 ## How to use this section
 
 - use the left pane to open the package you care about

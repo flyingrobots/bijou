@@ -1,8 +1,12 @@
-# `flex()` + `hstack()` + `createInputStack()`
+# `flexSurface()` + `viewportSurface()` + `createScrollState()`
 
 Dual-pane editor with focus switching
 
 ![demo](demo.gif)
+
+Two scrollable viewports sit side by side, each with its own scroll state. The
+focused pane's label is shown in brackets. The pane text (`LEFT_CONTENT` and
+`RIGHT_CONTENT`) lives in the sibling file [`content.ts`](content.ts).
 
 ## Run
 
@@ -10,98 +14,24 @@ Dual-pane editor with focus switching
 npx tsx examples/split-editors/main.ts
 ```
 
+## Controls
+
+- `Tab`: switch the focused pane
+- `j` / `Down`, `k` / `Up`: scroll the focused pane by one line
+- `d` / `u`: page the focused pane down or up
+- `q` or `Ctrl+C`: quit
+
 ## Code
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { box, kbd, separator, badge } from '@flyingrobots/bijou';
+import { kbd } from '@flyingrobots/bijou';
 import {
   run, quit, isKeyMsg, isResizeMsg, type App,
-  flex, viewport, createScrollState, scrollBy, pageDown, pageUp, vstack,
+  flexSurface, viewportSurface, createScrollState, scrollBy, pageDown, pageUp,
 } from '@flyingrobots/bijou-tui';
-
+import { LEFT_CONTENT, RIGHT_CONTENT } from './content.js';
 initDefaultContext();
-
-const LEFT_CONTENT = `// app.ts
-import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { box, badge, alert } from '@flyingrobots/bijou';
-import { run, quit } from '@flyingrobots/bijou-tui';
-
-initDefaultContext();
-
-interface Model {
-  count: number;
-  status: string;
-}
-
-type Msg =
-  | { type: 'increment' }
-  | { type: 'decrement' }
-  | { type: 'reset' }
-  | { type: 'quit' };
-
-const app = {
-  init: () => [{ count: 0, status: 'ready' }, []],
-
-  update: (msg, model) => {
-    switch (msg.type) {
-      case 'increment':
-        return [{ ...model, count: model.count + 1 }, []];
-      case 'decrement':
-        return [{ ...model, count: model.count - 1 }, []];
-      case 'reset':
-        return [{ count: 0, status: 'reset' }, []];
-      case 'quit':
-        return [model, [quit()]];
-    }
-  },
-
-  view: (model) => box(String(model.count)),
-};
-
-run(app);`;
-
-const RIGHT_CONTENT = `// app.test.ts
-import { describe, it, expect } from 'vitest';
-import { createTestContext } from '@flyingrobots/bijou/adapters/test';
-
-describe('counter app', () => {
-  it('should initialize to zero', () => {
-    const [model] = app.init();
-    expect(model.count).toBe(0);
-  });
-
-  it('should increment', () => {
-    const [model] = app.update(
-      { type: 'increment' },
-      { count: 5, status: 'ready' }
-    );
-    expect(model.count).toBe(6);
-  });
-
-  it('should decrement', () => {
-    const [model] = app.update(
-      { type: 'decrement' },
-      { count: 3, status: 'ready' }
-    );
-    expect(model.count).toBe(2);
-  });
-
-  it('should reset to zero', () => {
-    const [model] = app.update(
-      { type: 'reset' },
-      { count: 42, status: 'ready' }
-    );
-    expect(model.count).toBe(0);
-    expect(model.status).toBe('reset');
-  });
-
-  it('should render in pipe mode', () => {
-    const ctx = createTestContext({ mode: 'pipe' });
-    const view = app.view({ count: 7, status: 'ready' });
-    expect(view).toContain('7');
-  });
-});`;
 
 interface Model {
   leftScroll: ReturnType<typeof createScrollState>;
@@ -111,7 +41,7 @@ interface Model {
   rows: number;
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
 
 const VP_HEIGHT = 18;
 
@@ -120,8 +50,8 @@ const app: App<Model, Msg> = {
     leftScroll: createScrollState(LEFT_CONTENT, VP_HEIGHT),
     rightScroll: createScrollState(RIGHT_CONTENT, VP_HEIGHT),
     focusLeft: true,
-    cols: process.stdout.columns ?? 80,
-    rows: process.stdout.rows ?? 24,
+    cols: process.stdout.columns,
+    rows: process.stdout.rows,
   }, []],
 
   update: (msg, model) => {
@@ -149,33 +79,43 @@ const app: App<Model, Msg> = {
   },
 
   view: (model) => {
-    const paneWidth = Math.floor((model.cols - 3) / 2);
-    const vpHeight = model.rows - 4;
-
-    const leftLabel = model.focusLeft ? badge('app.ts', { variant: 'primary' }) : 'app.ts';
-    const rightLabel = !model.focusLeft ? badge('app.test.ts', { variant: 'primary' }) : 'app.test.ts';
-
-    return flex(
+    const leftLabel = model.focusLeft ? '[app.ts]' : 'app.ts';
+    const rightLabel = !model.focusLeft ? '[app.test.ts]' : 'app.test.ts';
+    return flexSurface(
       { direction: 'column', width: model.cols, height: model.rows },
-      { basis: 1, content: `  ${leftLabel}${''.padEnd(paneWidth - 10)}${rightLabel}` },
-      { flex: 1, content: (w, h) =>
-        flex(
+      {
+        basis: 1,
+        content: (w) =>
+          flexSurface(
+            { direction: 'row', width: w, height: 1, gap: 1 },
+            { flex: 1, content: `  ${leftLabel}` },
+            { basis: 1, content: '│' },
+            { flex: 1, content: `  ${rightLabel}` },
+          ),
+      },
+      {
+        flex: 1,
+        content: (w, h) =>
+          flexSurface(
           { direction: 'row', width: w, height: h, gap: 1 },
-          { flex: 1, content: (pw, ph) =>
-            viewport({ width: pw, height: ph, content: LEFT_CONTENT, scrollY: model.leftScroll.y, showScrollbar: true })
+          {
+            flex: 1,
+            content: (pw, ph) =>
+              viewportSurface({ width: pw, height: ph, content: LEFT_CONTENT, scrollY: model.leftScroll.y, showScrollbar: true }),
           },
           { basis: 1, content: (_, ph) => '\u2502\n'.repeat(ph).trimEnd() },
-          { flex: 1, content: (pw, ph) =>
-            viewport({ width: pw, height: ph, content: RIGHT_CONTENT, scrollY: model.rightScroll.y, showScrollbar: true })
+          {
+            flex: 1,
+            content: (pw, ph) =>
+              viewportSurface({ width: pw, height: ph, content: RIGHT_CONTENT, scrollY: model.rightScroll.y, showScrollbar: true }),
           },
-        )
+          ),
       },
       { basis: 1, content: `  ${kbd('Tab')} switch pane  ${kbd('j')}${kbd('k')} scroll  ${kbd('q')} quit` },
     );
   },
 };
-
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

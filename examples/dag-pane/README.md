@@ -2,8 +2,6 @@
 
 Interactive DAG inspection pane with keyboard navigation, focus, and scrolling.
 
-![demo](demo.gif)
-
 ## Run
 
 ```sh

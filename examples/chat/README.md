@@ -1,6 +1,7 @@
-# `viewport()` + `input()` + `vstack()` + `flex()`
+# `viewportSurface()` + `flexSurface()`
 
-Chat UI with message input
+Chat UI with a message input line. Type to compose, `Enter` sends, `Backspace` deletes, and `q`
+(with an empty input) or `Ctrl+C` quits.
 
 ![demo](demo.gif)
 
@@ -13,14 +14,11 @@ npx tsx examples/chat/main.ts
 ## Code
 
 ```typescript
-import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { badge, separator, kbd } from '@flyingrobots/bijou';
+import { separator, kbd } from '@flyingrobots/bijou';
 import {
   run, quit, isKeyMsg, isResizeMsg, type App,
-  flex, viewport, createScrollState, scrollBy, scrollToBottom, vstack,
+  flexSurface, viewportSurface, createScrollState, scrollToBottom,
 } from '@flyingrobots/bijou-tui';
-
-initDefaultContext();
 
 interface Message {
   sender: string;
@@ -35,7 +33,7 @@ interface Model {
   rows: number;
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
 
 const INITIAL_MESSAGES: Message[] = [
   { sender: 'alice', text: 'Hey, have you tried bijou?', variant: 'info' },
@@ -48,18 +46,16 @@ const INITIAL_MESSAGES: Message[] = [
 ];
 
 function renderMessages(messages: Message[], width: number): string {
-  return messages.map(m => {
-    const tag = badge(m.sender, { variant: m.variant });
-    return `${tag} ${m.text}`;
-  }).join('\n\n');
+  void width;
+  return messages.map((m) => `${m.sender.toUpperCase()}: ${m.text}`).join('\n\n');
 }
 
 const app: App<Model, Msg> = {
   init: () => [{
     messages: [...INITIAL_MESSAGES],
     input: '',
-    cols: process.stdout.columns ?? 80,
-    rows: process.stdout.rows ?? 24,
+    cols: process.stdout.columns,
+    rows: process.stdout.rows,
   }, []],
 
   update: (msg, model) => {
@@ -92,11 +88,13 @@ const app: App<Model, Msg> = {
     const vpHeight = model.rows - 4;
     const scroll = scrollToBottom(createScrollState(content, vpHeight));
 
-    return flex(
+    return flexSurface(
       { direction: 'column', width: model.cols, height: model.rows },
       { basis: 1, content: separator({ label: 'chat', width: model.cols }) },
-      { flex: 1, content: (w, h) =>
-        viewport({ width: w, height: h, content, scrollY: scroll.y, showScrollbar: true })
+      {
+        flex: 1,
+        content: (w, h) =>
+          viewportSurface({ width: w, height: h, content, scrollY: scroll.y, showScrollbar: true }),
       },
       { basis: 1, content: separator({ width: model.cols }) },
       { basis: 1, content: `  > ${model.input}\u2588  ${kbd('Enter')} send  ${kbd('q')} quit` },
@@ -104,7 +102,7 @@ const app: App<Model, Msg> = {
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

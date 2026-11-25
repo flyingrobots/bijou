@@ -18,7 +18,7 @@ The Components Library shows every Bijou component one slide at a time, with its
 
 ## Try Bijou
 
-Use Node.js 22.12 or newer and npm, then run the application shown above:
+Use Node.js 20.19 or newer in the 20 line, or Node.js 22.12 or newer, and npm, then run the application shown above:
 
 ```sh
 git clone https://github.com/flyingrobots/bijou.git
@@ -64,12 +64,13 @@ npm run markdown-font -- examples/markdown-font/sample.md --configure
 
 Also in this release: right-to-left layout for `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` and box titles; the Sapphire Noir palette behind `BIJOU_DARK` and `BIJOU_LIGHT`, with perceptual colour helpers; DOGFOOD in French, Spanish and German; the Components Library deck (`npm run components`); animated demos (`npm run fun`); and `SurfacePresenter`, a seam for hosts that are not terminals, shown in a browser by [`examples/web-gpu`](examples/web-gpu/README.md).
 
-See the [changelog](docs/CHANGELOG.md) for release details and compatibility changes.
+Version 8.0.0 is prepared on `main` and is not yet published to npm, where the latest release is 7.2.0; the scaffolder above installs the latest published release. See the [changelog](docs/CHANGELOG.md) for release details and compatibility changes.
 
 ## Platform support
 
-Bijou is developed and verified on macOS and Linux, on Node.js 20 and 22. CI runs
-the full test suite on Linux for both.
+Bijou is developed on macOS and Linux and verified on Linux, on Node.js 20 and 22.
+CI runs the full test suite on Linux for both. Local tests also run in Linux
+containers, so macOS behaviour is not verified separately.
 
 > [!NOTE]
 > **Windows is not supported at present.** Nothing verifies Bijou on Windows:

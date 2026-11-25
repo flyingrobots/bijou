@@ -63,7 +63,7 @@ That matters because:
 If you are touching the render bedrock, read:
 
 - [README](./README.md)
-- [surface primitives tests](./src/core/components/surface-primitives.test.ts)
+- [surface primitives tests](./src/core/components/surface-primitives.part01.test.ts)
 - [Byte-Pipeline Recovery](../../docs/book/bijou-designs.pdf#page=1843)
 
 ## Theme Engine And Token Graph
@@ -84,7 +84,7 @@ Read:
 - [token graph spec](../../docs/specs/token-graph.spec.json)
 - [theme graph implementation](./src/core/theme/graph.ts)
 - [theme graph types](./src/core/theme/graph-types.ts)
-- [DTCG tests](./src/core/theme/dtcg.test.ts)
+- [DTCG tests](./src/core/theme/dtcg.part01.test.ts)
 
 ### Theme Doctor
 
@@ -113,6 +113,11 @@ if (!report.passed) {
   }
 }
 ```
+
+The doctor also checks every token that declares its own `bg` against its
+foreground. `minContrastRatio` sets the threshold for those checks and for
+pairs without their own `minRatio`; it defaults to `4.5`. `report.passed` is
+true only when the report has no issues of either severity.
 
 Use explicit `contrastPairs` for house-rule checks. Use `maxColorReuse` when a
 theme should avoid too many semantic tokens collapsing to the same color. Use
@@ -353,8 +358,8 @@ The advanced layer adds stricter expectations:
 Useful anchors:
 
 - [GUIDE testing](./GUIDE.md#testing)
-- [test adapters](./adapters/test)
-- [surface primitives tests](./src/core/components/surface-primitives.test.ts)
+- [test adapters](./src/adapters/test/index.ts)
+- [surface primitives tests](./src/core/components/surface-primitives.part01.test.ts)
 - [bg fill tests](./src/core/bg-fill.test.ts)
 
 ## Stay In Core Or Move Up?

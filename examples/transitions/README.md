@@ -1,6 +1,9 @@
 # Transitions
 
-Demonstrates dynamic tab transition animations.
+Demonstrates dynamic tab transition animations in a `createFramedApp()` shell with two pages. Each
+page lists eight built-in transitions: `none`, `wipe`, `dissolve`, `grid`, `fade`, `melt`, `matrix`
+and `scramble` (`melt` is selected at start). Press `1`-`8` to choose the transition for the next
+page switch, then `[` or `]` to switch pages and play it. The command palette is enabled.
 
 Custom shaders in this example family should return surface-native override data:
 
@@ -17,16 +20,22 @@ npx tsx examples/transitions/main.ts
 
 ## Code
 
-```typescript
-import { createFramedApp } from '@flyingrobots/bijou-tui';
+Excerpt from `main.ts`; `makePage()` builds each page with its key map and pane layout.
 
-const app = createFramedApp({
+```typescript
+const app = createFramedApp<PageModel, Msg>({
   title: 'Bijou Transitions Demo',
-  pages: [pageA, pageB],
+  pages: [
+    makePage('page-a', 'Page A'),
+    makePage('page-b', 'Page B'),
+  ],
+  transition: 'none', // base default
   transitionDuration: 600,
-  // Select the transition dynamically from the page model
   transitionOverride: (model) => model.selectedTransition,
+  enableCommandPalette: true,
 });
+
+void run(app);
 ```
 
 [← Examples](../README.md)

@@ -10,15 +10,17 @@ Batteries-included TUI app skeleton built on `createFramedApp()`.
 
 It ships a ready-to-run shell with sane defaults:
 - full-screen framed app shell
-- top tab bar (`|` separators, active/inactive tab backgrounds)
-- animated supplemental drawer on the first tab (`o` toggles)
+- top tab bar (` | ` separators, active/inactive tab backgrounds), with a
+  header row below it that shows the title and the active tab
+- animated supplemental drawer on the first tab, open at startup (`o` toggles)
 - page switching via `[` and `]`
-- quit confirmation modal on `q` and `ctrl+c`
+- command palette (`ctrl+p` or `:`)
+- quit confirmation on `q`, `escape` and `ctrl+c`
 - two-line footer: status line above controls line
-- full-width `\` separator row above the footer
+- full-width `─` separator row above the footer
 - default two tabs:
-  - tab 1: primary pane + supplemental drawer
-  - tab 2: horizontal split for compare/inspect flows
+  - tab 1 (`Home`): primary pane + supplemental drawer
+  - tab 2 (`Split`): side-by-side split at a 1:2 ratio for compare/inspect flows
 
 ## When To Use It
 
@@ -75,22 +77,89 @@ await run(
 
 ## API
 
-- `createTuiAppSkeleton(options)`
-  - `ctx` (required): `BijouContext`
-  - `tabs` (optional): custom `{ id, title }[]`; defaults to `Home` + `Split`
-  - `defaultTabId`: initial active tab
-  - `title`: header title
-  - `keyLegend`: footer controls-line legend
-  - `statusMessage`: footer status-line content (string or function by active tab)
-  - `themeTokens`: override header/tab/footer/separator/drawer/modal tokens
-  - `globalKeys`: additional key bindings merged with defaults
+`createTuiAppSkeleton(options): FramedApp<SkeletonPageModel, SkeletonMsg>`
+returns a framed app from `createFramedApp()`. Run it with `run()` from
+`@flyingrobots/bijou-tui`, with `app.run()`, or with `startApp()` from
+`@flyingrobots/bijou-node`.
+
+| Option | Default | Behaviour |
+| --- | --- | --- |
+| `ctx` | required | The `BijouContext` used for theme tokens and styling. |
+| `title` | `'App'` | Title in the header row. |
+| `tabs` | `Home` and `Split` | `SkeletonTab[]`. Must hold at least one tab, with unique ids. |
+| `defaultTabId` | first tab | Initial tab. An unknown id falls back to the first tab. |
+| `keyLegend` | `'[ ] pages \| o drawer \| tab panes \| ctrl+p commands \| q quit'` | Footer controls line. |
+| `statusMessage` | none | Footer status line: a string, or `({ activeTabId, activeTabTitle }) => string`. |
+| `themeTokens` | theme surfaces and borders | `SkeletonThemeTokens`: `headerBgToken`, `activeTabToken`, `inactiveTabToken`, `footerStatusToken`, `footerControlsToken`, `separatorToken`, `drawerBorderToken`, `drawerBgToken`, `modalBorderToken`, `modalBgToken`. |
+| `globalKeys` | none | `KeyMap<SkeletonMsg>`. Its enabled bindings are added after the skeleton's global bindings. |
+
+`createTuiAppSkeleton()` throws when `tabs` is empty, when two tabs share an
+id, or when one tab sets both `render` and `layout`.
+
+### Tabs
+
+A `SkeletonTab` has `id`, `title`, and at most one of:
+
+- `render(width, height, { ctx, tab, model })`: returns a `Surface` or
+  `LayoutNode` for a single pane. Strings are not accepted.
+- `layout({ ctx, tab, model })`: returns a `FrameLayoutNode` for splits, grids
+  or other pane layouts.
+
+A tab without either gets a built-in page by position: the first tab gets the
+pane with the supplemental drawer, the second gets the split, and later tabs
+get an empty pane. Only the built-in first page has the drawer and the `o`
+binding.
+
+This example is runnable in a terminal:
+
+```ts
+import { stringToSurface } from '@flyingrobots/bijou';
+import { initDefaultContext } from '@flyingrobots/bijou-node';
+import { createTuiAppSkeleton } from '@flyingrobots/bijou-tui-app';
+
+const ctx = initDefaultContext();
+
+const app = createTuiAppSkeleton({
+  ctx,
+  title: 'Inventory',
+  tabs: [
+    { id: 'home', title: 'Home' },
+    {
+      id: 'about',
+      title: 'About',
+      render: (width, height) => stringToSurface('Inventory 1.0', width, height),
+    },
+  ],
+});
+
+await app.run({ ctx });
+```
+
+### Exported types
+
+`CreateTuiAppSkeletonOptions`, `SkeletonTab`, `SkeletonRenderContext`,
+`SkeletonLayoutContext`, `SkeletonStatusContext`, `SkeletonThemeTokens`,
+`SkeletonPageModel` (`ready`, `drawerOpen`, `drawerProgress`,
+`quitConfirmOpen`) and `SkeletonMsg` (`request-quit`, `confirm-quit`,
+`cancel-quit`, `toggle-drawer`, `drawer-progress`).
 
 ### Built-in defaults
 
-- Frame keys: `[` / `]` tab switch, `tab` pane next, `shift+tab` pane prev, `ctrl+p` command palette, `?` help
-- Skeleton keys: `o` drawer toggle, `q`/`ctrl+c` quit confirm, `y`/`enter` confirm quit, `n`/`escape` cancel quit
+- Frame keys: `[` / `]` tab switch, `tab` pane next, `shift+tab` pane prev,
+  `ctrl+p` or `:` command palette, `/` search, `?` help, backtick perf HUD.
+  The full list is in the
+  [bijou-tui guide](../bijou-tui/GUIDE.md#frame-keys).
+- Quit: the frame opens its quit confirmation for `q`, `escape` and
+  `ctrl+c`. In it, `y` or `enter` quits, and `n`, `escape` or `q` stays.
+- Skeleton keys: `o` toggles the drawer on the first built-in page. The
+  skeleton also binds `q`/`ctrl+c` (request quit), `y`/`enter` (confirm) and
+  `n`/`escape` (cancel) for its own quit modal, but the frame handles `q`,
+  `escape` and `ctrl+c` before global keys.
 
-For upgrading an existing shell-based app, see [`../../docs/MIGRATING_TO_V4.md`](../../docs/book/bijou-designs.pdf#page=322).
+For release upgrade notes, see the
+[8.0.0 migration guide](../../docs/releases/8.0.0/migration-guide.md). The
+historical [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
+record covers the move to the shell-based app.
 
 ## Documentation
 

@@ -6,7 +6,7 @@ summary: "Adaptateurs Node pour le runtime, les E/S, le style, les workers et l�
 
 Adaptateurs Node.js et utilitaires d’exécution pour Bijou.
 
-`@flyingrobots/bijou-node` relie le cœur pur et le runtime TUI à l’environnement Node.js. Il prend en charge la détection de plateforme, les E/S du terminal, le style fondé sur Chalk et les utilitaires de worker threads.
+`@flyingrobots/bijou-node` relie le core pur et le runtime TUI à l’environnement Node.js. Il prend en charge la détection de plateforme, les E/S du terminal, le style fondé sur Chalk et les utilitaires de worker threads.
 
 ## Rôle
 

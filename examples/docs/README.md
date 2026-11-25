@@ -3,7 +3,7 @@
 English · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md)
 
 If you are trying to learn Bijou, start with
-[../../docs/DOGFOOD.md](../../docs/book/bijou-designs.pdf#page=292). This file is the
+the DOGFOOD chapter of the [frozen complete edition](../../docs/book/bijou-designs.pdf#page=292). This file is the
 implementation-facing note for the current DOGFOOD app surface.
 
 First DOGFOOD slice: a story-driven docs surface built with Bijou itself.
@@ -37,8 +37,8 @@ title screen prints its release facts as text.
 
 On the landing screen only, `1`–`6` pick a landing theme, `←` / `→` cycle
 themes and `↑` / `↓` change render quality. Backtick toggles the shared shell
-perf HUD in place, `Esc` or `q` asks to quit, and any other unmodified key
-enters the docs shell.
+perf HUD in place, `Esc`, `q` or `Ctrl+C` asks to quit, and `Enter` enters the
+docs shell. Other keys do nothing on the landing screen.
 
 Mouse is enabled for this preview. In the docs shell, click a pane to
 focus it and use the wheel to scroll long docs or help content.
@@ -66,14 +66,14 @@ focus it and use the wheel to scroll long docs or help content.
 ## Keys
 
 - `Enter`: enter the docs from the landing page
-- `Esc` / `q`: quit from the landing page
+- `Esc` / `q`: open the quit confirmation from the landing page
 - `↑` / `↓`: cycle landing-screen quality modes before entering the docs
-- `1` `2` `3` `4` `5`: switch landing-screen theme presets
+- `1`–`6`: switch landing-screen theme presets
 - `←` / `→`: cycle landing-screen themes
 - `[` / `]`: move between top-level docs sections
-- `?`: open keyboard help
 - `/`: search component stories and documentation pages in the standard shell search surface
 - `F2`: open the standard shell settings drawer
+- `F10`: open or close the Theme Inspector drawer
 - Backtick: toggle the standard shell performance HUD
 - `↑` / `↓`: move through the focused pane's rows
 - `Enter` / `Space`: open the focused guide, expand a family, select a component, or activate the focused row

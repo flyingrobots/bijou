@@ -6,7 +6,8 @@ covers the workflow, expectations, and resources for contributors.
 ## Getting Started
 
 1. Fork the repository and clone your fork.
-2. Install dependencies: `npm ci`. Its prepare step installs `.githooks`.
+2. Install dependencies: `npm ci`. Its prepare step points `core.hooksPath` at
+   `.githooks`, whose hooks run their gates in the sealed Docker runner.
 3. Prepare the sealed Docker toolchain described in [Running tests](docs/guides/sealed-tests.md).
 4. Run the linter: `npm run lint`
 5. Run the test suite: `npm test`
@@ -17,7 +18,9 @@ covers the workflow, expectations, and resources for contributors.
 Use GitHub issues and milestones for roadmap and release scope. Linear is the
 chosen execution tracker; the connection and workspace/team migration are still
 pending. Existing GitHub issues remain live until verified Linear links exist.
-See [the workflow](docs/book/bijou-designs.pdf#page=1467) for the current process.
+The current rules are in [AGENTS.md](AGENTS.md#work-tracking); the earlier
+workflow record (R258) is preserved in the
+[documentation book](docs/book/bijou-designs.pdf#page=1467) as history.
 
 - Name one observable outcome, its scope, acceptance checks, and prerequisites.
 - Use a descriptive branch and one coherent PR per outcome.
@@ -31,6 +34,9 @@ Common validation commands:
 - `npm test`
 - `npm run docs:inventory`
 - `npm run release:readiness` for release-sensitive changes or before cutting a release branch
+
+The [contributor reference](docs/development.md) lists what CI runs and every
+root script.
 
 ## Platform Support
 

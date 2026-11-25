@@ -84,8 +84,25 @@ src/
 ├── app-frame.ts     # createFramedApp() — tabs/help/pane focus shell
 ├── focus-area.ts    # focusArea() — scrollable pane with colored gutter
 ├── dag-pane.ts      # dagPane() — interactive DAG viewer with node navigation
-└── index.ts         # Public API barrel
+├── keybindings-conflicts.ts # findKeyBindingConflicts(), describeKeyBindingConflict()
+├── input-map.ts     # input gesture recognizer + semantic action maps
+├── transition-shaders.ts # page transition shaders + combinators
+├── notification.ts  # notification stack state + rendering
+├── canvas.ts        # canvas() — shader-driven character grid
+├── raytrace.ts      # raytrace helpers for canvas shaders
+├── raster-font.ts   # RasterFont, layoutRasterText()
+├── raster-text.ts   # rasterizeText(), rasterTextSurface()
+├── raster-glyph.ts  # rasterToGlyphSurface() — RGBA frames to cells
+├── driver.ts        # runScript(), testRuntime(), mouse step helpers
+├── semantic-scene.ts # SemanticSceneApp controller and replay
+├── runtime-engine.ts # view stacks, retained layouts, input routing
+├── pipeline/        # createPipeline() + built-in and shader middleware
+├── motion/          # motion() layout animation
+└── index.ts         # Public API barrel (re-exports index.part01–08)
 ```
+
+Large modules are split into `*.partNN.ts` files and focused helpers such as
+`app-frame-*.ts` and `runtime-*.ts`; the files above are their facades.
 
 ## Animation System
 
@@ -113,7 +130,7 @@ acceleration = F / mass
 
 ### Tween Engine
 
-`tweenStep(state, config, dtMs)` — duration-based with pluggable easing. 12 built-in easings: linear, quadratic, cubic, quartic (in/out/inOut).
+`tweenStep(state, config, dtMs)` — duration-based with pluggable easing. `EASINGS` has 10 built-in easings: `linear`, and in, out and in-out variants of quadratic (`easeIn`, `easeOut`, `easeInOut`), cubic and quartic.
 
 ### animate() / sequence()
 
@@ -168,9 +185,9 @@ Scroll state is a separate immutable record with helpers: `scrollBy`, `scrollTo`
 That means paint is not responsible for measuring bounds or discovering root
 offsets. Localization already solved that earlier in the pipeline.
 
-Read [docs/strategy/layout-localization-pipeline.md](../../docs/book/bijou-designs.pdf#page=218)
+Read the historical record [Layout Localization Pipeline (R24)](../../docs/book/bijou-designs.pdf#page=218)
 for the full recursion, coordinate-space, and retained-layout story.
-Read [docs/strategy/layout-and-viewport-rules.md](../../docs/book/bijou-designs.pdf#page=214)
+Read the historical record [Layout And Viewport Rules (R23)](../../docs/book/bijou-designs.pdf#page=214)
 for the user-facing ownership rules that define when regions fill, clip, wrap,
 or become true viewports.
 
@@ -288,8 +305,17 @@ Builds a bordered single-line box with a variant icon (`✔` success, `✘` erro
 - pane focus cycling
 - per-page/per-pane scroll isolation
 - built-in help line + help modal (`?`)
-- optional command palette (`ctrl+p` / `:`)
+- optional command palette (`ctrl+p` / `:`) and search (`/`), enabled by
+  `enableCommandPalette`
+- quit confirmation (`q`, `escape`, `ctrl+c`), perf HUD (backtick), pane
+  minimize, maximize and docking
+- runtime-issue notifications, an optional notification center and settings
+  drawer
+- page transitions (`transition`, `transitionTimeline`)
 - overlay factory with pane rect introspection for panel-scoped drawers/modals
+
+The frame's keys and their routing order are listed in
+[GUIDE.md](./GUIDE.md#frame-keys).
 
 Internally, pane layout is resolved from `splitPane`/`grid`/`pane` nodes, then each pane is rendered through `focusArea()` with persisted scroll coordinates.
 
@@ -311,7 +337,7 @@ focusArea(state, options)
 
 ### Width Accounting
 
-- Gutter consumes 1 column (always present in interactive/static modes)
+- Gutter consumes 1 column in interactive/static modes, unless the render options set `gutter: false` or the state is 1 column wide
 - Viewport gets `width - 1` columns
 - Viewport internally handles scrollbar (another 1 column when `showScrollbar=true`)
 - Pipe/accessible modes: no gutter, full width to content
@@ -356,4 +382,4 @@ Each selection change triggers a full `dagLayout()` call because `selectedId` an
 
 ## Graceful Degradation
 
-In non-interactive modes (`pipe`, `static`, `accessible`), `run()` renders the initial `view()` once and returns immediately — no alt screen, no keyboard loop, no event bus.
+In non-interactive modes (`pipe`, `static`, `accessible`), `run()` renders the initial `view()` once and returns immediately — no alt screen, no keyboard loop, no event bus. The commands returned by `init()` do not run.

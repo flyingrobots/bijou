@@ -116,6 +116,27 @@ npm run check:dogfood:title
 npm run check:dogfood:prompt
 ```
 
+## Bijou 8 on main
+
+8.0.0 is prepared on `main` and not yet published. **Release → What's New in
+v8.0.0** has the full list; the main additions are:
+
+- Right-to-left layout: `createBijou({ direction: 'rtl' })` or a `direction`
+  option. `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`,
+  `tree()`, `enumeratedList()`, `accordion()` and box titles mirror in
+  `interactive` and `static` output; `pipe` and `accessible` keep logical order.
+- Sapphire Noir: `BIJOU_DARK` and `BIJOU_LIGHT` compile from one reference
+  palette (`createSapphireReferencePalette()`), with OKLCH colour helpers.
+- `findKeyBindingConflicts()` and `describeKeyBindingConflict()` in
+  `@flyingrobots/bijou-tui` report keys that more than one binding claims.
+- `SurfacePresenter` (`run(app, { presenter })`) hands frames to a host other
+  than a terminal. `mountBijouCanvas()` in `@flyingrobots/bijou-web` uses it in
+  the browser (`mountBijouDom()` renders a semantic scene to the DOM instead);
+  the package is a workspace package and is not published to npm.
+- DOGFOOD docs pages have a contextual drawer: press `i`. `npm run components`
+  opens the Components Library slide deck.
+- `NO_COLOR` removes colour and keeps the interactive TUI.
+
 ## Current references and historical records
 
 The teaching book now lives in `flyingrobots/bijou-job-monitor`; its teaching
