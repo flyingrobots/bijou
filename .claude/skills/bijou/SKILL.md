@@ -13,6 +13,8 @@ meaning in a less capable mode is its **lowering**. Lowering is the idea to hold
 Packages: `@flyingrobots/bijou` (core: components, themes, Surface, viz), `@flyingrobots/bijou-tui` (runtime,
 framed app shell, layout, overlays, motion), `@flyingrobots/bijou-node` (Node host: context, styling, recording),
 `@flyingrobots/bijou-tui-app` (an opinionated shell), `@flyingrobots/bijou-i18n` (localization runtime).
+`@flyingrobots/bijou-web` (browser host: `mountBijouCanvas()`, `mountBijouDom()`) is a workspace package in the
+Bijou repository and is not published to npm.
 
 ## Steps
 
@@ -47,7 +49,8 @@ colours come from tokens, and tests drive the behaviour without mocks.
   no `any`, no non-null assertions, no unsafe assertions, no mocks), and the design vocabulary.
 - Use the canonical terms from `docs/topics/design-vocabulary.md`: Component, Block, Surface, family, variant,
   section, and the four output modes. Document families with the R52 fields in order.
-- Check your work with `npx tsc --noEmit -p tsconfig.code-standards.json`, `npm run lint`, focused `vitest`
-  runs, and `npm run audit:components -- --all --check` when you change a component.
+- Check your work with `npx tsc --noEmit -p tsconfig.code-standards.json`, `npm run lint`, focused test runs
+  in the sealed Docker runner (`npm run test:run -- <file>`; tests never run on the host, see
+  `docs/guides/sealed-tests.md`), and `npm run audit:components -- --all --check` when you change a component.
 - Browse real usage: `npm run components` (the Components Library, one component per slide in every mode),
   `npm run dogfood` (the documentation app), `npm run app-frame` (a framed-app reference), `examples/`.

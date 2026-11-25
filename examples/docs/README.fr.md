@@ -26,14 +26,22 @@ Pour un index BlockLab en texte et une matrice de captures sur le même catalogu
 npm run blocklab:index
 ```
 
-Vous arrivez désormais d'abord sur un écran titre plein écran dédié : l'application affiche un sillage procédural de sinusoïdes empilées grâce au shader d'arrière-plan de l'écran d'accueil, en écrivant les couleurs du sillage dans les arrière-plans des cellules, tandis que les glyphes de densité utilisent des couleurs d'avant-plan assorties. Elle utilise ensuite [assets/Bijou.svg](../../assets/Bijou.svg) comme masque de glyphes à arrière-plan transparent, dans des couleurs complémentaires. L'écran d'accueil reste sobre :
-l'illustration de titre V7, une invite `Press [Enter]` centrée, le
-mot-symbole [assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt), et une
-dernière ligne de pied de page réservée aux indications pour quitter ou continuer, ainsi qu'à la version de Bijou. La
-marque Bijou conserve l'arrière-plan existant des cellules tout en dérivant une couleur d'avant-plan complémentaire
-du sillage visible. Le mot-symbole Braille FlyingRobots laisse transparentes les cellules vides de l'asset, conserve l'arrière-plan sous-jacent des glyphes visibles, et peint ces glyphes avec la couleur opposée à cet arrière-plan conservé.
+Vous arrivez d'abord sur un écran titre plein écran. L'arrière-plan est un champ
+de bruit animé : des glyphes de densité aux couleurs d'encre du thème d'accueil,
+sur sa couleur de fond. Devant, le titre V8 fait rouler des glyphes Jacquard 12
+autour d'un cylindre, au-dessus d'une invite `Press [Enter]` centrée dessinée en
+glyphes Space Grotesk. Le mot-symbole
+[assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt) et une dernière
+ligne de pied de page réservée, avec les indications pour quitter ou continuer et
+la version de Bijou, complètent l'écran. En sortie `static`, `pipe` et
+`accessible`, l'écran titre imprime ses informations de version sous forme de
+texte.
 
-Sur l'écran d'accueil uniquement, `1-5` change de préréglage de palette et `←` / `→` parcourent les thèmes. L'apostrophe inversée (backtick) active ou désactive sur place le HUD de performance partagé du shell, `Esc` ou `q` quittent immédiatement, et toute autre touche sans modificateur ouvre le shell de documentation.
+Sur l'écran d'accueil uniquement, `1`–`6` choisissent un thème d'accueil,
+`←` / `→` parcourent les thèmes et `↑` / `↓` changent la qualité de rendu.
+L'apostrophe inversée (backtick) active ou désactive sur place le HUD de
+performance partagé du shell, `Esc` ou `q` demandent confirmation pour quitter,
+et toute autre touche sans modificateur ouvre le shell de documentation.
 
 La souris est activée pour cet aperçu. Dans le shell de documentation, cliquez sur un volet pour
 lui donner le focus et utilisez la molette pour faire défiler les longs documents ou l'aide.

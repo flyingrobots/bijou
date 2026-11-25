@@ -26,8 +26,13 @@ Every branch carries the same meaning; only presentation differs.
   id }, values)`, `setLocale(locale, direction?)`, `loadCatalog`. A catalog is
   `{ namespace, entries: [{ key, kind: 'message'|'resource'|'data', sourceLocale, values }] }`.
 - Framed apps take `i18n` and localize their own chrome (`frameMessage`). Direction mirrors the drawer anchor and
-  the notification stack; mirroring the rest of your layout (breadcrumbs, tab order, alignment) is the app's job.
-  Code, function names, and components' own output are not mirrored.
+  the notification stack; mirroring the rest of your layout (tab order, alignment) is the app's job.
+- Components resolve a layout direction: a `direction: 'ltr'|'rtl'` option, else `ctx.direction` (set through
+  `createBijou({ direction })` or `createTestContext({ direction })`), else `'ltr'` (`resolveDirection()`).
+  `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` and box
+  titles mirror under `'rtl'` in `interactive` and `static` only; `pipe` and `accessible` keep logical order
+  (`mirrorsLayout()`). For your own primitives use `directionalSide()`, `orderForDirection()` and `mirrorGlyphs()`.
+  Labels, code, paths, IDs and URLs are never reversed.
 - Keep visible copy in catalogs, not string literals, and translate article bodies as well as chrome: a translated
   shell around English content reads as broken. In the Bijou repo, DOGFOOD's strings live in
   `examples/docs/i18n/source/dogfood-strings.csv` (rebuild catalogs with `npm run dogfood:i18n:build`), and
@@ -35,7 +40,7 @@ Every branch carries the same meaning; only presentation differs.
 
 ## Testing
 
-- Context: `createTestContext({ mode, runtime: { columns, rows }, theme?, clock?, noColor?, style? })` from
+- Context: `createTestContext({ mode, runtime: { columns, rows }, theme?, clock?, noColor?, style?, direction? })` from
   `@flyingrobots/bijou/adapters/test`; `mockClock({ nowMs })` gives `advanceBy(ms)`, `runAll()`.
 - Render a component in each mode and assert on text: `surfaceToString(surface, ctx.style)` or the string forms.
 - Drive an app: `runScript(app, steps, { ctx, css?, onFrame?, pulseFps? })` with steps `{ key }`, `{ pulse: { dt } }`,

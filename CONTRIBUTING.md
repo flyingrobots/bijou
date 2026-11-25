@@ -39,11 +39,17 @@ a disposable container; test processes cannot write into the original checkout.
 Git hooks use that same boundary. Direct test runners refuse host execution.
 See [Running tests](docs/guides/sealed-tests.md) for setup and evidence limits.
 
-CI retains the full Node-version matrix on Linux and a focused Node 22 Windows
-lane. A Linux container on a Windows or macOS host provides Linux evidence;
-it does not establish native Windows or macOS behavior. Windows checks require
-Windows containers. macOS-specific test coverage remains an explicit limitation
-of the Docker-only policy. Publishing credentials stay outside test containers.
+CI runs the full Node 20 and 22 matrix on Linux. The native Windows lane is
+switched off, so Windows is not verified; see
+[Platform support](README.md#platform-support). A Linux container on a Windows
+or macOS host provides Linux evidence; it does not establish native Windows or
+macOS behavior. Windows checks require Windows containers. macOS-specific test
+coverage remains an explicit limitation of the Docker-only policy. Publishing
+credentials stay outside test containers.
+
+The one exception to the Docker rule is the browser suite of
+`examples/web-gpu` (`npm run test:browser:web-gpu`), which needs a real Chrome;
+see [Running tests](docs/guides/sealed-tests.md#the-one-suite-outside-the-seal).
 
 ## Pull Requests
 
@@ -103,7 +109,5 @@ Start here if this is your first contribution:
 - `docs/specs/` — add acceptance criteria or edge-case coverage notes to one
   existing spec.
 - `README.md` — improve one command explanation without changing code paths.
-- `docs/guides/render-pipeline.md` — add one concrete example that shows
-  `RenderState` data exchange between stages.
 - `examples/` — remove one source of confusion in an example README without
   changing example behavior.

@@ -6,14 +6,11 @@ import type { DocsExplorerModel } from './app-model.js';
 import { guideDocsForPage } from './app-guide-catalog.js';
 import { dogfoodText } from './app-localization.js';
 import { guideTranslation } from './app-guide-translations.js';
-import { BIJOU_RELEASE_LINE } from './app-release-line.js';
 
 const HISTORICAL_GUIDES = new Set([
-  'secondary-example-map', 'blocks-what-are-blocks', 'release-title-v7', 'release-title-v7-launch',
+  'secondary-example-map', 'blocks-what-are-blocks',
   'philosophy-system-style-javascript', 'philosophy-architecture',
   'philosophy-ux-doctrine', 'philosophy-invariants', 'philosophy-design-system',
-  `release-whats-new-${BIJOU_RELEASE_LINE.replaceAll('.', '-')}`,
-  `release-migration-${BIJOU_RELEASE_LINE.replaceAll('.', '-')}`,
 ]);
 
 export function guideDocTitle(

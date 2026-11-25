@@ -16,8 +16,11 @@ CI. Newer Node.js versions are supported by policy; the repository enforces the
 same `^20.19.0 || >=22.12.0` floor before install because Vitest 4.1 and its
 Vite/Rolldown runtime require that range.
 
-Core build and unit-test coverage runs on Ubuntu for Node 20/22, with focused
-Ubuntu and Windows Node 22 lanes for portable path and bootstrap checks.
+Core build and unit-test coverage runs on Ubuntu for Node 20/22, with the full
+suite split into eight shards per Node version and a focused Ubuntu Node 22
+lane for portable path and bootstrap checks. CI no longer runs a native Windows
+lane, so Windows is not verified; see
+[Platform support](../README.md#platform-support).
 Contributor-facing root scripts such as `npm run clean` and
 `npm run version` are Node scripts so they do not require a Unix shell.
 Maintainers on macOS run the sealed Linux container locally; this does not
@@ -54,6 +57,11 @@ PTY checks create their terminals inside the sealed container and do not require
 an interactive host terminal. Host environment variables that skip tests are
 not forwarded into the worker.
 
+The one suite that runs outside the seal is the browser suite of the
+[web GPU showcase](../examples/web-gpu/README.md),
+`npm run test:browser:web-gpu`, which drives the built showcase in Google
+Chrome. See [the one suite outside the seal](./guides/sealed-tests.md#the-one-suite-outside-the-seal).
+
 ## Localization And i18n
 
 Localization is split into runtime and tooling packages.
@@ -83,9 +91,11 @@ must apply the semantic change across every supported DOGFOOD locale (`en`,
 `fr`, `es`, and `de`). `npm run dogfood:i18n:complete` checks changed
 localization keys against `origin/main` and ratchets the full missing
 translation count. `npm run dogfood:i18n:debt` also enforces the touched-file
-rule: if a branch touches a DOGFOOD TypeScript source file with raw visible-copy
-debt, that file must be cleaned instead of merely keeping the global ratchet
-flat. Pre-push and CI run those gates with `npm run dogfood:i18n:check` so new
+rule ([DL-037](./design/DL-037-dogfood-touched-file-scope.md)): a branch that
+touches a DOGFOOD TypeScript source file must not add or modify raw visible
+copy without localizing it, and a touched file that still has raw-string debt
+must end with at least one fewer entry than its base. Whole-file cleanup is not
+required. Pre-push and CI run those gates with `npm run dogfood:i18n:check` so new
 strings cannot land with missing generated catalogs, untranslated
 supported-locale rows, or newly touched raw-string debt.
 

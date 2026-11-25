@@ -68,11 +68,20 @@ describe('current DOGFOOD documentation', () => {
     }
   });
 
+  it.each(['en', 'de', 'es', 'fr'])('publishes live, current What’s New and migration guides in %s', (locale) => {
+    const port = createRuntimeLocalizationPort(createDocsI18nRuntime({ locale }));
+    for (const id of ['release-whats-new-8-0-0', 'release-migration-8-0-0']) {
+      const body = guideDocBody(guide(id), port);
+      expect(body.startsWith('Historical reference')).toBe(false);
+      expect(body.split('\n').find((line) => line.startsWith('# '))).not.toContain('rc.');
+      expect(body).toContain('8.0.0');
+    }
+  });
+
   it('labels frozen reader articles without altering their underlying source bodies', () => {
     for (const id of ['secondary-example-map', 'blocks-what-are-blocks',
       'philosophy-system-style-javascript', 'philosophy-architecture',
-      'philosophy-ux-doctrine', 'philosophy-invariants', 'philosophy-design-system',
-      'release-whats-new-8-0-0', 'release-migration-8-0-0']) {
+      'philosophy-ux-doctrine', 'philosophy-invariants', 'philosophy-design-system']) {
       const doc = guide(id);
       const shown = guideDocBody(doc);
       expect(shown).toContain('Historical reference');

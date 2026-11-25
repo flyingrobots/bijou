@@ -8,6 +8,20 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- DOGFOOD reads as v8 throughout. The Release page's What's New and Migration
+  Guide come from live `docs/releases/8.0.0/whats-new.md` and
+  `migration-guide.md`, translated into French, Spanish and German, instead of
+  the archived `8.0.0-rc.1` records, and are no longer labelled historical
+  references. Both say that 8.0.0 is prepared on `main` and not yet published.
+  The V7 Product Truth and V7 Launch Wake release titles, their 76 localization
+  rows and their guides are removed; the V8 title is the only one. The DOGFOOD
+  README describes the current landing screen: a noise background, the V8
+  cylinder title, six landing themes and the quit confirmation.
+- The README, package READMEs, contributor guides and the Bijou skill describe
+  current `main`: right-to-left Components, Sapphire Noir, `SurfacePresenter`,
+  `@flyingrobots/bijou-web` (not published), the browser suite as the one
+  suite outside the seal, eight CI shards, and no Windows lane.
+
 - The full test suite runs most files with Vitest's isolation off, so the files
   in a worker share the modules they load; loading them once per file was about
   three quarters of the suite's time. A file that changes shared state (a
@@ -198,6 +212,15 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   and hide the HUD in their own `update`.
 
 ### Fixed
+
+- `scripts/docker-seal/bootstrap.mjs` builds a toolchain image whose seal
+  marker the worker can read. The marker took its mode from the host umask, so
+  on a workstation with umask 027 `/etc/bijou-test-seal` was root-only and every
+  sealed run failed with `EACCES`. The build context now writes the marker with
+  mode 0444 and copies it with `COPY --chmod=0444`
+  (`scripts/docker-seal/toolchain-context.mjs`). An existing worker made from an
+  older image is refused as before; remove the stopped `bijou-sealed-tests`
+  containers after bootstrapping.
 
 - The sealed runner admits a worker on Docker Desktop, whose kernel lists
   fallback tunnel devices (`tunl0`, `sit0`, `gre0` and their relatives) and the

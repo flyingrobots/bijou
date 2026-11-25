@@ -47,8 +47,8 @@ npx tsx src/main.ts
 From the repository root:
 
 ```sh
-# Run scaffolder unit tests
-npx vitest run --config vitest.config.ts packages/create-bijou-tui-app/src/index.test.ts
+# Run scaffolder unit tests (in the sealed Docker runner; see docs/guides/sealed-tests.md)
+npm run test:run -- packages/create-bijou-tui-app/src/index.test.ts packages/create-bijou-tui-app/src/cli.part01.test.ts packages/create-bijou-tui-app/src/cli.part02.test.ts
 
 # Validate the stock generated scaffold end-to-end from packed local tarballs
 npm run smoke:canaries

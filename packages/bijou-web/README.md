@@ -51,7 +51,9 @@ await handle.stop(); // idempotent; removes everything it added
 Only an unavailable backend falls back; a renderer fault rejects. The
 [reference](../../docs/topics/bijou-web/README.md#mountbijoucanvasapp-container-options)
 has the presenter interface and an example that wires Geordi's factories. The
-mount has been tested with in-memory fakes, not in a real browser.
+package's own tests use in-memory fakes; the
+[web GPU showcase](../../examples/web-gpu/README.md) mounts apps with it on
+Geordi's presenters, and its browser suite drives that page in Google Chrome.
 
 ## Read input
 
@@ -81,8 +83,9 @@ IME composition arrives once as committed text. Single-line paste arrives as
 text; multi-line paste is rejected rather than turned into Enter keys. Browser
 shortcuts such as reload and DevTools pass through. `cellFromPoint()` and
 `mouseInput()` use 0-based cells; only the SGR packets on `rawInput()` are
-1-based. The adapter has been tested against in-memory event targets, not in a
-real browser. The [reference](../../docs/topics/bijou-web/README.md) has the
+1-based. The package's own tests use in-memory event targets; the showcase's
+browser suite sends real keys and pointer input through a canvas mount in
+Google Chrome. The [reference](../../docs/topics/bijou-web/README.md) has the
 full contract.
 
 ## Create a context
@@ -173,15 +176,18 @@ handle.stop();
 ```
 
 The package needs `@flyingrobots/bijou-tui` as a peer for this function. The
-seam lowers `group` and `text` nodes only. The tests run against an in-memory
-document, not a browser; real focus, selection, and IME behavior is not
-verified yet. Read the [DOM host reference](../../docs/topics/bijou-web-dom/README.md)
+seam lowers `group` and `text` nodes only. A `switch` node that declares
+`state.checked` gets `role="switch"` and `aria-checked`. The package's own tests
+run against an in-memory document. The showcase's browser suite checks
+`examples/web-gpu/dom.html` in Google Chrome: one dispatch per click, Enter and
+Space on a `<button>`, and an `<input>` that keeps its element, focus, and
+selection through typing and an IME commit. Read the [DOM host reference](../../docs/topics/bijou-web-dom/README.md)
 for the element mapping, events, focus fallback, and limits.
 
 ## Unsupported capabilities
 
-A browser has no filesystem, and this package attaches no input. These calls
-refuse with a `WebUnsupportedCapabilityError` instead of returning an empty
+A browser has no filesystem, and `createWebOutputIO()` attaches no input.
+These calls refuse with a `WebUnsupportedCapabilityError` instead of returning an empty
 value:
 
 | Call | `capability` |
@@ -189,7 +195,7 @@ value:
 | `io.readFile(path)` | `FilePort.readFile` |
 | `io.readDir(path)` | `FilePort.readDir` |
 | `io.question(prompt)` (rejects) | `QueryPort.question` |
-| `io.rawInput(onKey)` | `InteractivePort.rawInput` |
+| `io.rawInput(onKey)` (only on `createWebOutputIO()`; `createWebInteractiveIO()` supplies it) | `InteractivePort.rawInput` |
 
 Every such error has `code` equal to `BIJOU_WEB_UNSUPPORTED_CAPABILITY`.
 

@@ -8,8 +8,6 @@ Baue Terminalanwendungen in TypeScript, von der kleinen CLI bis zur Vollbild-Wer
 
 [Das Lehrbuch lesen](https://github.com/flyingrobots/bijou-job-monitor/blob/main/book/bijou-book.pdf) · [Design-Archiv](docs/book/bijou-archive.pdf) · [Das vollständige Bijou-Dokumentationsbuch lesen](docs/book/bijou-designs.pdf)
 
-![DOGFOOD-Titelbildschirm in Ghostty, mit dem Rasterschrift-Titel von Bijou und der Aufforderung Press Enter](assets/screenshots/dogfood-landing.png)
-
 ![DOGFOOD in Ghostty mit Komponenten-Explorer, Performance-Overlay und Braille-Diagramm](assets/screenshots/dogfood-components.png)
 
 DOGFOOD ist mit Bijou gebaut: ein Komponenten-Explorer, eine Live-Dokumentation und ein Ort, um Layouts und Themes auszuprobieren. Das sind echte Ghostty-Screenshots; [siehe Theme Lab und Einstellungen](assets/screenshots/README.md).
@@ -64,7 +62,23 @@ Konfigurierbare Markdown-Schriften, ein animierter DOGFOOD-Titel, vom Buch inspi
 npm run markdown-font -- examples/markdown-font/sample.md --configure
 ```
 
+Außerdem in diesem Release: Rechts-nach-links-Layout für `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` und Box-Titel; die Sapphire-Noir-Palette hinter `BIJOU_DARK` und `BIJOU_LIGHT`, mit Funktionen für wahrnehmungsbasierte Farben; DOGFOOD auf Französisch, Spanisch und Deutsch; die Components Library als Foliensatz (`npm run components`); animierte Demos (`npm run fun`); und `SurfacePresenter`, eine Schnittstelle für Hosts, die keine Terminals sind, die [`examples/web-gpu`](examples/web-gpu/README.md) im Browser zeigt.
+
 Details zum Release und Änderungen an der Kompatibilität stehen im [Changelog](docs/CHANGELOG.md).
+
+## Unterstützte Plattformen
+
+Bijou wird unter macOS und Linux mit Node.js 20 und 22 entwickelt und geprüft. Die CI
+führt die vollständige Testsuite unter Linux für beide Versionen aus.
+
+> [!NOTE]
+> **Windows wird derzeit nicht unterstützt.** Nichts prüft Bijou unter Windows:
+> Der CI-Job, der eine gezielte Auswahl von Tests in nativen Windows-Containern ausführte,
+> wurde am 2026-11-24 abgeschaltet, weil seinem Worker der Speicher ausging, bevor ein Test
+> begann; er schlug deshalb bei jedem Lauf fehl und bewies nichts
+> ([flyingrobots/bijou#788](https://github.com/flyingrobots/bijou/issues/788)).
+> Bijou funktioniert unter Windows, im Windows Terminal oder unter WSL vielleicht, aber das ist
+> ungetestet. Die Windows-Unterstützung kehrt zurück, wenn dieser Job zurückkehrt.
 
 ## Weiter geht's
 

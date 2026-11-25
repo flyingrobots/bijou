@@ -140,6 +140,5 @@ proof in one place.
 ## Read next
 
 - [examples/app-frame](../../examples/app-frame/README.md)
-- [README Choosing Your Path](../../README.md#choosing-your-path)
-- [Terminal Scenarios](./terminal-scenarios.md)
-- [DOGFOOD](../DOGFOOD.md)
+- [Choosing Your Path](./getting-started.md#choosing-your-path)
+- [DOGFOOD](../../examples/docs/README.md)

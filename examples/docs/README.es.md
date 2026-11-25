@@ -26,21 +26,21 @@ Para un índice de BlockLab en texto y una matriz de capturas sobre el mismo cat
 npm run blocklab:index
 ```
 
-Ahora aterrizas primero en una pantalla de título dedicada a pantalla completa: la aplicación dibuja una
-estela procedural de ondas sinusoidales apiladas mediante el shader del fondo de aterrizaje, escribiendo
-los colores de la estela en los fondos de las celdas mientras los glifos de densidad usan colores de
-primer plano a juego. Después usa [assets/Bijou.svg](../../assets/Bijou.svg) como
-máscara de glifos con fondo transparente en colores complementarios. La pantalla de aterrizaje
-mantiene un tratamiento sobrio:
-el arte del título V7, una indicación `Press [Enter]` centrada, el
-logotipo de [assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt) y una
-última línea reservada al pie con la guía para salir o continuar y la versión de Bijou. La
-marca de Bijou conserva el fondo de celda existente y deriva el primer plano complementario
-de la estela visible. El logotipo Braille de FlyingRobots mantiene transparentes las celdas vacías del recurso,
-conserva el fondo de celda subyacente para los glifos visibles y pinta esos glifos con el color opuesto al de
-ese fondo conservado.
+Primero aterrizas en una pantalla de título a pantalla completa. El fondo es un
+campo de ruido animado: glifos de densidad con los colores de tinta del tema de
+aterrizaje sobre su color de fondo. Delante, el título V8 hace rodar glifos
+Jacquard 12 alrededor de un cilindro, sobre una indicación `Press [Enter]`
+centrada dibujada con glifos Space Grotesk. El logotipo de
+[assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt) y una última
+línea reservada al pie, con la guía para salir o continuar y la versión de Bijou,
+completan la pantalla. En la salida `static`, `pipe` y `accessible`, la
+pantalla de título imprime sus datos de versión como texto.
 
-Solo en la pantalla de aterrizaje, `1-5` cambian entre los ajustes preestablecidos de paleta y `←` / `→` recorren los temas. La tecla de acento grave activa o desactiva en su lugar el HUD de rendimiento compartido del shell, `Esc` o `q` salen de inmediato allí, y cualquier otra tecla sin modificadores entra en el shell de documentación.
+Solo en la pantalla de aterrizaje, `1`–`6` eligen un tema de aterrizaje,
+`←` / `→` recorren los temas y `↑` / `↓` cambian la calidad de renderizado.
+La tecla de acento grave activa o desactiva en su lugar el HUD de rendimiento
+compartido del shell, `Esc` o `q` piden confirmación para salir, y cualquier
+otra tecla sin modificadores entra en el shell de documentación.
 
 El ratón está activado en esta vista previa. En el shell de documentación, haz clic en un panel para
 darle el foco y usa la rueda para desplazar documentos largos o el contenido de la ayuda.

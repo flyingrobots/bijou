@@ -2,29 +2,28 @@
 title: "Migrationsleitfaden v8.0.0"
 summary: "Migrationshinweise für das Upgrade auf 8.0.0."
 ---
-# Migration auf Bijou 8.0.0-rc.1
+# Migration auf Bijou 8.0.0
 
-Dies ist ein Release Candidate. Pinne die exakte Version; verwende keinen Caret-Bereich.
+Stand: auf `main` vorbereitet, noch nicht getaggt oder veröffentlicht. Bis dahin
+ist `8.0.0-rc.1` der veröffentlichte Kandidat.
 
 ```bash
-npm install @flyingrobots/bijou@8.0.0-rc.1 \
-            @flyingrobots/bijou-node@8.0.0-rc.1 \
-            @flyingrobots/bijou-tui@8.0.0-rc.1
+npm install @flyingrobots/bijou@8.0.0 \
+            @flyingrobots/bijou-node@8.0.0 \
+            @flyingrobots/bijou-tui@8.0.0
 ```
 
-Alle Workspace-Pakete werden im Gleichschritt versioniert, daher wird das Mischen von `8.0.0-rc.1`- mit
-`7.2.0`-Paketen nicht unterstützt.
+Alle Workspace-Pakete werden im Gleichschritt versioniert. `8.0.0`-Pakete mit
+`7.x`- oder `8.0.0-rc.1`-Paketen zu mischen, wird nicht unterstützt.
 
-Zwei Breaking Changes, beide aus
-[`DX-052`](../../design/DX-052-no-color-is-not-a-capability.md). Keine davon erfordert
-bei den meisten Anwendungen eine Codeänderung; beide ändern, was deine Anwendung in
-Situationen *tut*, die du womöglich nicht getestet hast.
+Zwei Änderungen sind Breaking Changes, beide aus DX-052 (#518). Die meisten
+Anwendungen brauchen keine Codeänderung, aber beide ändern, was eine Anwendung
+in Situationen tut, die du womöglich nicht getestet hast. Außerdem haben sich die
+Standardpaletten geändert; siehe Abschnitt 4.
 
 ## 1. `NO_COLOR` erzwingt nicht mehr den Modus `'pipe'`
 
-### Was sich geändert hat
-
-`detectOutputMode()` prüft `NO_COLOR` nicht mehr. Die Erkennungsreihenfolge lautet jetzt:
+`detectOutputMode()` prüft `NO_COLOR` nicht mehr. Die Erkennungsreihenfolge:
 
 ```text
 BIJOU_ACCESSIBLE=1  -> 'accessible'
@@ -34,131 +33,81 @@ CI                  -> 'static'
 stdout.isTTY        -> 'interactive'
 ```
 
-### Warum
+`createBijou()`, `createNodeContext()` und `isNoColor()` lesen `NO_COLOR`
+weiterhin. Ist es gesetzt, gilt `theme.noColor === true`, `ink()` liefert
+`undefined`, und Text bleibt ungestylt. Eine interaktive Sitzung sendet weiterhin
+Cursorbewegungen und Bildschirmaktualisierungen; `NO_COLOR` unterdrückt nur
+Farb- und Stil-Escapes.
 
-`NO_COLOR` ist eine Aussage über Farbe. [no-color.org](https://no-color.org)
-legt fest, dass seine Anwesenheit „das Hinzufügen von ANSI-Farbe verhindert“, und sagt
-nichts über Cursor-Adressierung oder Interaktivität. Die Zuordnung zu `'pipe'` bedeutete, dass
-jemand, der `NO_COLOR=1` in einem Shell-Profil exportiert hatte – verbreitet und vernünftig –,
-die gesamte TUI verlor statt nur ihrer Farbe: Jede Komponente wurde auf ihre
-Einzelbild-Form herabgestuft, und `shouldUseShellQuitConfirm()` lieferte plötzlich
-`'immediate'`.
-
-### Was sich *nicht* geändert hat
-
-Die Farbausgabe. `NO_COLOR` wird unabhängig davon von `createBijou()`,
-`createNodeContext()` und `isNoColor()` gelesen, von denen keine den Modus abfragt. Mit
-gesetztem `NO_COLOR` erhältst du weiterhin `theme.noColor === true`, `ink()` liefert
-`undefined`, und `styled()` liefert ungestylten Text.
-
-Um den Geltungsbereich genau zu fassen: Eine interaktive Sitzung gibt sehr wohl Cursorbewegungen,
-Bildschirmaktualisierungen und eventuell Alternate-Screen-Sequenzen aus – das muss sie, sonst ist sie
-keine TUI. Was `NO_COLOR` unterdrückt, sind **Farb- und Stil-Escapes**, und genau das
-verlangt es.
-
-### Was du eventuell tun musst
-
-**Wenn du dich auf `NO_COLOR` verlassen hast, um Einzelbild-Ausgabe zu erhalten**, etwa in einem Skript oder
-einem Harness, das Logs mitschneidet, funktioniert das nicht mehr. Verwende, was zutrifft:
+**Wenn du dich für Einzelbild-Ausgabe auf `NO_COLOR` verlassen hast**, nimm, was
+zutrifft:
 
 ```ts
-// The terminal genuinely cannot do cursor addressing:
+// Das Terminal kann keine Cursor-Adressierung:
 TERM=dumb
 
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
+// Du zeichnest Ausgabe auf: leite stdout um. Ein stdout ohne TTY ergibt 'pipe'.
 
-// You want to force it from inside the app:
+// Aus der App heraus erzwingen:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 
-**Wenn du `NO_COLOR` gesetzt hast, weil du eine monochrome TUI wolltest**, bekommst du jetzt eine.
-Nichts zu tun; genau das ist die Korrektur.
+**Wenn du einen eigenen Detektor als Umgehung geschrieben hast**, kannst du ihn
+löschen. Prüfe, dass er nicht noch etwas anderes abbildet, das du behalten willst.
 
-**Wenn du einen eigenen Detektor geschrieben hast, um das zu umgehen** – `git-cas` und `muniment`
-haben das beide getan –, kannst du ihn löschen. Prüfe, dass deine Überschreibung nicht auch
-etwas anderes kodiert, das du weiterhin willst.
+## 2. Ein unbekannter Status-Schlüssel ergibt `semantic.muted`
 
-## 2. Ein unbekannter Statusschlüssel wird nicht mehr zu einem durchgestrichenen Token aufgelöst
+`ctx.status(key)` und `ResolvedTheme.inkStatus(key)` fallen auf `semantic.muted`
+statt auf `status.muted` zurück, wenn `key` nicht im Theme steht. `status.muted`
+trägt in jedem mitgelieferten Preset `['dim', 'strikethrough']`, ein Tippfehler
+erschien also als abgebrochener Text.
 
-### Was sich am Fallback geändert hat
+In den mitgelieferten Presets teilen sich beide Tokens einen Hex-Wert; sichtbar
+fällt nur das Durchstreichen weg. Gibt ein eigenes Theme ihnen verschiedene
+Farben, nimmt ein unbekannter Schlüssel jetzt die Farbe von `semantic.muted` an.
+`ctx.status('muted')` selbst bleibt unverändert.
 
-`ctx.status(key)` und `ResolvedTheme.inkStatus(key)` fallen auf
-`semantic.muted` statt auf `status.muted` zurück, wenn `key` nicht im Theme enthalten ist.
+## 3. Additiv: `extendTheme()` erreicht alle sechs Token-Gruppen
 
-### Warum der Fallback verschoben wurde
-
-`status.muted` trägt in jedem mitgelieferten Preset `['dim', 'strikethrough']`. Das
-ist sinnvoll für ein Token mit der Bedeutung „ausgemustert“ – und falsch als Antwort auf „Ich kenne
-diesen Schlüssel nicht“. Weil `status(key)` einen `string` akzeptiert, wurde bei einem Tippfehler oder einem Schlüssel,
-den eine Anwendung vergessen hatte, ihrem Theme hinzuzufügen, stillschweigend durchgestrichener Text
-gerendert. Lesende sehen „abgebrochen“; die Anwendung hat nichts dergleichen gesagt.
-
-Das neue Ziel entspricht dem Geschwister-Accessor `ui()`, der bereits auf
-`semantic.primary` zurückfällt.
-
-### Was du wegen des Fallbacks eventuell tun musst
-
-**Wahrscheinlich nichts.** `status.muted` und `semantic.muted` teilen sich in jedem
-mitgelieferten Preset denselben Hex-Wert, daher ist der einzige sichtbare Unterschied das Fehlen der
-Durchstreichung.
-
-**Wenn du ein Theme definiert hast, in dem diese beiden Tokens unterschiedliche Hex-Werte haben**, wird ein
-unbekannter Schlüssel jetzt zum Hex-Wert von `semantic.muted` aufgelöst. Prüfe alle eigenen Presets.
-
-**Wenn du dich auf den durchgestrichenen Fallback verlassen hast**, um während der Entwicklung undefinierte
-Schlüssel zu erkennen: Er ist weg. Er war nie ein verlässliches Signal – er erschien nur,
-wenn ein Codepfad tatsächlich ausgeführt wurde.
-[#521](https://github.com/flyingrobots/bijou/issues/521) verfolgt die Typisierung der
-Accessoren, damit ein fehlender Schlüssel stattdessen zu einem Compilerfehler wird.
-
-`ctx.status('muted')` selbst ist unverändert, die Durchstreichung bleibt erhalten.
-
-## 3. Ergänzung: `extendTheme()` erreicht alle sechs Token-Gruppen
-
-Kein Breaking Change. `border` und `semantic` kommen zu `status`, `ui`, `gradient` und
-`surface` hinzu:
+`border` und `semantic` kommen zu `status`, `ui`, `gradient` und `surface` hinzu.
+Beide lassen sich überschreiben, aber nicht erweitern, weil `Theme` ihre
+Schlüsselmengen festlegt.
 
 ```ts
 const theme = extendTheme(BIJOU_DARK, {
   status: { guarded: tv('#4cc9c3') },
-  border: { primary: tv('#75798d') },     // now possible
-  semantic: { accent: tv('#d6c5ff') },    // now possible
+  border: { primary: tv('#75798d') },
+  semantic: { accent: tv('#d6c5ff') },
 });
 ```
 
-Beide lassen sich überschreiben, aber nicht um neue Schlüssel erweitern, weil `Theme`
-ihre Schlüsselmengen festlegt.
+Wenn du `status` überschreibst, prüfe auch `ui` und `border`. Die Presets
+verwenden eine Farbe gruppenübergreifend, sodass Überschriften nach einer
+Status-Überschreibung die Farbe einer Warnung behalten können.
+`doctorTheme(myTheme, { maxColorReuse: 2 })` meldet Wiederverwendung und Kontrast.
 
-### Warum das wichtiger ist, als es aussieht
+## 4. Die Standardpaletten haben sich geändert
 
-Die mitgelieferten Presets verwenden über Gruppen hinweg stark dieselben Werte. `bijou-dark` nutzt `#f2c45d` für
-`status.warning`, `status.active`, `semantic.warning`, `semantic.accent`,
-`ui.cursor`, `ui.focusGutter`, `ui.sectionHeader`, `ui.logo`, `border.secondary`
-**und** `border.warning` – zehn Tokens, eine Farbe. `bijou-light` macht dasselbe
-mit `#7a5200`.
+`BIJOU_DARK` und `BIJOU_LIGHT` entstehen jetzt aus dem Referenzsystem Sapphire
+Noir. Die Token-Namen bleiben, ihre Farben nicht. Wenn du gestylte Ausgabe als
+Snapshot festhältst, Farben mit einem Preset vergleichst oder ein Theme aus den
+Hex-Werten des Standard-Presets ableitest, aktualisiere diese Erwartungen. Die
+bisherigen kräftigen Presets bleiben unverändert.
 
-`extendTheme(BIJOU_DARK, { status })` hat also deine Statuswerte ersetzt und stillschweigend
-dieses Bernstein für jede Überschrift, jeden Cursor und jeden Rahmen beibehalten. Wenn du das getan hast, haben deine
-Überschriften wahrscheinlich dieselbe Farbe wie dein `warning`. Das ist nicht hypothetisch
-– so wurde es entdeckt, bei ΔE 0.023 in OKLab, was nicht unterscheidbar ist.
+## 5. MCP-Validierungsmeldungen
 
-Wenn du `status` überschreibst, solltest du auch `ui` und `border` prüfen:
+`@flyingrobots/bijou-mcp` validiert mit Zod 4. Werkzeugnamen, Eingabefelder und
+Ausgabemodi bleiben gleich. Wenn du auf den Text von Validierungsfehlern prüfst,
+kann der Wortlaut abweichen.
 
-```ts
-import { doctorTheme } from '@flyingrobots/bijou';
-console.log(doctorTheme(myTheme, { maxColorReuse: 2 }));
-```
+## 6. `exactOptionalPropertyTypes`
 
-Beachte, dass `doctorTheme` Kontrast und Wiederverwendung prüft, nicht aber die wahrnehmbare Unterscheidbarkeit
-bei Farbsehschwächen – siehe
-[#520](https://github.com/flyingrobots/bijou/issues/520) –, und dass die mitgelieferten
-Presets diese derzeit nicht erfüllen
-([#519](https://github.com/flyingrobots/bijou/issues/519)).
+Veröffentlichte Options- und Record-Typen geben jetzt `| undefined` an, wo
+Aufrufer `undefined` ausdrücklich übergeben. Code mit
+`exactOptionalPropertyTypes`, der Casts oder Umwege brauchte, kann sie entfernen.
+Sonst ist nichts zu ändern.
 
-## Feedback zum RC melden
+## Nicht in diesem Release
 
-Dieser Kandidat existiert, um herauszufinden, was diese beiden Änderungen in realen
-Anwendungen kaputt machen. Bitte melde dich unter
-[#518](https://github.com/flyingrobots/bijou/issues/518) oder eröffne ein neues Issue mit
-dem Label `lane:release`.
+`@flyingrobots/bijou-web` ist ein Workspace-Paket und wird mit 8.0.0 nicht auf
+npm veröffentlicht. Windows wird derzeit nicht unterstützt (#788).

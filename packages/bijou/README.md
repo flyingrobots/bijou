@@ -259,10 +259,21 @@ think in start and end, not left and right).
   Swap directional glyphs (‹ ›, « », ▸ ◂, ▶ ◀, → ←, ⇒ ⇐ and similar) under
   `'rtl'`. Pass only Component-owned affordances; never code, paths, IDs,
   commands or URLs. ASCII `<` and `>` are never swapped.
-- **Mirrored Components**: `tree()`, `enumeratedList()` and `accordion()` indent from the right under `'rtl'`, padded to their widest line.
 
-Mirrored Components:
+Mirrored Components. Each one changes only `interactive` and `static` output
+under `'rtl'`; `pipe` and `accessible` output keep logical order, and `'ltr'`
+output is unchanged.
 
+- **`breadcrumb()`**: Reads right to left, keeps the current (last logical)
+  item styled, and mirrors a directional separator glyph (`›` to `‹`). ASCII
+  separators, labels, paths and IDs are never changed.
+- **`stepper()`** and **`paginator()`**: The first step or page is rightmost.
+  Step markers, labels, numbers, the `──` connector and the `Page X of Y` text
+  are never reversed.
+- **`tree()`**, **`enumeratedList()`** and **`accordion()`**: Indent from the
+  right, padded to their widest line by display width. Tree connectors mirror
+  (`├` to `┤`, `└` to `┘`), list markers sit on the right edge, and the
+  accordion disclosure glyph follows the title (`▶` to `◀`).
 - **`progressBar()`**: Under `'rtl'` in `interactive` and `static` output the
   fill grows from the right edge, the gradient's leading edge is the rightmost
   cell, and the percentage label moves to the right, flush against the bar
@@ -273,9 +284,6 @@ Mirrored Components:
   symmetric glyphs, including ASCII `#`, `-`, `>` and `<`, are unchanged, so an
   ASCII fallback needs no mapping. `pipe` (`Progress: 45%`) and `accessible`
   (`45 percent complete.`) output are identical in both directions.
-
-Components that read the direction today:
-
 - **`box()`, `headerBox()`, `boxSurface()`, `headerBoxSurface()`**: Under a
   resolved `'rtl'` direction in `interactive` and `static` modes the title in
   the top border sits at the right edge (the logical start) instead of the
@@ -284,8 +292,7 @@ Components that read the direction today:
   `accessible` output keep their plain logical form. These components have no
   title-alignment option; a title is always at the logical start edge.
 
-Illustrative composition for a direction-sensitive Component; per-family
-integration is tracked separately:
+Illustrative composition for a direction-sensitive Component:
 
 ```ts
 const visual = mirrorsLayout(options) ? 'rtl' : 'ltr';

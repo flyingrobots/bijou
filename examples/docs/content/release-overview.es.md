@@ -25,7 +25,7 @@ páginas Release muestran la versión actual.
 - Abre `Historial de CHANGELOG` para recorrer límites de versión.
 - Abre `Guía de migración` si actualizas desde un major/minor anterior.
 
-Novedades y la guía de migración proceden de registros preservados del archivo
-y se marcan como referencias históricas. Su disponibilidad no prueba una
-publicación estable. El libro didáctico ahora está en el repositorio compañero
+Novedades y la guía de migración describen 8.0.0 tal como está preparada en
+`main`. Aún no está etiquetada ni publicada; el paquete de evidencias de la
+versión registra los controles pendientes. El libro didáctico ahora está en el repositorio compañero
 del job monitor; su aplicación 7.2.0 es distinta de la versión del paquete actual.

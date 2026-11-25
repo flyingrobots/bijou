@@ -8,8 +8,6 @@ Créez des applications de terminal en TypeScript, d'un petit CLI à un poste de
 
 [Lire le livre pédagogique](https://github.com/flyingrobots/bijou-job-monitor/blob/main/book/bijou-book.pdf) · [Archive de conception](docs/book/bijou-archive.pdf) · [Lire le livre complet de la documentation de Bijou](docs/book/bijou-designs.pdf)
 
-![Écran titre de DOGFOOD dans Ghostty, avec le titre Bijou en police raster et l'invite Press Enter](assets/screenshots/dogfood-landing.png)
-
 ![DOGFOOD dans Ghostty, avec l'explorateur de composants, la surcouche de performance et un graphique en braille](assets/screenshots/dogfood-components.png)
 
 DOGFOOD est construit avec Bijou : un explorateur de composants, une documentation vivante et un lieu pour essayer des mises en page et des thèmes. Ce sont de vraies captures d'écran de Ghostty ; [voir Theme Lab et les réglages](assets/screenshots/README.md).
@@ -64,7 +62,23 @@ Polices Markdown configurables, un titre DOGFOOD animé, des thèmes sombres et 
 npm run markdown-font -- examples/markdown-font/sample.md --configure
 ```
 
+Également dans cette version : la mise en page de droite à gauche pour `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` et les titres de boîte ; la palette Sapphire Noir de `BIJOU_DARK` et `BIJOU_LIGHT`, avec des fonctions de couleur perceptuelle ; DOGFOOD en français, en espagnol et en allemand ; la bibliothèque de composants en diapositives (`npm run components`) ; des démonstrations animées (`npm run fun`) ; et `SurfacePresenter`, une interface pour les hôtes qui ne sont pas des terminaux, montrée dans un navigateur par [`examples/web-gpu`](examples/web-gpu/README.md).
+
 Consultez le [journal des modifications](docs/CHANGELOG.md) pour le détail des versions et les changements de compatibilité.
+
+## Plateformes prises en charge
+
+Bijou est développé et vérifié sur macOS et Linux, avec Node.js 20 et 22. La CI
+exécute la suite de tests complète sous Linux pour les deux.
+
+> [!NOTE]
+> **Windows n'est pas pris en charge pour le moment.** Rien ne vérifie Bijou sous Windows :
+> la tâche de CI qui exécutait un ensemble ciblé de tests dans des conteneurs Windows natifs
+> a été désactivée le 2026-11-24, car son worker manquait d'espace de stockage avant le début
+> de tout test ; elle échouait donc à chaque exécution et ne prouvait rien
+> ([flyingrobots/bijou#788](https://github.com/flyingrobots/bijou/issues/788)).
+> Bijou fonctionne peut-être sous Windows, dans Windows Terminal ou sous WSL, mais ce n'est
+> pas testé. La prise en charge de Windows reviendra avec cette tâche.
 
 ## Pour aller plus loin
 

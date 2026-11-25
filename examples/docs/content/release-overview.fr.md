@@ -25,7 +25,7 @@ pages Release montrent la version actuelle.
 - Ouvre `Historique du CHANGELOG` pour parcourir les bornes de version.
 - Ouvre `Guide de migration` si tu mets à jour depuis un major/minor précédent.
 
-Nouveautés et le guide de migration proviennent actuellement d’archives préservées
-et portent la mention de référence historique. Leur disponibilité ne prouve pas
-une publication stable. Le livre pédagogique appartient au dépôt compagnon du
+Nouveautés et le guide de migration décrivent 8.0.0 telle qu’elle est préparée
+sur `main`. Elle n’est pas encore étiquetée ni publiée ; le dossier de preuves
+de la version suit les étapes restantes. Le livre pédagogique appartient au dépôt compagnon du
 job monitor ; son application 7.2.0 est distincte de la version du paquet en cours.

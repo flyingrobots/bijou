@@ -39,7 +39,14 @@ node scripts/docker-seal/bootstrap.mjs --node-version 22
 ```
 
 Bootstrap adds only a seal marker to the toolchain image. Project source,
-dependencies and completed builds are not baked into that image.
+dependencies and completed builds are not baked into that image. The marker is
+copied with mode 0444 whatever the host umask, so the 1000:1000 worker can
+read it.
+
+A worker container keeps the image it was created from. After bootstrapping a
+new image, the next run refuses the old worker with `Existing worker image
+changed`. Remove the stopped workers (`docker rm bijou-sealed-tests
+bijou-sealed-tests-dependencies`) and the next run creates them again.
 
 ## Execute a test
 
@@ -74,8 +81,9 @@ network access as a fallback.
 
 ### Run one shard of the full suite
 
-`npm run test:run` with no file runs every test file, in chunks of 48 files,
-one chunk after another. `BIJOU_VITEST_SHARD=k/n` runs the k-th of n shares of
+`npm run test:run` with no file runs every test file in chunks, one chunk after
+another: 96 files to a chunk for files that share modules and 48 for isolated
+files (see below). `BIJOU_VITEST_SHARD=k/n` runs the k-th of n shares of
 the files. The files are dealt by measured weight
 (`scripts/vitest-weights.json`): heaviest first, each to the shard that is
 lightest so far, so the shards take similar time and together run every file

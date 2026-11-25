@@ -62,6 +62,8 @@ Configurable Markdown fonts, an animated DOGFOOD title, book-inspired dark and l
 npm run markdown-font -- examples/markdown-font/sample.md --configure
 ```
 
+Also in this release: right-to-left layout for `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` and box titles; the Sapphire Noir palette behind `BIJOU_DARK` and `BIJOU_LIGHT`, with perceptual colour helpers; DOGFOOD in French, Spanish and German; the Components Library deck (`npm run components`); animated demos (`npm run fun`); and `SurfacePresenter`, a seam for hosts that are not terminals, shown in a browser by [`examples/web-gpu`](examples/web-gpu/README.md).
+
 See the [changelog](docs/CHANGELOG.md) for release details and compatibility changes.
 
 ## Platform support

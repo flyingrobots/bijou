@@ -108,6 +108,10 @@ Select the family based on the interaction semantic.
 - **`splitPane()`**: Dynamic primary/secondary context comparison.
 - **`grid()`**: Stable regions with simultaneous visibility.
 - **`viewport()`**: The canonical scroll mask for rich composition.
+- **`findKeyBindingConflicts()`** / **`describeKeyBindingConflict()`**: Report
+  key combos claimed more than once, within one key map or across a page and
+  its frame, and name the binding that wins at runtime. Disabled bindings are
+  still reported.
 
 For framed shells, Node hosts can still prefer `startApp(app)`: the hosted
 Node bootstrap delegates to self-running framed apps automatically. Use the
@@ -151,6 +155,19 @@ EventBus to `update()`. `run()` does not use this contract.
 
 See the
 [semantic scene app contract](../../docs/topics/semantic-scene-app/README.md).
+
+## Hosts That Are Not Terminals
+
+`SurfacePresenter` is a synchronous seam for a host that draws frames itself,
+such as a browser canvas. Pass one to `run()` as `RunOptions.presenter`. In
+`interactive` mode the runtime then calls `enter?()`,
+`present(current, target, ctx)`, `onResize?(cols, rows)` and `exit?()`, and
+writes no frame, screen, cursor or mouse bytes to `ctx.io`. `present()` must
+read what it needs before it returns, because the runtime reuses both
+Surfaces. A run without a presenter is unchanged, and `static`, `pipe` and
+`accessible` output ignore it. The contract does not cover a hardware cursor
+overlay, OSC 8 hyperlinks or a window title. The workspace package
+`@flyingrobots/bijou-web` uses it in `mountBijouCanvas()`.
 
 ## Animation
 

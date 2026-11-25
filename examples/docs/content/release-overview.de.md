@@ -26,7 +26,7 @@ package.json gelesen; die Release-Seiten zeigen die aktuelle Version.
 - Öffne `Migrationsleitfaden`, wenn du von einem früheren Major/Minor
   aktualisierst.
 
-Was ist neu und Migrationsleitfaden stammen derzeit aus bewahrten Archivquellen
-und sind als historische Referenzen markiert. Ihre Verfügbarkeit belegt keine
-stabile Veröffentlichung. Das Lehrbuch liegt jetzt im Job-Monitor-Begleitdepot;
+Was ist neu und Migrationsleitfaden beschreiben 8.0.0 so, wie es auf `main`
+vorbereitet ist. Es ist noch nicht getaggt oder veröffentlicht; das
+Release-Evidenzpaket führt die offenen Gates. Das Lehrbuch liegt jetzt im Job-Monitor-Begleitdepot;
 seine Lehranwendung auf Basis von 7.2.0 ist von der laufenden Paketversion getrennt.

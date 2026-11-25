@@ -27,6 +27,9 @@ Muted text must stay readable, not merely dim: dim text is drawn halfway to the 
 
 - Presets: `PRESETS` (`bijou-dark`, `bijou-light`, `cyan-magenta` (the fallback), `teal-orange-pink`, `nord`,
   `catppuccin`), plus `BIJOU_DARK`, `BIJOU_LIGHT`.
+- `BIJOU_DARK` and `BIJOU_LIGHT` are the Sapphire Noir palette, derived from one hue-anchored reference
+  (`createSapphireReferencePalette()`). Perceptual colour helpers for your own palettes: `rgbToOklch()`,
+  `oklchToRgb()`, `gamutMapOklch()`, `gamutRelativeOklch()`, `deltaEOk()`, `interpolateHue()`.
 - Small change: `extendTheme(base, { semantic: { accent: tv('#f2a65a') } })` with `tv(hex, modifiers?)`.
 - Mode-keyed token themes: `defineTheme().id('x').mode('dark', m => ...).mode('light', m => ...).build()`
   (a `TokenTheme`, read back with `resolveThemeColorRef`). DTCG import and export: `fromDTCG` / `toDTCG`.

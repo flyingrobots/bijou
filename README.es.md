@@ -8,8 +8,6 @@ Crea aplicaciones de terminal en TypeScript, desde una pequeña CLI hasta un ban
 
 [Lee el libro didáctico](https://github.com/flyingrobots/bijou-job-monitor/blob/main/book/bijou-book.pdf) · [Archivo de diseño](docs/book/bijou-archive.pdf) · [Lee el libro completo de documentación de Bijou](docs/book/bijou-designs.pdf)
 
-![Pantalla de título de DOGFOOD en Ghostty, con el título en fuente raster de Bijou y el aviso Press Enter](assets/screenshots/dogfood-landing.png)
-
 ![DOGFOOD en Ghostty, con el explorador de componentes, la superposición de rendimiento y un gráfico braille](assets/screenshots/dogfood-components.png)
 
 DOGFOOD está hecho con Bijou: un explorador de componentes, documentación en vivo y un lugar donde probar diseños y temas. Son capturas reales de Ghostty; [consulta Theme Lab y los ajustes](assets/screenshots/README.md).
@@ -64,7 +62,23 @@ Fuentes Markdown configurables, un título animado de DOGFOOD, temas oscuros y c
 npm run markdown-font -- examples/markdown-font/sample.md --configure
 ```
 
+También en esta versión: diseño de derecha a izquierda para `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` y los títulos de caja; la paleta Sapphire Noir de `BIJOU_DARK` y `BIJOU_LIGHT`, con funciones de color perceptual; DOGFOOD en francés, español y alemán; la Biblioteca de componentes en diapositivas (`npm run components`); demos animadas (`npm run fun`); y `SurfacePresenter`, una interfaz para hosts que no son terminales, que [`examples/web-gpu`](examples/web-gpu/README.md) muestra en un navegador.
+
 Consulta el [registro de cambios](docs/CHANGELOG.md) para ver los detalles de la versión y los cambios de compatibilidad.
+
+## Plataformas compatibles
+
+Bijou se desarrolla y se verifica en macOS y Linux, con Node.js 20 y 22. La CI
+ejecuta la suite de pruebas completa en Linux para ambas versiones.
+
+> [!NOTE]
+> **Windows no es compatible por ahora.** Nada verifica Bijou en Windows:
+> el trabajo de CI que ejecutaba un conjunto acotado de pruebas en contenedores nativos de Windows
+> se desactivó el 2026-11-24, porque su worker se quedaba sin almacenamiento antes de que empezara
+> ninguna prueba, así que fallaba en cada ejecución y no demostraba nada
+> ([flyingrobots/bijou#788](https://github.com/flyingrobots/bijou/issues/788)).
+> Puede que Bijou funcione en Windows, en Windows Terminal o con WSL, pero no está
+> probado. La compatibilidad con Windows volverá cuando vuelva ese trabajo.
 
 ## Sigue explorando
 
