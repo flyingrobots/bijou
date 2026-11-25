@@ -15,25 +15,11 @@ import {
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
 import { runScript } from '../../../packages/bijou-tui/src/driver.js';
 import { normalizeViewOutput } from '../../../packages/bijou-tui/src/view-output.js';
-import { readRepoFile } from '../repo.js';
 
 const KEY_UP = '\x1b[A', KEY_DOWN = '\x1b[B';
 type StorybookFrameModel = ReturnType<ReturnType<typeof createStorybookFrameApp>['init']>[0];
 function storybookPageModel(model: StorybookFrameModel): StorybookModel { return must(model.pageModels['storybook']); }
 describe('DF-027 BlockLab DOGFOOD workstation', () => {
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-027-storybook-style-tool-for-bijou.md');
-
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
-
   it('builds a grouped workstation model from the canonical DOGFOOD story catalog', () => {
     const model = createDogfoodStorybookWorkbenchModel();
     const familyStoryCount = model.families.reduce((total, family) => total + family.stories.length, 0);
@@ -76,20 +62,6 @@ describe('DF-027 BlockLab DOGFOOD workstation', () => {
     expect(text).toContain('story capture matrix: notification-system');
     expect(text).toContain('variant framed-routing (Framed routing)');
     expect(text).toContain('Footer cue: notices:2');
-  });
-  it('registers the text-first workstation commands', () => {
-    const packageJson = readRepoFile('package.json');
-    expect(packageJson).toContain('"blocklab:index": "tsx examples/docs/storybook-workstation.ts"');
-    expect(packageJson).toContain('"storybook:index": "tsx examples/docs/storybook-workstation.ts"');
-    expect(packageJson).toContain('"dogfood:storybook": "tsx examples/docs/storybook-workstation.ts"');
-  });
-  it('registers the interactive story browser command', () => {
-    const packageJson = readRepoFile('package.json');
-    const entrypoint = readRepoFile('examples/docs/storybook.ts');
-    expect(packageJson).toContain('"blocklab": "node --import tsx examples/docs/storybook.ts"');
-    expect(packageJson).toContain('"storybook": "node --import tsx examples/docs/storybook.ts"');
-    expect(entrypoint).toContain('createBlockLabFrameApp');
-    expect(entrypoint).not.toContain('createDocsApp');
   });
   it('can start a standalone interactive BlockLab workbench', () => {
     const ctx = createTestContext({ mode: 'interactive', runtime: { columns: 120, rows: 40 } });

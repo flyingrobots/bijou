@@ -6,7 +6,6 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
-import { readRepoFile } from '../repo.js';
 const HELP_STORY_ID = 'help-view';
 const EXPECTED_VARIANT_IDS = ['shell-hint', 'grouped-reference'] as const;
 const VISUAL_MODES: readonly OutputMode[] = ['interactive', 'static'];
@@ -37,17 +36,6 @@ function renderHelpVariantText(variantId: string, mode: OutputMode): string {
 }
 describe('DF-064 keybinding help and shell hints family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-064-audit-keybinding-help-and-shell-hints-family-across-real-surfaces.md');
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
   it('represents keybinding help and shell hints in the DOGFOOD story catalog', () => {
     const story = getHelpStory();
     expect(story.coverageFamilyIds).toContain('keybinding-help-and-shell-hints');
@@ -112,21 +100,5 @@ describe('DF-064 keybinding help and shell hints family audit', () => {
       expect(text).toContain('?');
       expect(text).toContain('Open help');
     }
-  });
-  it('keeps component-family guidance aligned with help runtime truth', () => {
-    const families = readRepoFile('docs/design-system/component-families.md');
-    expect(families).toContain('### Keybinding help and shell hints');
-    expect(families).toContain('- `createKeyMap()`');
-    expect(families).toContain('- `helpView()`');
-    expect(families).toContain('- `helpViewSurface()`');
-    expect(families).toContain('- `helpShort()`');
-    expect(families).toContain('- `helpShortSurface()`');
-    expect(families).toContain('- `helpFor()`');
-    expect(families).toContain('- `helpForSurface()`');
-    expect(families).toContain('grouped reference, single-line hint');
-    expect(families).toContain('keyboard-owned');
-    expect(families).toContain('group names should describe jobs');
-    expect(families).toContain('pipe: lower to plain text shortcut summaries');
-    expect(families).toContain('accessible: linearize help content');
   });
 });

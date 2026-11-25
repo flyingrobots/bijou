@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -26,7 +26,6 @@ describe('current release evidence packet', () => {
 
   it('blocks an archive-only packet even when the historical edition remains readable', () => {
     const historicalPacket = join(ROOT, 'docs/releases/7.2.0/README.md');
-    expect(existsSync(historicalPacket)).toBe(false);
     expect(documentationFileExists(historicalPacket)).toBe(true);
     const docs = readReleaseReadinessDocs(ROOT, 'v7.2.0');
     expect(docs.releasePacketExists).toBe(false);

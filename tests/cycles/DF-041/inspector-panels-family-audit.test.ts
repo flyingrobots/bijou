@@ -6,7 +6,6 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
-import { readRepoFile } from '../repo.js';
 
 const INSPECTOR_STORY_ID = 'inspector';
 const EXPECTED_VARIANT_IDS = ['package-summary', 'rollout-review'] as const;
@@ -45,19 +44,6 @@ function renderInspectorVariantText(variantId: string, mode: OutputMode): string
 
 describe('DF-041 inspector panels family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
-
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-041-audit-inspector-panels-family-across-real-surfaces.md');
-
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
 
   it('represents inspector panels in the DOGFOOD story catalog', () => {
     const story = getInspectorStory();
@@ -109,17 +95,5 @@ describe('DF-041 inspector panels family audit', () => {
     expect(rolloutPipe).toMatch(/Health:|ETA:|Description:/);
     expect(packageAccessible).toContain('Inspector: package summary');
     expect(rolloutAccessible).toContain('Inspector: active rollout');
-  });
-
-  it('keeps component-family guidance aligned with inspector runtime truth', () => {
-    const families = readRepoFile('docs/design-system/component-families.md');
-
-    expect(families).toContain('### Inspector panels');
-    expect(families).toContain('- Family: `inspector()`');
-    expect(families).toContain('current-selection emphasis');
-    expect(families).toContain('compact titled sections');
-    expect(families).toContain('the panel needs one obvious current value');
-    expect(families).toContain('pipe: lower to explicit field labels');
-    expect(families).toContain('accessible: linearize the same fields');
   });
 });

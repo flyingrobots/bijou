@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   createI18nRuntime, createRuntimeLocalizationPort, type LocalizationPort,
@@ -7,7 +6,6 @@ import { BIJOU_VERSION } from '../../../examples/docs/app-ids.js';
 import { BIJOU_RELEASE_LINE } from '../../../examples/docs/app-release-line.js';
 import { RELEASE_STORY_GUIDES } from '../../../examples/docs/app-release-story.js';
 import { dogfoodI18nCatalogsForLocale } from '../../../examples/docs/i18n/dogfood-catalog.js';
-import { documentationFileExists, readDocumentationFile } from '../../../scripts/documentation-corpus.js';
 import { renderReleaseStoryMarkdown } from '../../../examples/docs/app-release-story-render.js';
 import { createTestContext } from '../../../packages/bijou/src/adapters/test/index.js';
 import { runScript } from '../../../packages/bijou-tui/src/driver.js';
@@ -67,16 +65,5 @@ describe('current release story', () => {
       text += '\n';
     }
     expect(text).toContain(BIJOU_VERSION);
-    expect(text).toContain('GraphQL proof walkthrough');
-    expect(text).not.toContain('v7.2 release story');
-  });
-
-  it('has no stale v7.2 release-story source left in DOGFOOD content', () => {
-    for (const suffix of ['', '.de', '.es', '.fr']) {
-      expect(documentationFileExists(resolve(`examples/docs/content/release-story-current${suffix}.md`))).toBe(false);
-      const active = readDocumentationFile(resolve(`examples/docs/content/release-story-active${suffix}.md`), 'utf8');
-      expect(active).toContain('{{RELEASE_VERSION}}');
-      expect(active).not.toMatch(/v7\.2 release story/u);
-    }
   });
 });

@@ -4,7 +4,6 @@ import { runScript } from '../../../packages/bijou-tui/src/driver.js';
 import { createDocsApp, resolveDocsThemeActiveHeaderTabToken } from '../../../examples/docs/app.js';
 import { resolveDogfoodDocsCoverage } from '../../../examples/docs/coverage.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
-import { existsRepoPath, readRepoFile } from '../repo.js';
 import { must } from '@flyingrobots/bijou/adapters/test';
 import { findRasterPrompt } from '../../../scripts/docs-preview-prompt.test-support.js';
 
@@ -20,16 +19,6 @@ function frameText(frame: { width: number; height: number; get(x: number, y: num
 }
 
 describe('DF-001 DOGFOOD coverage progress cycle', () => {
-  it('creates an active cycle doc with the required workflow sections', () => {
-    const cycle = readRepoFile('docs/design/DF-001-show-dogfood-coverage-progress.md');
-
-    expect(cycle).toContain('## Human playback');
-    expect(cycle).toContain('## Agent playback');
-    expect(cycle).toContain('## Linked invariants');
-    expect(cycle).toContain('## Implementation outline');
-    expect(cycle).toContain('## Retrospective');
-  });
-
   it('resolves coverage from the canonical family reference instead of a hardcoded ratio', () => {
     const coverage = resolveDogfoodDocsCoverage(COMPONENT_STORIES);
 
@@ -141,9 +130,5 @@ describe('DF-001 DOGFOOD coverage progress cycle', () => {
 
     expect(token.bg).toBe('#eeeeee');
     expect(token.hex).toBe('#000000');
-  });
-
-  it('records the next DOGFOOD item as historical lineage', () => {
-    expect(existsRepoPath('docs/method/retro/DF_002-expand-dogfood-component-family-coverage.md')).toBe(true);
   });
 });

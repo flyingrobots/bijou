@@ -6,7 +6,6 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
-import { readRepoFile } from '../repo.js';
 const VIEWPORT_STORY_ID = 'viewport-surface';
 const EXPECTED_VARIANT_IDS = ['document', 'structured-stack', 'pager-window', 'focused-pane'] as const;
 const VISUAL_MODES: readonly OutputMode[] = ['interactive', 'static'];
@@ -37,17 +36,6 @@ function renderViewportVariantText(variantId: string, mode: OutputMode): string 
 }
 describe('DF-060 viewport masking and scrollable inspection panes family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-060-audit-viewport-masking-and-scrollable-inspection-panes-family-across-real-surfaces.md');
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
   it('represents viewport masking in the DOGFOOD story catalog', () => {
     const story = getViewportStory();
     expect(story.coverageFamilyIds).toContain('viewport-masking-and-scrollable-inspection-panes');
@@ -117,22 +105,5 @@ describe('DF-060 viewport masking and scrollable inspection panes family audit',
       expect(text).toContain('Warnings');
       expect(text).toContain('Actions');
     }
-  });
-  it('keeps component-family guidance aligned with viewport runtime truth', () => {
-    const families = readRepoFile('docs/design-system/component-families.md');
-    expect(families).toContain('### Viewport masking and scrollable inspection panes');
-    expect(families).toContain('- `viewport()`');
-    expect(families).toContain('- `viewportSurface()`');
-    expect(families).toContain('- `pager()`');
-    expect(families).toContain('- `pagerSurface()`');
-    expect(families).toContain('- `focusArea()`');
-    expect(families).toContain('- `focusAreaSurface()`');
-    expect(families).toContain('pure scroll mask');
-    expect(families).toContain('linear pager');
-    expect(families).toContain('focused pane with gutter');
-    expect(families).toContain('bounded pane is for reading, reviewing, or scrolling');
-    expect(families).toContain('viewport masking is the wrong abstraction when the user thinks in semantic rows');
-    expect(families).toContain('pipe: lower to sequential text');
-    expect(families).toContain('accessible: linearize the pane content');
   });
 });

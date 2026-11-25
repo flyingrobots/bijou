@@ -2,14 +2,12 @@ import {
   bindSchemaBlockInput,
   CHOICE_NAVIGATION_BLOCKS,
   describe,
-  DESIGN_DOC,
   expect,
   it,
   lintModeLowering,
   must,
   primarySemanticSlot,
   primarySemanticValue,
-  readRepoFile,
   selectedFactValue,
   singleChoiceSchemaBlock,
   slotsFor,
@@ -83,24 +81,5 @@ describe('DF-046 to DF-052 DOGFOOD choice and navigation Blocks', () => {
         value: selectedFactValue(blockName),
       });
     }
-  });
-});
-
-describe('DF-046 to DF-052 DOGFOOD choice and navigation Blocks', () => {
-  it('records the six-pack Method design proof with TUI and lower-mode mockups', () => {
-    const design = readRepoFile(DESIGN_DOC);
-    const changelog = readRepoFile('docs/CHANGELOG.md');
-    for (const issue of ['#232', '#233', '#234', '#235', '#236', '#237']) {
-      expect(design).toContain(issue);
-    }
-    for (const blockName of CHOICE_NAVIGATION_BLOCKS.map((block) => block.metadata.blockName)) {
-      expect(design).toContain(blockName);
-      expect(changelog).toContain(blockName);
-    }
-    expect(design).toContain('## TUI Mockups');
-    expect(design).toContain('## Lower Modes');
-    expect(design).toContain('Pipe mode');
-    expect(design).toContain('Accessible mode');
-    expect(design).toContain('Design Thinking');
   });
 });

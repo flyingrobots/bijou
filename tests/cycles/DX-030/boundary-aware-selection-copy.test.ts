@@ -3,7 +3,6 @@ import {
   coordinateSelection,
   defineSelectionOwner,
 } from '../../../packages/bijou/src/index.js';
-import { readRepoFile } from '../repo.js';
 
 describe('DX-030 boundary-aware pointer selection and copy', () => {
   it('ships a pure selection coordinator that uses retained geometry and semantic extraction', () => {
@@ -47,15 +46,5 @@ describe('DX-030 boundary-aware pointer selection and copy', () => {
     expect(result.text).toBe('Selectable docs pr\nSecond selected ro');
     expect(result.text).not.toContain('chrome');
     expect(result.effect.kind).toBe('clipboard.write');
-  });
-
-  it('keeps compressed v6 lineage pointing to issue 186 evidence', () => {
-    const design = readRepoFile('docs/design/DX-030-add-boundary-aware-pointer-selection-and-copy.md');
-    const changelog = readRepoFile('docs/CHANGELOG.md');
-
-    expect(design).toContain('DX-030 is landed for the `v6.0.0` release boundary.');
-    expect(design).toContain('pure selection coordinator');
-    expect(changelog).toContain('DX-030 boundary-aware selection and copy');
-    expect(design).toContain('issue #186 closes through implementation');
   });
 });

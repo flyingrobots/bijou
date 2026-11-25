@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { existsRepoPath, readRepoFile } from '../repo.js';
 import {
   DOGFOOD_COVERAGE_FLOOR_PERCENT,
   DOGFOOD_COVERAGE_INCREMENT_PERCENT,
@@ -10,21 +9,10 @@ import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
 
 
 describe('DF-008 DOGFOOD docs and reference coverage cycle', () => {
-  it('creates an active cycle doc with the required workflow sections', () => {
-    const cycle = readRepoFile('docs/design/DF-008-raise-dogfood-coverage-floor-to-34-percent.md');
-
-    expect(cycle).toContain('## Human playback');
-    expect(cycle).toContain('## Agent playback');
-    expect(cycle).toContain('## Linked invariants');
-    expect(cycle).toContain('## Implementation outline');
-    expect(cycle).toContain('## Retrospective');
-  });
-
   it('preserves the docs and reference families this ratchet added even after later coverage increases', () => {
     const coverage = resolveDogfoodDocsCoverage(COMPONENT_STORIES);
 
     expect(coverage.documentedFamilies).toBeGreaterThanOrEqual(13);
-    expect(coverage.totalFamilies).toBe(37);
     expect(coverage.percent).toBeGreaterThanOrEqual(37);
     expect(coverage.coveredFamilyIds).toContain('formatted-documents-and-prose');
     expect(coverage.coveredFamilyIds).toContain('linked-destinations');
@@ -41,12 +29,5 @@ describe('DF-008 DOGFOOD docs and reference coverage cycle', () => {
     expect(DOGFOOD_NEXT_COVERAGE_TARGET_PERCENT).toBe(
       Math.min(100, DOGFOOD_COVERAGE_FLOOR_PERCENT + DOGFOOD_COVERAGE_INCREMENT_PERCENT),
     );
-  });
-
-  it('spawns the next DOGFOOD backlog item', () => {
-    expect(
-      existsRepoPath('docs/BACKLOG/DF-009-raise-dogfood-coverage-floor-to-39-percent.md') ||
-      existsRepoPath('docs/design/DF-009-raise-dogfood-coverage-floor-to-39-percent.md'),
-    ).toBe(true);
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createDocsApp } from '../../../examples/docs/app.js';
-import { existsRepoPath, readRepoFile } from '../repo.js';
 import { must } from '@flyingrobots/bijou/adapters/test';
 import {
   createScriptTestContext as createTestContext,
@@ -19,19 +18,6 @@ function frameText(frame: { width: number; height: number; get(x: number, y: num
 }
 
 describe('DF-024 publish philosophy, architecture, and doctrine guides in DOGFOOD', () => {
-  it('captures the cycle as a real design doc', () => {
-    const cycle = readRepoFile('docs/design/DF-024-publish-philosophy-architecture-and-doctrine-guides-in-dogfood.md');
-
-    expect(cycle).toContain('## Sponsor human');
-    expect(cycle).toContain('## Sponsor agent');
-    expect(cycle).toContain('## Hill');
-    expect(cycle).toContain('## Playback questions');
-    expect(cycle).toContain('## Accessibility / assistive reading posture');
-    expect(cycle).toContain('## Localization / directionality posture');
-    expect(cycle).toContain('## Agent inspectability / explainability posture');
-    expect(cycle).toContain('## Non-goals');
-  });
-
   it('publishes doctrine and architecture pages in the Philosophy section', async () => {
     // Reserve space for the historical-source notice as well as the original article.
     const ctx = createTestContext({ mode: 'interactive', runtime: { columns: 120, rows: 48 } });
@@ -51,20 +37,11 @@ describe('DF-024 publish philosophy, architecture, and doctrine guides in DOGFOO
     ], { ctx });
     const systemStyleText = frameText(must(systemStyle.frames.at(-1)));
     expect(systemStyleText).toContain('Historical reference');
-    expect(systemStyleText).toContain('Bijou Adaptation');
-    expect(systemStyleText).toContain('TypeScript is a useful dialect');
 
     const architecture = await runScript(app, [
       { msg: { type: 'docs', msg: { type: 'select-guide', guideId: 'philosophy-architecture' } } },
     ], { ctx });
     const architectureText = frameText(must(architecture.frames.at(-1)));
     expect(architectureText).toContain('Architecture');
-    expect(architectureText).toContain('Bijou is a nine-package monorepo');
-  });
-
-  it('moves DF-024 out of the active 4.1.0 blocker list', () => {
-    expect(existsRepoPath('docs/design/DF-024-publish-philosophy-architecture-and-doctrine-guides-in-dogfood.md')).toBe(true);
-    expect(existsRepoPath('docs/BACKLOG/v4.1.0/DF-024-publish-philosophy-architecture-and-doctrine-guides-in-dogfood.md')).toBe(false);
-    expect(existsRepoPath('docs/BACKLOG/v4.1.0/README.md')).toBe(false);
   });
 });

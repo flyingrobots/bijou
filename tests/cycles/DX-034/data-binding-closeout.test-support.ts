@@ -15,7 +15,6 @@ import {
   readerSurfaceBlock,
   standardBlockStories,
 } from '../../../packages/bijou/src/index.js';
-import { readRepoFile } from '../repo.js';
 interface ArticleData {
   readonly body: string;
   readonly outline: readonly string[];
@@ -48,7 +47,6 @@ export {
   provide,
   providerScope,
   readerSurfaceBlock,
-  readRepoFile,
   sectionBetween,
   standardBlockStories,
 };

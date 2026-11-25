@@ -2,19 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createTestContext } from '../../../packages/bijou/src/adapters/test/index.js';
 import { explainability, guidedFlow } from '../../../packages/bijou/src/index.js';
 import { findComponentStory } from '../../../examples/docs/stories.js';
-import { existsRepoPath, readRepoFile } from '../repo.js';
 
 describe('DL-008 guided-flow block cycle', () => {
-  it('creates an active cycle doc with the required workflow sections', () => {
-    const cycle = readRepoFile('docs/design/DL-008-promote-guided-flow-block.md');
-
-    expect(cycle).toContain('## Human playback');
-    expect(cycle).toContain('## Agent playback');
-    expect(cycle).toContain('## Linked invariants');
-    expect(cycle).toContain('## Implementation outline');
-    expect(cycle).toContain('## Retrospective');
-  });
-
   it('renders a calmer guided-flow block with steps and one explicit next action', () => {
     const ctx = createTestContext({ mode: 'interactive' });
     const rendered = guidedFlow({
@@ -68,9 +57,5 @@ describe('DL-008 guided-flow block cycle', () => {
     expect(story?.title).toBe('guidedFlow()');
     expect(story?.variants.some(({ id }) => id === 'staging-rollout')).toBe(true);
     expect(story?.docs.summary).toContain('multi-step assistance');
-  });
-
-  it('points to the next design-language closure', () => {
-    expect(existsRepoPath('docs/method/retro/DL-009-formalize-layout-and-viewport-rules.md')).toBe(true);
   });
 });

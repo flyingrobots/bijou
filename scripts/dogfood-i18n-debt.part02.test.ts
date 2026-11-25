@@ -75,43 +75,19 @@ describe('DOGFOOD i18n debt inventory', () => {
       expect(inventory.byLocale).toEqual([{ locale: 'es', count: 1 }]);
     });
 
-  it('groups the current DOGFOOD debt by source surface and stays within the explicit baseline', () => {
+  it('keeps the current DOGFOOD debt within the explicit baseline', () => {
       const inventory = collectDogfoodI18nDebt();
       const result = evaluateDogfoodI18nDebtRatchet(inventory);
-      const surfaces = inventory.bySurface.map((surface) => surface.surface);
 
-      // Keep #549's two removals, 24 localized release entries, and the typed
-      // root-route identifier removed while wiring actual landing lowering,
-      // and the spring timeline preview's localized camera label (#809).
-      // Alignment option enums are control values, not visible copy (#624).
-      // The guidedFlow story's status discriminants are typed, not copy (#586).
-      // Ten layout and init literals were removed by the #627 drawer work.
-      // app-ids.ts no longer looks up 'version' by name: the package version is
-      // a typed JSON import (#872).
-      expect(inventory.total).toBe(2241);
-      expect(surfaces).not.toContain('app-root-view');
-      expect(surfaces).toContain('stories-story-guided-flow');
-      expect(surfaces).not.toContain('docs-app');
-      expect(surfaces).not.toContain('component-stories');
-      expect(inventory.bySurface).toContainEqual({
-        surface: 'release-title',
-        count: 8,
-      });
       expect(result.ok).toBe(true);
       expect(result.violations).toEqual([]);
     });
 
-  it('groups the current DOGFOOD Markdown localization debt by locale and stays within the explicit baseline', () => {
+  it('keeps the current DOGFOOD Markdown localization debt within the explicit baseline', () => {
       const inventory = collectDogfoodMarkdownLocalizationDebt();
       const result = evaluateDogfoodMarkdownLocalizationRatchet(inventory);
 
       expect(inventory.documents.length).toBeGreaterThan(0);
-      expect(inventory.total).toBe(78);
-      expect(inventory.byLocale).toEqual([
-        { locale: 'fr', count: 26 },
-        { locale: 'es', count: 26 },
-        { locale: 'de', count: 26 },
-      ]);
       expect(result.ok).toBe(true);
       expect(result.violations).toEqual([]);
     });

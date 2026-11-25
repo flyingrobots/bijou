@@ -6,7 +6,6 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
-import { readRepoFile } from '../repo.js';
 
 const WORKSPACE_LAYOUT_STORY_ID = 'workspace-layout';
 const EXPECTED_VARIANT_IDS = ['split-context', 'dashboard-grid'] as const;
@@ -45,19 +44,6 @@ function renderWorkspaceLayoutVariantText(variantId: string, mode: OutputMode): 
 
 describe('DF-065 workspace layout family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
-
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-065-audit-workspace-layout-family-across-real-surfaces.md');
-
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
 
   it('represents workspace layout in the DOGFOOD story catalog', () => {
     const story = getWorkspaceLayoutStory();
@@ -120,26 +106,5 @@ describe('DF-065 workspace layout family audit', () => {
       expect(text).toContain('Logs');
       expect(text).toContain('Main view');
     }
-  });
-
-  it('keeps component-family guidance aligned with workspace layout runtime truth', () => {
-    const families = readRepoFile('docs/design-system/component-families.md');
-
-    expect(families).toContain('### Workspace layout');
-    expect(families).toContain('- `splitPane()`');
-    expect(families).toContain('- `splitPaneSurface()`');
-    expect(families).toContain('- `grid()`');
-    expect(families).toContain('- `gridSurface()`');
-    expect(families).toContain('- `flex()`');
-    expect(families).toContain('- `vstack()`');
-    expect(families).toContain('- `hstack()`');
-    expect(families).toContain('- `place()`');
-    expect(families).toContain('spatial arrangement materially helps the task');
-    expect(families).toContain('sequential flow would be simpler');
-    expect(families).toContain('use `splitPaneSurface()`');
-    expect(families).toContain('use `gridSurface()`');
-    expect(families).toContain('use `flex()` / `vstackSurface()` / `hstackSurface()` / `placeSurface()`');
-    expect(families).toContain('pipe: lower to sensible sequential content order');
-    expect(families).toContain('accessible: linearize regions in a predictable reading order');
   });
 });

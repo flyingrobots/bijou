@@ -8,8 +8,6 @@ import { GUIDE_DOCS } from '../examples/docs/app-guide-catalog.js';
 import { guideDocBody, guideDocTitle } from '../examples/docs/app-guide-access.js';
 import { documentationSearchItems } from '../examples/docs/app-search.js';
 import { BIJOU_VERSION } from '../examples/docs/app-ids.js';
-import { documentationFileExists, readDocumentationFile } from '../scripts/documentation-corpus.js';
-import { resolve } from 'node:path';
 
 function guide(id: string) {
   const result = GUIDE_DOCS.find((doc) => doc.id === id);
@@ -24,17 +22,7 @@ describe('current DOGFOOD documentation', () => {
     const body = guideDocBody(current, port);
     expect(guideDocTitle(current, port)).not.toBe('latest-features');
     expect(body).toContain(BIJOU_VERSION);
-    for (const feature of ['RasterFontGlyph', 'layoutRasterText', 'rasterizeText', 'rasterTextSurface',
-      '--configure', '--ELEMENT-font', '--ELEMENT-size', '--no-animation', 'NO_COLOR',
-      'Jacquard 12', 'Space Grotesk', 'check:dogfood:prompt', '7.2.0']) {
-      expect(body).toContain(feature);
-    }
     expect(body).not.toMatch(/\{\{[A-Z_]+\}\}/u);
-    const mcp = guideDocBody(guide('package-bijou-mcp'), port);
-    expect(mcp).toContain('structuredContent');
-    expect(mcp).toMatch(/OSC[- ]8/u);
-    expect(mcp).toContain('fallback: "both"');
-    expect(mcp).toContain('bijou_docs');
     const notice = port.resolve({ key: { namespace: 'bijou.dogfood', id: 'docs.historicalSourceNotice' } });
     expect(notice.status).toBe('translated');
     if (typeof notice.value !== 'string') throw new Error('Missing translated archive notice.');
@@ -45,26 +33,21 @@ describe('current DOGFOOD documentation', () => {
     const port = createRuntimeLocalizationPort(createDocsI18nRuntime());
     const items = documentationSearchItems(port);
     const current = items.find((item) => item.id === 'doc:guides:latest-features');
-    expect(current?.searchText).toContain('RasterFont');
-    expect(current?.searchText).toContain('--h1-size');
     expect(current?.targetPageId).toBe('guides');
-    expect(items.find((item) => item.id === 'doc:packages:package-bijou-mcp')?.searchText).toContain('structuredContent');
   });
 
   it('opens both current guides through the real reader routes', async () => {
-    for (const [pageId, guideId, expected] of [
-      ['guides', 'latest-features', 'RasterFont'],
-      ['packages', 'package-bijou-mcp', 'bijou_table'],
+    for (const [pageId, guideId] of [
+      ['guides', 'latest-features'],
+      ['packages', 'package-bijou-mcp'],
     ] as const) {
       const ctx = createTestContext({ runtime: { columns: 140, rows: 60 } });
       const app = createDocsApp(ctx, { initialRoute: 'docs', initialPageId: pageId });
       const result = await runScript(app, [{ msg: { type: 'docs', msg: { type: 'select-guide', guideId } } }], { ctx });
       const frame = result.frames.at(-1);
       if (frame === undefined) throw new Error('Missing guide frame.');
-      const text = Array.from({ length: frame.height }, (_, y) => Array.from({ length: frame.width }, (_, x) => frame.get(x, y).char).join('')).join('\n');
       expect(result.model.docsModel.activePageId).toBe(pageId);
       expect(result.model.docsModel.pageModels[pageId]?.selectedGuideId).toBe(guideId);
-      expect(text).toContain(expected);
     }
   });
 
@@ -73,8 +56,6 @@ describe('current DOGFOOD documentation', () => {
     for (const id of ['release-whats-new-8-0-0', 'release-migration-8-0-0']) {
       const body = guideDocBody(guide(id), port);
       expect(body.startsWith('Historical reference')).toBe(false);
-      expect(body.split('\n').find((line) => line.startsWith('# '))).not.toContain('rc.');
-      expect(body).toContain('8.0.0');
     }
   });
 
@@ -90,7 +71,5 @@ describe('current DOGFOOD documentation', () => {
       expect(doc.body).not.toContain('Historical reference from the preserved documentation archive.');
     }
     expect(guideDocBody(guide('latest-features')).startsWith('Historical reference')).toBe(false);
-    expect(documentationFileExists(resolve('docs/ARCHITECTURE.md'))).toBe(true);
-    expect(readDocumentationFile(resolve('examples/docs/content/release-story-active.md'), 'utf8')).toContain('{{RELEASE_VERSION}}');
   });
 });

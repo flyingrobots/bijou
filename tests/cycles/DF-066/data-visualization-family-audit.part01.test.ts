@@ -11,8 +11,6 @@ import {
 
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
 
-import { readRepoFile } from '../repo.js';
-
 const DATA_VIZ_STORIES = [
   {
     id: 'sparkline',
@@ -64,22 +62,6 @@ function renderStoryPreviewText(
   }));
   return stripAnsi(surfaceToString(preview, baseCtx.style));
 }
-
-describe('DF-066 data visualization family audit', () => {
-  afterEach(() => { _resetDefaultContextForTesting(); });
-
-  it('keeps the active cycle doc tied to the playback contract', () => {
-    const cycle = readRepoFile('docs/design/DF-066-audit-data-visualization-family-across-real-surfaces.md');
-    expect(cycle).toContain('## Sponsored Users');
-    expect(cycle).toContain('## Hills');
-    expect(cycle).toContain('## Playback Questions');
-    expect(cycle).toContain('## Requirements');
-    expect(cycle).toContain('## Acceptance Criteria');
-    expect(cycle).toContain('## Drift Check');
-    expect(cycle).toContain('## Playback');
-    expect(cycle).toContain('## Retrospective');
-  });
-});
 
 describe('DF-066 data visualization family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });

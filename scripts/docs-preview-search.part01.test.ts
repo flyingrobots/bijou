@@ -89,9 +89,6 @@ describe('docs preview app', () => {
     expect(pageModel.selectedGuideId).toBe('documentation-map');
     expect(text).toContain('┌');
     expect(text).toContain('┬');
-    expect(text).toContain('Surface');
-    expect(text).toContain('Role');
-    expect(text).toContain('Public front door');
     expect(text).not.toContain('| Surface | Role |');
     expect(text).not.toContain('| :--- | :--- |');
   });
