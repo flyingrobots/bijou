@@ -6,6 +6,13 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ## [Unreleased]
 
+### Fixed
+
+- Shatter's debris settles. A falling glyph now lands in its own cell when the cell under it is the floor or the
+  pile, where it used to land one cell above. That jump made settling glyphs climb in a column forever, which looked
+  like cells left behind. A glyph that the pile grew around, or whose cell was taken while it fell, moves to the
+  nearest free cell that has support under it, so no glyph is trapped or left resting on air.
+
 ### Changed
 
 - Tests cover runtime behaviour only. 55 test files and 6 support files are
@@ -37,6 +44,34 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   current `main`: right-to-left Components, Sapphire Noir, `SurfacePresenter`,
   `@flyingrobots/bijou-web` (not published), the browser suite as the one
   suite outside the seal, eight CI shards, and no Windows lane.
+
+- `createSurface` encodes its fill cell once and copies those bytes, instead of encoding every cell: a 210x50
+  Surface is created in about 0.6 ms instead of 8 ms, which makes every full-screen Surface and composite cheaper.
+  The landing page's frame drops from about 100 ms to 13 ms at 210x50. Its wordmark is rasterized once per screen
+  size and stamped onto the picture. The 3D Wave Surface evaluates its wave once per vertex, takes normals from
+  neighbouring heights, renders into one flat colour buffer and paints one sample per half-block pixel.
+
+- The published site's front page is a framed Bijou app (`createFramedApp`): the
+  new 3D Wave Surface demo (after laotzunami's Three.js graph) turns behind the
+  Bijou wordmark, centred with `placeSurface` and stamped onto the picture.
+  The frame brings the usual chrome: key hints, `?` help, `F2` settings
+  (wordmark, motion, open the demos) and `q` to quit. Enter opens the demo
+  gallery. The card grid and the random background are gone.
+
+- The tests of the fun shell, the gallery entries and the browser entry run on a fixture catalog of fakes
+  (`tests/helpers/fun-fixture.ts`), and no test holds the number, the list or the order of the real fun demos; the
+  browser tests read the cards from the page. Adding a demo is now its module, one catalog entry and its own recorded
+  frames, as `examples/fun/README.md` says. The build test finds each demo's code by the chunk that holds its module,
+  so it fails when a demo, or the fun demos' loader, loads another demo's code. Tests and docs only; no behaviour
+  changes. Origin: flyingrobots/bijou#920, from the review of flyingrobots/bijou#919.
+
+- The showcase gallery gives each bijou-fun demo a card and a page of its own, at `gallery.html?app=fun-<id>`, where
+  it runs alone with one row for its keys and no demo switcher. The single "Bijou Fun" entry is gone, and its address,
+  `?app=fun`, now opens the gallery. `examples/fun/registry.ts` is a catalog: each entry has a demo's id, name and
+  description and imports its module on demand, so each demo is a chunk of its own and opening one downloads no
+  other's. `demos`, `demosWithFonts`, `funBuild` and `loadFunBuild` are replaced by `catalog`, `loadDemos`,
+  `createSoloApp` (`examples/fun/solo.ts`) and `loadSolo`. `npm run fun` lists and switches every demo as before.
+  Origin: flyingrobots/bijou#902.
 
 - The full test suite runs most files with Vitest's isolation off, so the files
   in a worker share the modules they load; loading them once per file was about
@@ -116,6 +151,57 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   no Node API.
 
 ### Added
+
+- Five original fun demos, in the Demos menu, the gallery and `npm run fun`:
+  Gargantua (a geodesic-raytraced Schwarzschild black hole with a lensed
+  accretion disk, photon ring and Doppler beaming); Shatter (a live dashboard of
+  real Bijou Components breaks into glyph physics and rewinds exactly into
+  place); Butterfly Effect (three universes of double pendulums, 1e-12 and 1e-9
+  apart, diverging, with a time scrubber and forking); Lenia (Bert Chan's
+  continuous cellular automaton, Orbium creatures on a torus); and Four Ways to
+  See (one comet simulation lowered live into all four output modes).
+
+- The fun demos are one framed Bijou app (`examples/fun/fun-app.ts`): Home shows
+  the 3D wave surface behind the Bijou wordmark, and Demos lists every demo beside
+  the selected one running. On Demos, the arrows or `j`/`k` choose, Enter plays
+  full-pane (Escape comes back), and Tab focuses the demo pane, which then gets
+  the demo's own keys and the pointer. `npm run fun:app` runs it in the terminal
+  and `npm run fun:web` in the browser; the published site's front page is the
+  same app.
+- `createFramedApp` has a key inspector (F9): the active layer and key priority,
+  the last keys and the route each took, every binding that can never fire and
+  what takes its key, and each key source in routing order. `debug: true` halts
+  the app with a dialog when the active page has such bindings, naming the
+  binding that takes each key, why it wins, and a fix (including a free key).
+- Eleven more fun demos ported from Observable sketches: 3D Wave Surface
+  (laotzunami), Adaptive Contours (Ricky Reusser, seven steppable stages),
+  Endless Loop, Random Bitmap, Voronoi Incircles, Line Integral Convolution
+  (stwind), Generative Painting (Karim Douieb), Noise Trails and Dashed Rings
+  (makio135), Oil Brushstrokes (akngs) and Periodic Tilings (Claudio Esperança).
+
+- `npm run fun` and the published site have eleven more generative demos, ported
+  from Observable sketches: Seamless Squares (after cdr6934), Truchet Tiles,
+  Some Triangles, Shapes on a QuadTree, Dancing to the Noise, Seeded Needles and
+  x ^ y mod n (after Saneef Ansari), and Tumbling Box Grid, Lenses, Noise Plane
+  Partition and Partition Peel (after Claudio Esperança). Each credits its
+  original in its file header.
+
+- The published site's front page is a Bijou app (`examples/fun/landing.ts`): a
+  fun demo picked at random runs behind the Bijou wordmark in Jacquard 12 and
+  one card per demo; arrows or the pointer choose, Enter or a click opens it.
+  `examples/web-gpu/landing.html` mounts it, and the Pages deploy publishes it
+  as `index.html` (the showcase page moves to `showcase.html`).
+- `npm run fun` has four generative demos: Star Field (after Mike Bostock),
+  Directional Tiles and Deformed Rectangles (after Saneef Ansari; the second
+  after Okazz) and Doyle Spiral (after Robin Houston), with shared half-block
+  pixel painting, seeded 3D noise and embedded palettes.
+
+- GitHub Pages publishes the web GPU showcase from `main`
+  (`.github/workflows/pages.yml`): the showcase, the demo gallery with the
+  bijou-fun demos (`gallery.html?app=fun`), DOGFOOD full-window and the DOM host
+  page, at <https://flyingrobots.github.io/bijou/>. The bundle is built in the
+  sealed runner and deployed unchanged; the README links the gallery in all four
+  languages.
 
 - The showcase gallery lists a second entry, `fun` ("Bijou Fun"), at
   `gallery.html?app=fun`: the `examples/fun` shell with its three demos, in
@@ -227,6 +313,16 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   then sends it every key but `ctrl+c`, and the font demos type, delete, clear
   and hide the HUD in their own `update`.
 
+- The fun demos gain the raymarcher, the raycaster game and the raytracer, ported from the owner's bijou-fun
+  project to the demo contract (`examples/fun/demos/`) and registered in `examples/fun/registry.ts`, so the browser
+  gallery lists them with no change under `examples/web-gpu`. The raycaster owns its player, movement, wall
+  collision, monsters and shooting in its own `update`; the raytracer owns its camera distance and pointer tilt, and
+  draws its lens jitter and soft-shadow samples from the seeded generator, so a frame is a pure function of the
+  model. The shell has no scroll-wheel message, so the raytracer zooms on `+` and `-`. Frame digests, text frames and
+  the raycaster's walking, collision and shooting are held by `tests/examples-fun-3d.test.ts` and
+  `tests/examples-fun-raycaster.test.ts`; each demo's frame cost at 177 by 53 is in `examples/fun/README.md`.
+  Origin: flyingrobots/bijou#890.
+
 ### Fixed
 
 - DOGFOOD's `readMarkdownDocExcerpt()` refuses a stop heading the document
@@ -238,11 +334,27 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   marker the worker can read. The marker took its mode from the host umask, so
   on a workstation with umask 027 `/etc/bijou-test-seal` was root-only and every
   sealed run failed with `EACCES`. The build context now writes the marker with
-  mode 0444 and copies it with `COPY --chmod=0444`
+  mode 0444, and `COPY` keeps that mode
   (`scripts/docker-seal/toolchain-context.mjs`). An existing worker made from an
   older image is refused as before; remove the stopped `bijou-sealed-tests`
   containers after bootstrapping.
 
+- A framed app run through `run()` (as the browser canvas host does) now feeds
+  measured frame timings to its perf HUD. `App` gains an optional
+  `runtimeHooks(ctx)`, which `run()` applies; `createFramedApp` supplies its
+  timing hooks that way, and `controlApp` in `@flyingrobots/bijou-web` passes
+  them through. The HUD's `frame`, `view` and `diff` had read 0.00 ms.
+- The sealed toolchain image builds with the legacy Docker builder as well as
+  BuildKit: the seal marker gets its read-only mode from the build context, not
+  `COPY --chmod`.
+
+- `main` is green again after the showcase and fun-demo merges
+  (flyingrobots/bijou#926). The lens demo's wave-front fallback typechecks; the
+  fun catalog's types live in `examples/fun/catalog-entry.ts`, under the
+  150-line Code Dojo threshold; a catalog entry says `needsFont`, so the
+  showcase's landing page leaves the font demos out of its random background
+  without naming them; the fourteen newest demos draw the separator row under
+  their panel title; and the showcase's tests count the `Landing` app.
 - The sealed runner admits a worker on Docker Desktop, whose kernel lists
   fallback tunnel devices (`tunl0`, `sit0`, `gre0` and their relatives) and the
   `bonding_masters` control file under `/sys/class/net` even with
