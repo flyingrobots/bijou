@@ -10,7 +10,7 @@ import type { ShowcaseStore } from './showcase-store.js';
 export const BACKENDS: readonly BijouCanvasBackend[] = ['webgpu', 'webgl2', 'canvas2d'];
 export const BACKEND_LABELS: Record<BijouCanvasBackend, string> = { webgpu: 'WebGPU', webgl2: 'WebGL2', canvas2d: 'Canvas 2D' };
 
-/** `?app=counter&backend=webgl2&font=vt323` choose the first mount; app and backend default as shown, the font to Sometype Mono. */
+/** `?app=counter&backend=webgl2&font=vt323` choose the first mount; app and backend default as shown, the font to JetBrains Mono. */
 function initialChoice(): { readonly app: string; readonly backend: BijouCanvasBackendChoice; readonly font: CellFont } {
   const params = new URLSearchParams(window.location.search);
   const app = params.get('app') ?? 'counter';

@@ -40,8 +40,8 @@ on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns.
 The first mount is chosen in the address: `?app=counter`, `?app=components`,
 `?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
 and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`; `&font=`
-chooses the cell font (`sometype-mono`, the default, `geist-mono`, `space-mono`,
-`vt323` or `jetbrains-mono`). Above the Surface, a Demo select and a Cell font
+chooses the cell font (`jetbrains-mono`, the default, `sometype-mono`,
+`geist-mono`, `space-mono` or `vt323`). Above the Surface, a Demo select and a Cell font
 select switch both while the page runs; the font switch keeps the app's model.
 
 ### Published site
@@ -176,9 +176,9 @@ measuring them again with a script.
 
 `npm run web-gpu:build` writes 1,125,245 bytes of JavaScript, CSS and HTML
 (344,538 bytes at gzip level 9) and 409,448 bytes of font files: 76,420 of
-Geist, 56,636 of Sometype Mono, the default cell font, and 276,392 of the four
-other cell fonts (Geist Mono 70,448, Space Mono 79,488, VT323 42,240, JetBrains
-Mono 84,216), which the browser fetches only when one is chosen. The canvas
+Geist, 84,216 of JetBrains Mono, the default cell font, and 248,812 of the four
+other cell fonts (Sometype Mono 56,636, Geist Mono 70,448, Space Mono 79,488,
+VT323 42,240), which the browser fetches only when one is chosen. The canvas
 page's first paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
 and cmdk (23,684 bytes) load on first use, and each example app loads when it
 is mounted. React, Radix and the shadcn components
