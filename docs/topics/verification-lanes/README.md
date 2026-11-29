@@ -3,9 +3,10 @@
 `npm run verify:lane` maps a set of changed paths to the **fast** or the
 **full** verification lane, with the rule that decided each path. It implements
 the path classification of
-[DL-030](../../design/DL-030-fast-and-full-verification-lanes.md). It is a
-classifier only: no hook, witness or workflow reads its output yet, so it does
-not change which checks a push or a pull request must pass.
+[DL-030](../../design/DL-030-fast-and-full-verification-lanes.md). CI reads it
+for one decision, [DL-046](../../design/DL-046-docs-only-fast-merge.md): a pull
+request whose every path is `docs-only` runs only the fast lane (see
+[In CI](#in-ci)). No hook or witness reads it.
 
 ## The decision
 
@@ -102,5 +103,32 @@ A failure (bad arguments, a git error, an unparseable diff, an unreadable path
 list) exits 1 with one `kind: "error"` line on stderr that still says
 `lane: "full"` and `dogfood: true`, and writes `lane=full` and `dogfood=true`
 to `$GITHUB_OUTPUT`. It never reports fast.
+
+## In CI
+
+The `changes` job of `.github/workflows/ci.yml` runs `verify:lane` on a pull
+request's diff, from the merge base with the base branch, with `$GITHUB_OUTPUT`
+unset so the classifier's own `lane=` cannot reach the workflow.
+`scripts/verification-lane-ci.ts` reads its JSON line and outputs `lane=fast`
+only when the overall lane is fast **and** every path's reason is `docs-only`.
+A test-only or script-tooling path, which DL-030 also calls fast, makes the
+lane full, as do a push to `main`, a tag, a classifier error and no output.
+
+| Lane | Runs | Skips |
+| --- | --- | --- |
+| fast | `changes`, `test` (build, lint, the docs and DOGFOOD gates), `Smoke DOGFOOD`, `Doc-reading tests` (the test typecheck and every test file that reads `docs/`) | the full test suite, smoke and type gates, the browser suite, the cross-platform and Windows unit jobs, the bench |
+| full | every job but `Doc-reading tests` | `Doc-reading tests` |
+
+_Table 1. What each CI lane runs._
+
+`Doc-reading tests` takes its files from `scripts/verification-lane-doc-tests.ts`:
+every tracked test file whose source reads a path starting at `docs/` (or
+climbing to it with `../`), or `CHANGELOG.md`. DOGFOOD's `examples/docs/` does
+not count. It runs them in batches of 20, because Vitest finds no files when
+given a very long filter list.
+
+`Verification gate` always runs last and passes only when every job of the lane
+that ran succeeded (`scripts/verification-gate.ts`). It is the one status to
+read for a pull request's verdict.
 
 The test ledger is [test-plan.md](./test-plan.md).
