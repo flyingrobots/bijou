@@ -14,12 +14,22 @@ This guide is for AI agents and human operators recovering context in the Bijou 
 
 ## CODE_STANDARDS
 
-- **All tests run in sealed Docker copies**, including focused tests, smoke
-  harnesses, benchmarks, release gates and CI. Before executing validation, read
+- **Every gate runs tests in sealed Docker copies**: smoke harnesses, benchmarks,
+  release gates and CI. Before executing validation, read
   `docs/guides/sealed-tests.md`. Use the guarded launcher with copy-in source,
-  independent Git storage and remotes removed. Host test execution, host source
-  mounts, Docker-socket exposure and environment-only guard bypasses are forbidden.
-  Report a refused run as blocked; preserve its evidence and fix the boundary.
+  independent Git storage and remotes removed. Host source mounts, Docker-socket
+  exposure and environment-only guard bypasses are forbidden. Host test execution
+  is forbidden too, with one exception: the local lane below. Report a refused run
+  as blocked; preserve its evidence and fix the boundary.
+
+- **The local lane runs Vitest unit tests on this machine, for a quick answer.**
+  `npm run test:local -- <files>` builds (`tsc -b`) and runs Vitest with
+  `scripts/vitest-local.config.ts`: no seal, no copy-in, the host's own network,
+  files, Node and dependencies. Use it for focused runs of named test files while
+  working; it refuses to run on Windows. It is not a gate: CI on the exact head
+  gates every merge, and `npm run verify:sealed` the release. `vitest.config.ts`
+  still refuses host execution, so `npm test` stays sealed, and the smoke and
+  frame harnesses keep the seal (flyingrobots/bijou#1012).
 
 - **Tests are a merge gate and a release gate, not a commit gate.** Git hooks run
   only the fast dependency-free Code Dojo checks on the host (`.githooks/pre-commit`);

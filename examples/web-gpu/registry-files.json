@@ -82,6 +82,11 @@
       "sha256": "344bde38b8531615dbf8e14af3895517c24d8ef6ce56ddeda7e2e6fe4b5d0c00"
     },
     {
+      "path": "src/vendor/components/ui/select.tsx",
+      "item": "select",
+      "sha256": "d0ea3b62332be501636ac37920eb457afa5201e57a9f090eb1fc8effe14d7fc3"
+    },
+    {
       "path": "src/vendor/components/ui/separator.tsx",
       "item": "separator",
       "sha256": "42aa6209fe9bec178e4009cf042c16f7e8730bfc4edbc0c39972c1f0482e7d19"
