@@ -70,6 +70,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
+  `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
+  using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
+  up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
+  glyphs, which Sometype Mono lacks, still come from them.
+
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
