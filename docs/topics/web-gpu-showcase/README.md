@@ -250,9 +250,10 @@ since those modes write plain text.
 
 The bottom row says when all four panes are the same, cell for cell: an app whose drawing does not depend on the mode,
 such as a demo that paints its own cells. Otherwise it says that every pane runs live here, where a real `static`,
-`pipe` or `accessible` run draws its first frame once and exits. `static` keeps the same characters as `interactive`;
-`pipe` and `accessible` differ for apps that lower Components (the counter, DOGFOOD, the dual-host counter, and the
-components library past its cover, whose previews start in the context's mode).
+`pipe` or `accessible` run draws its first frame once and exits. Which panes differ depends on the app's Components:
+for the counter and the dual-host counter `static` draws the same characters as `interactive` and `pipe` and
+`accessible` differ; for DOGFOOD, and the components library past its cover (whose previews start in the context's
+mode), all three differ.
 
 ## Soak bench demo
 

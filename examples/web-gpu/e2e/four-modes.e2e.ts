@@ -72,3 +72,10 @@ test('the components library lowers each component in its pane\'s mode: past the
   }, { timeout: 10_000 }).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('an unknown app, and Four Modes itself, fall back to the counter', async ({ page }) => {
+  const errors = collectErrors(page);
+  expect((await opened(page, 'nope')).target).toBe('counter');
+  expect((await opened(page, 'four-modes')).target).toBe('counter');
+  expect(errors).toEqual([]);
+});
