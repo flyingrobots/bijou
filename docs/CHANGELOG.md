@@ -89,6 +89,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
   CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
 
+- DL-040 records that Bijou's i18n packages become an independent localization toolkit that works especially well
+  with Bijou: the core never imports Bijou, Bijou-specific behaviour moves to an adapter package, and the plan is
+  container flyingrobots/bijou#992 (flyingrobots/bijou#993).
+
 - The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
   JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
   (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
