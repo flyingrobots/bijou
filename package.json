@@ -109,6 +109,7 @@
     "check:dogfood:prompt": "tsx scripts/generate-space-grotesk-atlas.ts --check",
     "generate:components:title": "tsx scripts/generate-dm-sans-atlas.ts",
     "check:components:title": "tsx scripts/generate-dm-sans-atlas.ts --check",
+    "test:local": "tsc -b && vitest run --config scripts/vitest-local.config.ts",
     "test:sealed": "node scripts/docker-seal/run.mjs"
   },
   "overrides": {
@@ -140,6 +141,11 @@
     "@playwright/test": "1.64.1",
     "vite": "8.3.5",
     "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/sometype-mono": "5.3.0",
+    "@fontsource/space-mono": "5.3.0",
+    "@fontsource/vt323": "5.3.0",
     "@gsap/react": "2.1.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.0",
