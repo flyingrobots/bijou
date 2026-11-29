@@ -107,9 +107,12 @@ glyph rasterizer and its font and DPR watcher, in the font
 `"JetBrains Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
 at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles JetBrains Mono
 (`@fontsource-variable/jetbrains-mono`) and every mount waits up to three seconds
-for it, so a face arriving later never rebuilds the atlas mid-session. JetBrains
-Mono's bundled subsets have no box-drawing, block or braille glyphs, so those, and every glyph when
-the face fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
+for its latin face, in both weights the cells draw, so the first glyphs are drawn
+in it. A face that arrives after that wait (a slow load, or a latin-ext subset a
+later glyph asks for) makes Geordi's font watcher start a new atlas generation
+once, which redraws the cells. JetBrains Mono's bundled subsets have no
+box-drawing, block or braille glyphs, so those, and every glyph when the face
+fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
 and `#0D1117`.
 
 The Cell font select above the Surface picks one of five bundled faces instead:

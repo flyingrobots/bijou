@@ -119,14 +119,23 @@ export function createShowcaseSession(container: HTMLElement, atlas: ShowcaseAtl
     resetAtlas: () => enqueue(() => { atlas.reset(); return Promise.resolve(); }),
     setFont: (font) => enqueue(async () => {
       await loadCellFace(font);
+      const previous = atlas.font();
       atlas.setFont(font);
       // An idle app draws no new frame, so the canvas mount restarts with its model; the DOM host has no cells.
       const from = live;
       if (from?.host !== 'canvas' || built === undefined) return;
       const backend = from.canvas?.backend ?? lastBackend;
       await from.stop();
+      const carried: Carried = { model: from.model() };
       live = undefined;
-      await start('canvas', backend, { model: from.model() });
+      try {
+        await start('canvas', backend, carried);
+      } catch (error: unknown) {
+        // The mount could not start in the new font: bring the app back in the one it had, with the same model.
+        atlas.setFont(previous);
+        await start('canvas', backend, carried);
+        throw error;
+      }
     }),
     state: () => readState({
       container, presenters, live, metrics, problem, app: appId, appTitle: title,
