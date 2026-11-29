@@ -71,7 +71,7 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 ### Changed
 
 - The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
-  Sometype Mono, Geist Mono, Space Mono, VT323 or JetBrains Mono, each bundled from fontsource
+  JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
   (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
   buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
   changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.

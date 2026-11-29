@@ -104,19 +104,19 @@ so the Canvas 2D presenter needs no table from the page.
 
 All three presenters draw from one `GlyphAtlas`, built with Geordi's canvas
 glyph rasterizer and its font and DPR watcher, in the font
-`"Sometype Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
-at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles Sometype Mono
-(`@fontsource-variable/sometype-mono`) and every mount waits up to three seconds
-for it, so a face arriving later never rebuilds the atlas mid-session. Sometype
-Mono has no box-drawing, block or braille glyphs, so those, and every glyph when
+`"JetBrains Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
+at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles JetBrains Mono
+(`@fontsource-variable/jetbrains-mono`) and every mount waits up to three seconds
+for it, so a face arriving later never rebuilds the atlas mid-session. JetBrains
+Mono's bundled subsets have no box-drawing, block or braille glyphs, so those, and every glyph when
 the face fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
 and `#0D1117`.
 
 The Cell font select above the Surface picks one of five bundled faces instead:
-Sometype Mono, Geist Mono and JetBrains Mono at 14 CSS pixels, Space Mono at 13
+JetBrains Mono, Sometype Mono and Geist Mono at 14 CSS pixels, Space Mono at 13
 and VT323 at 20, sizes that fit each advance in the same 9 by 18 cell, so the
-grid never changes. `?font=` (`sometype-mono`, `geist-mono`, `space-mono`,
-`vt323` or `jetbrains-mono`) picks the first one.
+grid never changes. `?font=` (`jetbrains-mono`, `sometype-mono`, `geist-mono`,
+`space-mono` or `vt323`) picks the first one.
 
 | Backend | Factory | Receipt |
 | --- | --- | --- |

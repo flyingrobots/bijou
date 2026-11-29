@@ -12,22 +12,22 @@ export interface CellFont {
   readonly weights: readonly string[];
 }
 
-const SOMETYPE_MONO: CellFont = { id: 'sometype-mono', label: 'Sometype Mono', face: 'Sometype Mono Variable', sizeCssPx: 14, weights: ['400', '700'] };
+const JETBRAINS_MONO: CellFont = { id: 'jetbrains-mono', label: 'JetBrains Mono', face: 'JetBrains Mono Variable', sizeCssPx: 14, weights: ['400', '700'] };
 
 /**
- * The cell fonts the Controls card offers, the default first. Sizes put each
+ * The cell fonts the Cell font select offers, the default first. Sizes put each
  * advance near 8.4 px: Space Mono's is 0.61 em, VT323's 0.4 em, the rest 0.58 to 0.6 em.
  */
 export const CELL_FONTS: readonly CellFont[] = [
-  SOMETYPE_MONO,
+  JETBRAINS_MONO,
+  { id: 'sometype-mono', label: 'Sometype Mono', face: 'Sometype Mono Variable', sizeCssPx: 14, weights: ['400', '700'] },
   { id: 'geist-mono', label: 'Geist Mono', face: 'Geist Mono Variable', sizeCssPx: 14, weights: ['400', '700'] },
   { id: 'space-mono', label: 'Space Mono', face: 'Space Mono', sizeCssPx: 13, weights: ['400', '700'] },
   // VT323 has no bold face: the browser synthesizes bold.
   { id: 'vt323', label: 'VT323', face: 'VT323', sizeCssPx: 20, weights: ['400'] },
-  { id: 'jetbrains-mono', label: 'JetBrains Mono', face: 'JetBrains Mono Variable', sizeCssPx: 14, weights: ['400', '700'] },
 ];
 
-export const DEFAULT_CELL_FONT = SOMETYPE_MONO;
+export const DEFAULT_CELL_FONT = JETBRAINS_MONO;
 
 /** The named font, or the default for null or an unknown id. */
 export function cellFontById(id: string | null): CellFont {
