@@ -20,9 +20,15 @@ describe('the local unit-test lane', () => {
   it('uses the shared settings and no seal guard, while the sealed config keeps its guard', () => {
     const local = read('scripts/vitest-local.config.ts');
     expect(local).toContain("import { sharedVitestConfig } from './vitest-shared-config.js';");
-    expect(local).toContain('export default defineConfig(sharedVitestConfig);');
+    expect(local).toContain('...sharedVitestConfig,');
     expect(local).not.toContain('require-docker');
     expect(local).toContain("process.platform === 'win32'");
     expect(read('vitest.config.ts')).toContain("import './scripts/docker-seal/require-docker.mjs';");
+  });
+
+  it('leaves the frame harnesses to the seal', async () => {
+    const { default: config, SEALED_ONLY } = await import('./vitest-local.config.js');
+    expect(SEALED_ONLY).toEqual(['scripts/frame-assertions.test.ts', 'scripts/frame-regressions.test.ts']);
+    expect(config.test?.exclude).toEqual(expect.arrayContaining(SEALED_ONLY));
   });
 });
