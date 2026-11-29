@@ -35,8 +35,11 @@ the full lane.
 `docs-only` is the DL-030 class as #610 implements it: `docs/**` and root
 `*.md`, after the full rules have taken release notes (`docs/releases/**`,
 `README.md`, package READMEs), the generated book assets, and the Code Dojo
-exception ledger. A diff that mixes a docs path with any other path is not
-docs-only. An unknown path, or a classifier that fails, means the full lane.
+exception ledger. That includes non-Markdown files under `docs/` that no full
+rule takes, such as a generated report; the doc-reading tests run whatever reads
+them. A diff that mixes a docs path with any other path is not docs-only. A
+deleted docs path, an unknown path, or a classifier that fails means the full
+lane.
 
 ## What the fast lane runs for a docs-only pull request
 
