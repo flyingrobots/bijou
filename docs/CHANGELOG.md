@@ -70,6 +70,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- DL-040 records that Bijou's i18n packages become an independent localization toolkit that works especially well
+  with Bijou: the core never imports Bijou, Bijou-specific behaviour moves to an adapter package, and the plan is
+  container flyingrobots/bijou#992 (flyingrobots/bijou#993).
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
