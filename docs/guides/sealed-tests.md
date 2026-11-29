@@ -206,6 +206,33 @@ stopped before recovering it. Lease expiry alone does not establish that fact.
 Never bypass admission, attach the source checkout, or run the failed test on
 the host to obtain a passing result.
 
+## The local lane
+
+`npm run test:local` runs the Vitest unit tests directly on this machine. It is
+for a quick answer while working, such as one test file after an edit, without
+the seal and without waiting for CI:
+
+```sh
+npm run test:local -- packages/bijou-tui/src/app-frame-core.part06.test.ts
+```
+
+It builds first (`tsc -b`, a few seconds once `dist` exists), because the tests
+import the workspace packages' built entries as the sealed run does, then runs
+Vitest with `scripts/vitest-local.config.ts`: the same shared settings as
+`vitest.config.ts` and no seal guard. It has none of the seal's isolation: no
+copy-in, no independent Git storage, and the host's own network, files, Node
+and `node_modules`. A result from it is evidence about this machine only.
+
+Pass the files you want. With none, Vitest runs the whole suite on the host,
+including tests that write into the checkout (such as Graft receipts under
+`.graft/`); the smoke and frame harnesses are not unit tests and keep the seal.
+The lane refuses to run on Windows, which runs tests only in its CI job.
+
+It is not a gate. CI on the exact head still gates every merge, and
+`npm run verify:sealed` the release. `vitest.config.ts` keeps refusing host
+execution, so `npm test` and `npm run test:run` stay sealed.
+`scripts/vitest-local.test.ts` holds the script and both configs to this.
+
 ## Two exceptions to the seal
 
 Two CI jobs run tests outside the sealed runner. Each is held to its commands by

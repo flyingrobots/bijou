@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../../examples/web-gpu/', import.meta.url));
 /** Each demo's own module, as the manifest names it: a path from the showcase's root. A fun demo's is the one its catalog entry imports. */
 const FUN_MODULES = new Map([...readFileSync(resolve(ROOT, '../fun/registry.ts'), 'utf8')
   .matchAll(/id: '([^']+)'[\s\S]*?import\('\.\/demos\/([^']+)\.js'\)/gu)].map((match) => [`fun-${match[1] ?? ''}`, `../fun/demos/${match[2] ?? ''}.ts`]));
-const DEMO_MODULES = new Map([['dogfood', '../docs/app.ts'], ['soak', '../../bench/src/soak-browser.ts'], ...FUN_MODULES]);
+const DEMO_MODULES = new Map([['dogfood', '../docs/app.ts'], ['soak', '../../bench/src/soak-browser.ts'], ['four-modes', 'src/four-modes/four-modes-app.ts'], ...FUN_MODULES]);
 const LOADER = '../fun/browser.ts';
 const out = mkdtempSync(join(tmpdir(), 'bijou-gallery-chunks-'));
 let manifest: Record<string, Item> = {};
