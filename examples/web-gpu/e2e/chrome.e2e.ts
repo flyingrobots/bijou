@@ -109,7 +109,7 @@ test('with no WebGPU adapter and no WebGL2 context the fallback reasons are show
   expect(errors).toEqual([]);
 });
 
-test('the cells and the monospace chrome use the bundled Sometype Mono, and the page fetches nothing from another origin', async ({ page }) => {
+test('the cells and the monospace chrome use the bundled JetBrains Mono, and the page fetches nothing from another origin', async ({ page }) => {
   const errors = collectErrors(page);
   const foreign: string[] = [];
   page.on('request', (request) => {
@@ -120,11 +120,11 @@ test('the cells and the monospace chrome use the bundled Sometype Mono, and the 
   // The mount waits for the face, so it is loaded in both weights the cells draw before the first frame.
   // `document.fonts.check()` is also true when no such face is declared, so read the declared faces' status.
   const faces = await page.evaluate(() => [...document.fonts]
-    .filter((face) => face.family.replaceAll('"', '') === 'Sometype Mono Variable' && face.style === 'normal')
+    .filter((face) => face.family.replaceAll('"', '') === 'JetBrains Mono Variable' && face.style === 'normal')
     .map((face) => face.status));
   expect(faces).toContain('loaded');
   const hudFamily = await page.locator('[data-hud="backend"]').evaluate((cell) => getComputedStyle(cell).fontFamily);
-  expect(hudFamily).toMatch(/^"?Sometype Mono Variable"?,/u);
+  expect(hudFamily).toMatch(/^"?JetBrains Mono Variable"?,/u);
   expect(foreign).toEqual([]);
   expect(errors).toEqual([]);
 });

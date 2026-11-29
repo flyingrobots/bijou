@@ -104,13 +104,22 @@ so the Canvas 2D presenter needs no table from the page.
 
 All three presenters draw from one `GlyphAtlas`, built with Geordi's canvas
 glyph rasterizer and its font and DPR watcher, in the font
-`"Sometype Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
-at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles Sometype Mono
-(`@fontsource-variable/sometype-mono`) and every mount waits up to three seconds
-for it, so a face arriving later never rebuilds the atlas mid-session. Sometype
-Mono has no box-drawing, block or braille glyphs, so those, and every glyph when
-the face fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
+`"JetBrains Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
+at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles JetBrains Mono
+(`@fontsource-variable/jetbrains-mono`) and every mount waits up to three seconds
+for its latin face, in both weights the cells draw, so the first glyphs are drawn
+in it. A face that arrives after that wait (a slow load, or a latin-ext subset a
+later glyph asks for) makes Geordi's font watcher start a new atlas generation
+once, which redraws the cells. JetBrains Mono's bundled subsets have no
+box-drawing, block or braille glyphs, so those, and every glyph when the face
+fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
 and `#0D1117`.
+
+The Cell font select above the Surface picks one of five bundled faces instead:
+JetBrains Mono, Sometype Mono and Geist Mono at 14 CSS pixels, Space Mono at 13
+and VT323 at 20, sizes that fit each advance in the same 9 by 18 cell, so the
+grid never changes. `?font=` (`jetbrains-mono`, `sometype-mono`, `geist-mono`,
+`space-mono` or `vt323`) picks the first one.
 
 | Backend | Factory | Receipt |
 | --- | --- | --- |
@@ -130,6 +139,7 @@ ratio, the atlas has a new cell size and the page mounts the app again.
 | Model | The live model's own string, number and boolean fields as `name value` pairs, cut at 96 characters. |
 | Grid | `ctx.runtime.columns` by `ctx.runtime.rows`. |
 | Cell, Device pixel ratio | The physical cell size and ratio the current mount was made with, so they always match its grid. |
+| Cell font | The font the atlas draws with. |
 | Frame time | Milliseconds the last `present()` call took, measured around the call, and the number of frames presented. |
 | Evidence, Adapter, Atlas generation, Shader, Frame | The newest receipt: `evidenceLevel`, `adapter`, `atlasGeneration`, `shaderSha256` and `frameRgbaSha256`. |
 | WebGL2 context | `lost` while the WebGL2 presenter reports a lost context. |
@@ -144,9 +154,10 @@ the page always reads back, so the HUD never shows it.
 
 | Control | Effect |
 | --- | --- |
-| App toggle group | Stop the mounted app and mount another. Operations run one at a time. |
+| Demo select, above the Surface | Stop the mounted app and mount another. Operations run one at a time. |
 | Host toggle group | Stop the mount and present the same app, with its model, on the other host. The DOM item is disabled for an app with no scene projection, and a line under the group says why. `Space` then `m` does the same. |
 | Backend toggle group | `switchBackend()` to that backend on a fresh canvas. Disabled while the DOM host presents. |
+| Cell font select, above the Surface | Load the face, `rasterizer.setFont()`, then `atlas.invalidate()` with the new font identity, a new atlas generation. A canvas mount then stops and starts again on its backend with its model, so every cell redraws at once; an idle app would draw no new frame. On the DOM host only the atlas changes. |
 | Lose the WebGL2 context | `WEBGL_lose_context.loseContext()`, then `restoreContext()` once the presenter reports the loss. |
 | Reset the glyph atlas | `atlas.invalidate(undefined, 'manual')`, a new atlas generation. |
 

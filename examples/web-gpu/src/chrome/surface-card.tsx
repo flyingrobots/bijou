@@ -4,8 +4,9 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Skeleton } from '@/vendor/components/ui/skeleton';
 import { Spinner } from '@/vendor/components/ui/spinner';
 import { BACKEND_LABELS } from '../boot.js';
-import type { ShowcaseView } from '../showcase-store.js';
+import type { ShowcaseStore, ShowcaseView } from '../showcase-store.js';
 import { MountHost } from './mount-host.js';
+import { SurfacePickers } from './surface-pickers.js';
 
 /** Negotiating while an operation runs, or while a mounted app has not presented its first frame. */
 function Status({ view }: { view: ShowcaseView }) {
@@ -35,8 +36,8 @@ function Fallback({ view }: { view: ShowcaseView }) {
   );
 }
 
-/** The Surface: the container `mountBijouCanvas()` draws in, with the mount's status and any problem. */
-export function SurfaceCard({ view, onHost }: { view: ShowcaseView; onHost: (host: HTMLElement) => void }) {
+/** The Surface: the demo and font pickers, the container `mountBijouCanvas()` draws in, the mount's status and any problem. */
+export function SurfaceCard({ view, store, onHost }: { view: ShowcaseView; store: ShowcaseStore; onHost: (host: HTMLElement) => void }) {
   return (
     <Card data-region="surface" className="lg:col-span-2">
       <CardHeader>
@@ -49,6 +50,7 @@ export function SurfaceCard({ view, onHost }: { view: ShowcaseView; onHost: (hos
         <CardAction><Status view={view} /></CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <SurfacePickers view={view} store={store} />
         <MountHost id="surface" size="surface" label="Bijou Surface" onHost={onHost} />
         <Fallback view={view} />
         <Alert variant="destructive" id="boot-error" hidden={view.error === null}>
