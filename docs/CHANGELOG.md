@@ -8,6 +8,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
+  `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
+  library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
+  In `interactive` nothing changes.
+
 - Surface text accepts wide graphemes. `createTextSurface`, `createSegmentSurface` and `segmentSurfaceText` used to
   throw on any grapheme wider than one cell, so every surface Component threw on East Asian or emoji text
   (flyingrobots/bijou#859). A wide grapheme now takes its lead cell and an empty continuation cell, the convention
@@ -74,6 +79,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
   `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
   CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
+- The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
+  `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
+  using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
+  up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
+  glyphs, which Sometype Mono lacks, still come from them.
 
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
