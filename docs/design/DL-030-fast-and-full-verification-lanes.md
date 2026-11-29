@@ -338,6 +338,14 @@ the only policy; changing either needs a design note.
   `$GITHUB_OUTPUT`.
 - An empty path list classifies `full` with reason `unknown`. A diff that
   cannot be computed exits non-zero; it never defaults to fast.
+- The golden test is a table of diffs and expected lanes. It covers each reason
+  id, mixed diffs that escalate, `docs/CHANGELOG.md`, and an unknown path.
+  A parity test proves the DOGFOOD patterns match the current shell
+  `case` behaviour for every path in `git ls-files`.
+- `classifyVerificationLane` maps the lane to the policy identities:
+  `fast` requires `bijou.verify.fast.v1` and `full` requires
+  `bijou.verify.full.v1`. Export the mapping as `requiredPolicy(lane)`.
+- Out of scope: hooks, witness and workflows.
 
 **Amendment, 2026-11-29 (flyingrobots/bijou#610, PR #846).** The classifier as
 built differs from this contract in two recorded ways, both decided when it was
@@ -353,14 +361,6 @@ written:
   line (`schemas/bijou.verify-lane.event.v1.schema.json`); `--human` prints the
   text form, which still ends with `lane=<fast|full> dogfood=<true|false>`.
   `--json` is accepted and changes nothing.
-- The golden test is a table of diffs and expected lanes. It covers each reason
-  id, mixed diffs that escalate, `docs/CHANGELOG.md`, and an unknown path.
-  A parity test proves the DOGFOOD patterns match the current shell
-  `case` behaviour for every path in `git ls-files`.
-- `classifyVerificationLane` maps the lane to the policy identities:
-  `fast` requires `bijou.verify.fast.v1` and `full` requires
-  `bijou.verify.full.v1`. Export the mapping as `requiredPolicy(lane)`.
-- Out of scope: hooks, witness and workflows.
 
 ### #611 Policy-aware witness and pre-push
 
