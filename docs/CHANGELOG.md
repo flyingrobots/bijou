@@ -80,6 +80,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
   CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
 
+- The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
+  `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
+  `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
+  app looks the same in every mode. The components library's previews now start in the context's mode, which is
+  `interactive` on the showcase page as before.
+
 - The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
   `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
   using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
