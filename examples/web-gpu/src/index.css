@@ -4,6 +4,11 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/sometype-mono";
 @import "@fontsource-variable/sometype-mono/wght-italic.css";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/space-mono";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/vt323";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 

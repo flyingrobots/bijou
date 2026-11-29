@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/vendor/components/ui
 import { FieldDescription, FieldLegend, FieldSet } from '@/vendor/components/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@/vendor/components/ui/toggle-group';
 import { SHOWCASE_APPS } from '../apps.js';
+import { CELL_FONTS } from '../cell-fonts.js';
 import { BACKEND_LABELS, BACKENDS } from '../boot.js';
 import { HOST_LABELS, HOSTS, isHost } from '../handoff.js';
 import { hostNote } from '../hud.js';
@@ -11,7 +12,7 @@ import type { ShowcaseStore, ShowcaseView } from '../showcase-store.js';
 
 const isBackend = (value: string): value is BijouCanvasBackend => BACKENDS.some((name) => name === value);
 
-/** The app, host and backend choices and the hostile events, each a session operation. */
+/** The app, host, backend and cell font choices and the hostile events, each a session operation. */
 export function ControlsCard({ view, store }: { view: ShowcaseView; store: ShowcaseStore }) {
   const disabled = view.session === null;
   // The presenters belong to the canvas host; the DOM host is offered only to an app with a scene projection.
@@ -43,6 +44,16 @@ export function ControlsCard({ view, store }: { view: ShowcaseView; store: Showc
           <ToggleGroup type="single" variant="outline" size="lg" className="flex-wrap" value={view.hud?.backend ?? ''} disabled={disabled || onDom}
             onValueChange={(name) => { if (isBackend(name)) store.run((session) => session.switchBackend(name)); }}>
             {BACKENDS.map((name) => <ToggleGroupItem key={name} value={name} data-backend={name} data-nav="">{BACKEND_LABELS[name]}</ToggleGroupItem>)}
+          </ToggleGroup>
+        </FieldSet>
+        <FieldSet>
+          <FieldLegend>Cell font</FieldLegend>
+          <ToggleGroup type="single" variant="outline" size="lg" className="flex-wrap" value={view.hud?.font ?? ''} disabled={disabled}
+            onValueChange={(id) => {
+              const font = CELL_FONTS.find((candidate) => candidate.id === id);
+              if (font !== undefined) store.run((session) => session.setFont(font));
+            }}>
+            {CELL_FONTS.map((font) => <ToggleGroupItem key={font.id} value={font.id} data-font={font.id} data-nav="">{font.label}</ToggleGroupItem>)}
           </ToggleGroup>
         </FieldSet>
         <FieldSet>

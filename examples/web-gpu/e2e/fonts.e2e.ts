@@ -1,0 +1,78 @@
+import { expect, test, type Page } from '@playwright/test';
+import { cellPixels, collectErrors, COUNTER_DIGIT, countModel, hud, ink, open, waitFor } from './support.js';
+
+// The Controls card's cell font switch: every font redraws the cells at once and
+// keeps the app's model and backend; switching back draws the first frame again.
+
+/** Id, label and the face's CSS family. */
+const FONTS = [
+  ['geist-mono', 'Geist Mono', 'Geist Mono Variable'],
+  ['space-mono', 'Space Mono', 'Space Mono'],
+  ['vt323', 'VT323', 'VT323'],
+  ['jetbrains-mono', 'JetBrains Mono', 'JetBrains Mono Variable'],
+] as const;
+
+/** The status of each declared roman face of `family`; `document.fonts.check()` is also true for an undeclared one. */
+const faceStatus = (page: Page, family: string) => page.evaluate((name) => [...document.fonts]
+  .filter((face) => face.family.replaceAll('"', '') === name && face.style === 'normal')
+  .map((face) => face.status), family);
+
+async function chooseFont(page: Page, id: string, label: string): Promise<void> {
+  await page.locator(`[data-font="${id}"]`).click();
+  await expect(hud(page, 'font')).toHaveText(label);
+  const drawn = await waitFor(page, (current) => current.font === id && current.presents > 0 && current.problem === null);
+  expect(drawn.backend).toBe('canvas2d');
+}
+
+test('the cell font switch redraws the counter in each font, keeps its count and backend, and switching back draws the first frame', async ({ page }) => {
+  const errors = collectErrors(page);
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.hostname !== '127.0.0.1') foreign.push(request.url());
+  });
+  const opened = await open(page, 'app=counter&backend=canvas2d');
+  await expect(hud(page, 'font')).toHaveText('Sometype Mono');
+  const zero = await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row);
+  await page.locator('#surface canvas').click();
+  await page.keyboard.press('+');
+  await expect.poll(() => countModel(page)).toBe(1);
+  // Read the digit once the 1 is drawn, not the frame before it.
+  await expect.poll(async () => (await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row)).join()).not.toBe(zero.join());
+  const first = await waitFor(page, (current) => current.frameRgbaSha256 !== null && current.frameRgbaSha256 !== opened.frameRgbaSha256);
+  const sometype = await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row);
+  expect(ink(sometype)).toBeGreaterThan(0);
+
+  for (const [id, label, family] of FONTS) {
+    await chooseFont(page, id, label);
+    await expect.poll(async () => (await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row)).join()).not.toBe(sometype.join());
+    expect(ink(await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row))).toBeGreaterThan(0);
+    expect(await countModel(page)).toBe(1);
+    expect(await faceStatus(page, family)).toContain('loaded');
+  }
+
+  await chooseFont(page, 'sometype-mono', 'Sometype Mono');
+  await expect.poll(async () => (await cellPixels(page, COUNTER_DIGIT.col, COUNTER_DIGIT.row)).join()).toBe(sometype.join());
+  const back = await waitFor(page, (current) => current.font === 'sometype-mono' && current.frameRgbaSha256 !== null);
+  expect(back.frameRgbaSha256).toBe(first.frameRgbaSha256);
+  expect(await countModel(page)).toBe(1);
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('?font= picks the first cell font, and the command palette offers all five', async ({ page }) => {
+  const errors = collectErrors(page);
+  await open(page, 'app=counter&backend=canvas2d&font=vt323');
+  await expect(hud(page, 'font')).toHaveText('VT323');
+  await page.locator('[data-font="geist-mono"]').focus();
+  await page.keyboard.press('Escape');
+  const palette = page.getByRole('dialog', { name: 'Commands' });
+  await expect(palette).toBeVisible();
+  for (const label of ['Sometype Mono', 'Geist Mono', 'Space Mono', 'VT323', 'JetBrains Mono']) {
+    await expect(palette.getByRole('option', { name: label, exact: true })).toHaveCount(1);
+  }
+  await page.keyboard.type('JetBrains Mono');
+  await page.keyboard.press('Enter');
+  await expect(hud(page, 'font')).toHaveText('JetBrains Mono');
+  expect(errors).toEqual([]);
+});

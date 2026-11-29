@@ -3,8 +3,8 @@
 Run Bijou example apps in a browser, on a `<canvas>`, through
 `mountBijouCanvas()` and Geordi's WebGPU, WebGL2 and Canvas 2D presenters.
 The page has a HUD that reports what the mount and each presenter's receipt
-say, and controls that switch the backend, lose the WebGL2 context, and reset
-the glyph atlas.
+say, and controls that switch the backend and the cell font, lose the WebGL2
+context, and reset the glyph atlas.
 
 The reference for what the page mounts, what the HUD reports and what is
 verified is [the showcase topic](../../docs/topics/web-gpu-showcase/README.md).
@@ -38,7 +38,9 @@ on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns.
 
 The first mount is chosen in the address: `?app=counter`, `?app=components`,
 `?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
-and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`.
+and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`; `&font=`
+chooses the cell font (`sometype-mono`, the default, `geist-mono`, `space-mono`,
+`vt323` or `jetbrains-mono`), which the Controls card switches while the app runs.
 
 ### Published site
 
@@ -167,9 +169,11 @@ The JavaScript, CSS and HTML figures below are out of date: a build of `main` on
 measuring them again with a script.
 
 `npm run web-gpu:build` writes 1,125,245 bytes of JavaScript, CSS and HTML
-(344,538 bytes at gzip level 9) and 133,056 bytes of font files: 76,420 of
-Geist and 56,636 of Sometype Mono, the cell font. The canvas page's first
-paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
+(344,538 bytes at gzip level 9) and 409,448 bytes of font files: 76,420 of
+Geist, 56,636 of Sometype Mono, the default cell font, and 276,392 of the four
+other cell fonts (Geist Mono 70,448, Space Mono 79,488, VT323 42,240, JetBrains
+Mono 84,216), which the browser fetches only when one is chosen. The canvas
+page's first paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
 and cmdk (23,684 bytes) load on first use, and each example app loads when it
 is mounted. React, Radix and the shadcn components
 share one chunk with the Bijou packages, and Vite warns that it is over 500 kB;

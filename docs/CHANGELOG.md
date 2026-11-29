@@ -70,6 +70,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The web-gpu showcase's Controls card switches the cell font while the app runs: Sometype Mono, Geist Mono,
+  Space Mono, VT323 or JetBrains Mono, each bundled from fontsource (flyingrobots/bijou#1006). The app keeps its model
+  and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
+  changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
 - The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
   `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
   using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
