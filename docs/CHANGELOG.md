@@ -70,6 +70,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
+  beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
+  1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
+  top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
+
 - The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
   Sometype Mono, Geist Mono, Space Mono, VT323 or JetBrains Mono, each bundled from fontsource
   (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App

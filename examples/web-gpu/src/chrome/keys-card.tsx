@@ -7,25 +7,48 @@ export interface KeyHintRow {
   readonly keys: readonly (readonly string[])[];
 }
 
-/** The page's keys, and the rule that hands every key to a focused Bijou mount. */
+const RULE = 'While a Bijou mount has focus, every key goes to the app; these keys work everywhere else.';
+
+function KeyRows({ rows }: { rows: readonly KeyHintRow[] }) {
+  return (
+    <ItemGroup>
+      {rows.map((row) => (
+        <Item key={row.label} size="xs">
+          <ItemContent><ItemTitle>{row.label}</ItemTitle></ItemContent>
+          <ItemActions>{row.keys.map((keys) => <KeyHint key={keys.join(' ')} keys={keys} />)}</ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
+/** The page's keys, and the rule that hands every key to a focused Bijou mount, as a card. */
 export function KeysCard({ rows }: { rows: readonly KeyHintRow[] }) {
   return (
     <Card data-region="keys" data-motion="">
       <CardHeader>
         <CardTitle>Keys</CardTitle>
-        <CardDescription>While a Bijou mount has focus, every key goes to the app; these keys work everywhere else.</CardDescription>
+        <CardDescription>{RULE}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ItemGroup>
-          {rows.map((row) => (
-            <Item key={row.label} size="xs">
-              <ItemContent><ItemTitle>{row.label}</ItemTitle></ItemContent>
-              <ItemActions>{row.keys.map((keys) => <KeyHint key={keys.join(' ')} keys={keys} />)}</ItemActions>
-            </Item>
-          ))}
-        </ItemGroup>
-      </CardContent>
+      <CardContent><KeyRows rows={rows} /></CardContent>
     </Card>
+  );
+}
+
+/** The same keys as a compact section of the showcase's side panel: one line a key, with small key caps. */
+export function KeysSection({ rows }: { rows: readonly KeyHintRow[] }) {
+  return (
+    <section data-region="keys" data-motion="" aria-labelledby="keys-title" className="flex flex-col gap-1">
+      <h2 id="keys-title" className="font-heading text-sm font-medium">Keys <span className="font-normal text-muted-foreground">outside a focused Bijou mount, which takes every key</span></h2>
+      <dl className="flex flex-col text-xs leading-4">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-3">
+            <dt>{row.label}</dt>
+            <dd className="flex shrink-0 gap-1.5">{row.keys.map((keys) => <KeyHint key={keys.join(' ')} keys={keys} small />)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

@@ -36,26 +36,37 @@ function Fallback({ view }: { view: ShowcaseView }) {
   );
 }
 
-/** The Surface: the demo and font pickers, the container `mountBijouCanvas()` draws in, the mount's status and any problem. */
+/**
+ * The fallback reasons and any boot or HUD problem, shown in the side panel: in the Surface card they
+ * would change the canvas's height, and so its grid, whenever they appeared.
+ */
+export function SurfaceAlerts({ view }: { view: ShowcaseView }) {
+  return (
+    <>
+      <Fallback view={view} />
+      <Alert variant="destructive" id="boot-error" hidden={view.error === null}>
+        {view.error !== null && <><AlertTitle>Problem</AlertTitle><AlertDescription>{view.error}</AlertDescription></>}
+      </Alert>
+    </>
+  );
+}
+
+/** The Surface: the demo and font pickers, the container `mountBijouCanvas()` draws in and the mount's status. */
 export function SurfaceCard({ view, store, onHost }: { view: ShowcaseView; store: ShowcaseStore; onHost: (host: HTMLElement) => void }) {
   return (
-    <Card data-region="surface" className="lg:col-span-2">
+    <Card data-region="surface" className="min-w-0 lg:min-h-0 lg:flex-1">
       <CardHeader>
         <CardTitle>Bijou Surface</CardTitle>
-        <CardDescription>
+        <CardDescription className="line-clamp-2 min-h-[2lh]">
           {view.hud?.host === 'dom'
             ? 'The same app, mounted with mountBijouDom() as native elements. Its state came from the canvas host.'
             : "Example apps mounted with mountBijouCanvas() on Geordi's presenters. Click the Surface, then type: every key goes to the app."}
         </CardDescription>
         <CardAction><Status view={view} /></CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
         <SurfacePickers view={view} store={store} />
-        <MountHost id="surface" size="surface" label="Bijou Surface" onHost={onHost} />
-        <Fallback view={view} />
-        <Alert variant="destructive" id="boot-error" hidden={view.error === null}>
-          {view.error !== null && <><AlertTitle>Problem</AlertTitle><AlertDescription>{view.error}</AlertDescription></>}
-        </Alert>
+        <MountHost id="surface" size="fill" label="Bijou Surface" onHost={onHost} />
       </CardContent>
     </Card>
   );

@@ -112,9 +112,13 @@ light, dark and system; the choice is kept in `localStorage` under
 `bijou-web-gpu-theme`, and a blocked storage keeps it for the visit.
 
 Type is one step larger at the root (`text-lg` on `html`). The layout is one
-column on a phone; from `lg` the Surface takes two of three columns beside the
-controls, with the HUD below; from `2xl` the Surface, the controls and the HUD
-sit side by side. Skeletons stand in for the HUD and the status until the first
+column on a phone. From `lg` the GPU showcase fits the window and never
+scrolls: under the header, the Surface fills the width beside one 30rem panel
+of Controls, HUD and Keys, compact enough to fit a 1440 × 900 window (a shorter
+window scrolls the panel, not the page). The fallback and problem alerts sit at
+the top of that panel, and the Surface's description is always two lines, so
+nothing that appears or changes resizes the canvas. The DOM check and gallery
+pages keep the flowing layout. Skeletons stand in for the HUD and the status until the first
 state is read, and a Spinner shows while an operation or a backend negotiation
 runs. One GSAP timeline brings in the cards; the Surface card does not move,
 and with reduced motion nothing does.

@@ -60,33 +60,52 @@ test('at phone width the regions stack in one column with no horizontal scroll, 
   const current = await open(page, 'app=counter&backend=canvas2d');
   expect(await noHorizontalScroll(page)).toBe(true);
   const surface = await region(page, 'surface');
+  const panel = await region(page, 'panel');
   const controls = await region(page, 'controls');
   const hud = await region(page, 'hud');
-  expect(controls.y).toBeGreaterThanOrEqual(surface.y + surface.height);
+  // The panel stacks under the Surface, its sections inside it.
+  expect(panel.y).toBeGreaterThanOrEqual(surface.y + surface.height);
+  expect(Math.abs(panel.x - surface.x)).toBeLessThan(1);
+  expect(controls.y).toBeGreaterThanOrEqual(panel.y);
   expect(hud.y).toBeGreaterThanOrEqual(controls.y + controls.height);
-  expect(Math.abs(controls.x - surface.x)).toBeLessThan(1);
   const box = await page.locator('#surface canvas').boundingBox();
   if (box === null || current.grid === null) throw new Error('nothing is mounted');
   expect(current.grid.cols).toBe(Math.floor(Math.round(box.width * current.dpr) / current.cellPx.width));
   expect(errors).toEqual([]);
 });
 
-test('on an extra-wide screen the Surface, the controls and the HUD sit side by side across the width', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  await open(page, 'app=counter&backend=canvas2d');
-  expect(await noHorizontalScroll(page)).toBe(true);
-  const surface = await region(page, 'surface');
-  const controls = await region(page, 'controls');
-  const hud = await region(page, 'hud');
-  expect(Math.abs(controls.y - surface.y)).toBeLessThan(1);
-  expect(Math.abs(hud.y - surface.y)).toBeLessThan(1);
-  expect(controls.x).toBeGreaterThanOrEqual(surface.x + surface.width);
-  expect(hud.x).toBeGreaterThanOrEqual(controls.x + controls.width);
-  // The regions fill the width: what is left is the page padding.
-  expect(hud.x + hud.width - surface.x).toBeGreaterThan(2560 * 0.9);
-  expect(errors).toEqual([]);
-});
+for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1440]] as const) {
+  test(`at ${String(width)} × ${String(height)} the page fits the window: the Surface fills it beside one panel of Controls, HUD and Keys, and nothing scrolls`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width, height });
+    const current = await open(page, 'app=counter&backend=canvas2d');
+    await settled(page);
+    expect(await page.evaluate(() => ({
+      vertical: document.documentElement.scrollHeight <= window.innerHeight,
+      horizontal: document.documentElement.scrollWidth <= window.innerWidth,
+    }))).toEqual({ vertical: true, horizontal: true });
+    const surface = await region(page, 'surface');
+    const panel = await region(page, 'panel');
+    expect(panel.x).toBeGreaterThanOrEqual(surface.x + surface.width);
+    expect(Math.abs(panel.y - surface.y)).toBeLessThan(1);
+    // Controls, HUD and Keys stack inside the panel, which holds them without scrolling.
+    const [controls, hud, keys] = [await region(page, 'controls'), await region(page, 'hud'), await region(page, 'keys')];
+    for (const section of [controls, hud, keys]) {
+      expect(section.x).toBeGreaterThanOrEqual(panel.x - 1);
+      expect(section.x + section.width).toBeLessThanOrEqual(panel.x + panel.width + 1);
+    }
+    expect(hud.y).toBeGreaterThanOrEqual(controls.y + controls.height);
+    expect(keys.y).toBeGreaterThanOrEqual(hud.y + hud.height);
+    expect(await page.locator('[data-region="panel"]').evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+    // The canvas takes the Surface card's space, and the grid fills the canvas.
+    const box = await page.locator('#surface canvas').boundingBox();
+    if (box === null || current.grid === null) throw new Error('nothing is mounted');
+    expect(box.height).toBeGreaterThan(height * 0.6);
+    expect(current.grid.cols).toBe(Math.floor(Math.round(box.width * current.dpr) / current.cellPx.width));
+    expect(current.grid.rows).toBe(Math.floor(Math.round(box.height * current.dpr) / current.cellPx.height));
+    expect(errors).toEqual([]);
+  });
+}
 
 test('with no WebGPU adapter and no WebGL2 context the fallback reasons are shown in an alert', async ({ page }) => {
   const errors = collectErrors(page);
