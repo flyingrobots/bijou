@@ -134,6 +134,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   and runs one Vitest worker per CPU, never more than one per GiB (flyingrobots/bijou#953). On a 10-CPU workstation
   with an 8 GB Docker VM the pre-push full suite took 271 s instead of 467 s. A 4-CPU GitHub runner keeps 2 CPUs.
   The worker is renamed `bijou-sealed-tests-v2`; `docs/guides/sealed-tests.md` records the sizing.
+- DL-045 records the ids, aliases and fallback of the seven new DOGFOOD locales (`zh-Hans`, `ja`, `ko`, `pt-BR`,
+  `it`, `ru`, `ar`); Traditional Chinese tags resolve to English until a `zh-Hant` locale exists
+  (flyingrobots/bijou#673).
+
 - CI tests Windows again. The new job "Focused Unit Tests (windows, Node 22, outside the seal)" runs the Linux focused
   lane's tests on a fresh GitHub-hosted Windows runner, outside the sealed runner, because the sealed Windows worker
   ran out of storage before any test started (flyingrobots/bijou#932, flyingrobots/bijou#788). Its config, `scripts/vitest-windows.config.ts`,
