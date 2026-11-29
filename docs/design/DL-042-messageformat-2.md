@@ -8,7 +8,7 @@ keywords:
   - localization
   - i18n
   - messageformat
-  - glossa
+  - turnphrase
 ---
 
 # Catalog Messages Use Unicode MessageFormat 2
@@ -27,7 +27,7 @@ keywords:
 
 ## Decision Summary
 
-Glossa catalog messages use **Unicode MessageFormat 2** (MF2). Plural, select,
+Turnphrase catalog messages use **Unicode MessageFormat 2** (MF2). Plural, select,
 inline formatting and markup are all MF2 syntax. Today's `{name}` placeholders
 migrate to MF2's `{$name}` once, mechanically.
 
@@ -92,7 +92,7 @@ migrate to MF2's `{$name}` once, mechanically.
   (the ru and ar category tables, fallback to the `*` case, a CSV round trip)
   still apply.
 - **Interchange.** Translation platforms that read only ICU MessageFormat 1 get
-  an MF1 export from Glossa's tools, converted where MF1 can express the message.
+  an MF1 export from Turnphrase's tools, converted where MF1 can express the message.
 
 ## Consequences
 
@@ -100,7 +100,7 @@ migrate to MF2's `{$name}` once, mechanically.
   write a parser. The core runtime has no dependencies today; a dependency on the
   reference implementation of the coming `Intl.MessageFormat` is an acceptable
   exception, behind the formatter port so it can be replaced.
-- Translators see `{$name}` and `.match` blocks. Glossa's checks
+- Translators see `{$name}` and `.match` blocks. Turnphrase's checks
   (flyingrobots/bijou#979) and translator notes must explain them.
 - MF2 support in translation platforms is narrower than MF1 support today; the
   MF1 export covers the gap.
