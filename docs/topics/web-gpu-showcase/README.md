@@ -194,8 +194,8 @@ and opens every page, asserting no fault, no failure and no console error.
 `examples/web-gpu/gallery.html` is a fourth Rollup input. The registry,
 `src/gallery/demos.ts`, lists each demo with an id, a title, a one-line
 description and a `load()` that imports the app on demand, so no demo's code is
-in the entry chunk. DOGFOOD is the first entry, the soak bench the second, and the fun demos follow, one entry
-each. The showcase page's app list (`src/apps.ts`) spreads the registry, so a new entry is one object there.
+in the entry chunk. DOGFOOD is the first entry, the soak bench the second, Four Modes the third, and the fun demos
+follow, one entry each. The showcase page's app list (`src/apps.ts`) spreads the registry, so a new entry is one object there.
 
 The address chooses the page (`src/gallery/route.ts`):
 
@@ -206,7 +206,7 @@ The address chooses the page (`src/gallery/route.ts`):
 | `gallery.html?app=<unknown>` | The gallery with an Alert that names the unknown id, shown as text. |
 | `gallery.html?app=fun` | The gallery. The address is replaced by the gallery's, with no message. |
 
-After the soak bench the registry holds one entry per demo of the fun catalog (`examples/fun/registry.ts`), made by
+After Four Modes the registry holds one entry per demo of the fun catalog (`examples/fun/registry.ts`), made by
 `funGalleryDemos()`: its id is `fun-<id>`, and its title and description are the catalog entry's name and
 description. Each loads `examples/fun/browser.ts`, whose `loadSolo(item, seed)` imports that one demo's module and
 builds the single-demo app around it (see the [fun demos reference](../fun-demos/README.md#one-demo-alone)). So a
@@ -233,6 +233,26 @@ button working. `Esc` returns only while focus is in the chrome: while the
 Surface has focus every key goes to the demo. The gallery also joins the header
 and the palette as `Space` then `a`. The build writes a manifest
 (`build.manifest`), which `tests/web-gpu/gallery-chunks.test.ts` reads.
+
+## Four Modes demo
+
+`?app=four-modes` (`src/four-modes/`) shows any other showcase app in Bijou's four output modes at once, in a 2×2
+grid: `interactive` top left, `static` top right, `pipe` bottom left, `accessible` bottom right, each under a badge.
+`&of=<app id>` picks the app (the counter otherwise); F8 and Shift+F8 step to the next or previous one.
+
+The demo builds the app four times, once per mode, each with a context in that mode and a runtime the size of its
+quadrant; all four quadrants are the same size. Every key and pulse goes to all four, a mouse event to the quadrant
+under the pointer in that quadrant's cells, and a resize to each as its quadrant's size. A command's result returns
+only to the pane that ran it, tagged with the pane and the target's generation, so a late message from a previous
+target is dropped. While a pane's `view` runs, the default context is that pane's, so an app that calls Components
+without a context (the counter) follows the mode too. The `pipe` and `accessible` panes are drawn without colour,
+since those modes write plain text.
+
+The bottom row says when all four panes are the same, cell for cell: an app whose drawing does not depend on the mode,
+such as a demo that paints its own cells. Otherwise it says that every pane runs live here, where a real `static`,
+`pipe` or `accessible` run draws its first frame once and exits. `static` keeps the same characters as `interactive`;
+`pipe` and `accessible` differ for apps that lower Components (the counter, DOGFOOD, the dual-host counter, and the
+components library past its cover, whose previews start in the context's mode).
 
 ## Soak bench demo
 
