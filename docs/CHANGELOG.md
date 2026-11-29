@@ -75,6 +75,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
+  JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
+  (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
+  buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
+  changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
 - The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
   `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
   `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an

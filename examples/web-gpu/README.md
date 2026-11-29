@@ -3,7 +3,8 @@
 Run Bijou example apps in a browser, on a `<canvas>`, through
 `mountBijouCanvas()` and Geordi's WebGPU, WebGL2 and Canvas 2D presenters.
 The page has a HUD that reports what the mount and each presenter's receipt
-say, and controls that switch the backend, lose the WebGL2 context, and reset
+say, selects above the Surface that choose the demo and the cell font, and
+controls that switch the host and backend, lose the WebGL2 context, and reset
 the glyph atlas.
 
 The reference for what the page mounts, what the HUD reports and what is
@@ -40,7 +41,10 @@ F8 steps to the next app.
 
 The first mount is chosen in the address: `?app=counter`, `?app=components`,
 `?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
-and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`.
+and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`; `&font=`
+chooses the cell font (`jetbrains-mono`, the default, `sometype-mono`,
+`geist-mono`, `space-mono` or `vt323`). Above the Surface, a Demo select and a Cell font
+select switch both while the page runs; the font switch keeps the app's model.
 
 ### Published site
 
@@ -68,7 +72,7 @@ shadcn's tokens. `components.json` configures the CLI.
 | Where | What | Items |
 | --- | --- | --- |
 | `src/components/` | `@flyingrobots` registry items | `@flyingrobots/theme-provider`, `@flyingrobots/theme-switch` |
-| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
+| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `select`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
 | `src/chrome/`, `src/dom/dom-page.tsx` | this page's composition of those components | |
 
 ### Installed registry files
@@ -76,8 +80,8 @@ shadcn's tokens. `components.json` configures the CLI.
 `src/vendor/` and `src/components/` hold only files the shadcn CLI installed,
 unedited. They are registry code, not this repository's: Code Dojo's 150-line
 file limit exempts `vendor/` directories as vendored third-party source, which
-is why six stock files over 150 lines (`dropdown-menu`, `field`, `item`,
-`command`, `dialog`, `input-group`) live there without baseline entries, and
+is why seven stock files over 150 lines (`dropdown-menu`, `field`, `item`,
+`command`, `dialog`, `input-group`, `select`) live there without baseline entries, and
 ESLint lints the chrome's own `.tsx` but not these files.
 
 `registry-files.json` records each installed file, its registry item and its
@@ -169,9 +173,11 @@ The JavaScript, CSS and HTML figures below are out of date: a build of `main` on
 measuring them again with a script.
 
 `npm run web-gpu:build` writes 1,125,245 bytes of JavaScript, CSS and HTML
-(344,538 bytes at gzip level 9) and 133,056 bytes of font files: 76,420 of
-Geist and 56,636 of Sometype Mono, the cell font. The canvas page's first
-paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
+(344,538 bytes at gzip level 9) and 409,448 bytes of font files: 76,420 of
+Geist, 84,216 of JetBrains Mono, the default cell font, and 248,812 of the four
+other cell fonts (Sometype Mono 56,636, Geist Mono 70,448, Space Mono 79,488,
+VT323 42,240), which the browser fetches only when one is chosen. The canvas
+page's first paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
 and cmdk (23,684 bytes) load on first use, and each example app loads when it
 is mounted. React, Radix and the shadcn components
 share one chunk with the Bijou packages, and Vite warns that it is over 500 kB;
