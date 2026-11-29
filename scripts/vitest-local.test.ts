@@ -22,6 +22,7 @@ describe('the local unit-test lane', () => {
     expect(local).toContain("import { sharedVitestConfig } from './vitest-shared-config.js';");
     expect(local).toContain('export default defineConfig(sharedVitestConfig);');
     expect(local).not.toContain('require-docker');
+    expect(local).toContain("process.platform === 'win32'");
     expect(read('vitest.config.ts')).toContain("import './scripts/docker-seal/require-docker.mjs';");
   });
 });

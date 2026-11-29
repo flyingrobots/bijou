@@ -5,4 +5,9 @@
 import { defineConfig } from 'vitest/config';
 import { sharedVitestConfig } from './vitest-shared-config.js';
 
+// Windows runs tests only in its CI job (see "Windows, outside the seal"); never on a developer's machine.
+if (process.platform === 'win32') {
+  throw new Error('scripts/vitest-local.config.ts does not run on Windows. Use the sealed Docker runner.');
+}
+
 export default defineConfig(sharedVitestConfig);

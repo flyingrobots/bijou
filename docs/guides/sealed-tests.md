@@ -223,6 +223,11 @@ Vitest with `scripts/vitest-local.config.ts`: the same shared settings as
 copy-in, no independent Git storage, and the host's own network, files, Node
 and `node_modules`. A result from it is evidence about this machine only.
 
+Pass the files you want. With none, Vitest runs the whole suite on the host,
+including tests that write into the checkout (such as Graft receipts under
+`.graft/`); the smoke and frame harnesses are not unit tests and keep the seal.
+The lane refuses to run on Windows, which runs tests only in its CI job.
+
 It is not a gate. CI on the exact head still gates every merge, and
 `npm run verify:sealed` the release. `vitest.config.ts` keeps refusing host
 execution, so `npm test` and `npm run test:run` stay sealed.
