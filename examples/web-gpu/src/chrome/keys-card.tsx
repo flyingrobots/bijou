@@ -38,20 +38,20 @@ export function KeysCard({ rows }: { rows: readonly KeyHintRow[] }) {
 /** The same keys as a compact section of the showcase's side panel: one line a key, with small key caps. */
 export function KeysSection({ rows }: { rows: readonly KeyHintRow[] }) {
   return (
-    <section data-region="keys" data-motion="" aria-labelledby="keys-title" className="flex flex-col gap-1">
-      <div className="flex items-baseline gap-1.5">
-        <h2 id="keys-title" className="font-heading text-sm font-medium">Keys</h2>
-        <p className="text-sm text-muted-foreground">outside a focused Bijou mount, which takes every key</p>
+    <div data-region="keys" className="flex flex-col gap-1">
+      <div className="flex items-baseline gap-2">
+        <CardTitle className="text-sm">Keys</CardTitle>
+        <CardDescription className="text-xs">outside a focused Bijou mount, which takes every key</CardDescription>
       </div>
-      <dl className="flex flex-col text-xs leading-4">
+      <div className="flex flex-col">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-3">
-            <dt>{row.label}</dt>
-            <dd className="flex shrink-0 gap-1.5">{row.keys.map((keys) => <KeyHint key={keys.join(' ')} keys={keys} small />)}</dd>
-          </div>
+          <Item key={row.label} size="xs" className="min-h-0 gap-3 p-0">
+            <ItemContent><ItemTitle className="text-xs font-normal">{row.label}</ItemTitle></ItemContent>
+            <ItemActions className="gap-1.5">{row.keys.map((keys) => <KeyHint key={keys.join(' ')} keys={keys} small />)}</ItemActions>
+          </Item>
         ))}
-      </dl>
-    </section>
+      </div>
+    </div>
   );
 }
 

@@ -14,7 +14,7 @@ import { SurfaceAlerts } from './surface-card.js';
  */
 export function SidePanel({ view, store, keys }: { view: ShowcaseView; store: ShowcaseStore; keys: readonly KeyHintRow[] }) {
   return (
-    <Card data-region="panel" className="min-h-0 gap-0 py-3 lg:w-[30rem] lg:shrink-0 lg:overflow-y-auto">
+    <Card data-region="panel" data-motion="" className="min-h-0 gap-0 py-3 lg:w-120 lg:shrink-0 lg:overflow-y-auto">
       <CardContent className="flex flex-col gap-2.5 px-4">
         <SurfaceAlerts view={view} />
         <ControlsSection view={view} store={store} />

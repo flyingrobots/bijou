@@ -1,7 +1,7 @@
+import { CardDescription, CardTitle } from '@/vendor/components/ui/card';
 import { Skeleton } from '@/vendor/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@/vendor/components/ui/table';
 import { hudRows } from '../hud.js';
-import { SECTION_TITLE } from './controls-card.js';
 import type { ShowcaseView } from '../showcase-store.js';
 
 // The rows the HUD shows; while the first state is read, each value is a Skeleton.
@@ -16,12 +16,12 @@ const CELL = 'truncate py-0 pe-0 leading-4';
 export function HudSection({ view }: { view: ShowcaseView }) {
   const rows = view.hud === null ? null : hudRows(view.hud);
   return (
-    <section data-region="hud" data-motion="" aria-labelledby="hud-title" className="flex flex-col gap-1">
-      <div className="flex items-baseline gap-1.5">
-        <h2 id="hud-title" className={SECTION_TITLE}>HUD</h2>
-        <p className="text-sm text-muted-foreground">the mount handle and the newest receipt</p>
+    <div data-region="hud" className="flex flex-col gap-1">
+      <div className="flex items-baseline gap-2">
+        <CardTitle className="text-sm">HUD</CardTitle>
+        <CardDescription className="text-xs">the mount handle and the newest receipt</CardDescription>
       </div>
-        <Table className="table-fixed text-xs">
+      <Table className="table-fixed text-xs">
           <TableBody>
             {rows === null
               ? LABELS.map((label) => (
@@ -33,8 +33,8 @@ export function HudSection({ view }: { view: ShowcaseView }) {
                   <TableCell data-hud={key} title={text} className={`${CELL} font-mono`}>{text}</TableCell>
                 </TableRow>
               ))}
-          </TableBody>
-        </Table>
-    </section>
+        </TableBody>
+      </Table>
+    </div>
   );
 }

@@ -57,7 +57,7 @@ export function SurfaceCard({ view, store, onHost }: { view: ShowcaseView; store
     <Card data-region="surface" className="min-w-0 lg:min-h-0 lg:flex-1">
       <CardHeader>
         <CardTitle>Bijou Surface</CardTitle>
-        <CardDescription className="line-clamp-2 min-h-[2lh]">
+        <CardDescription className="line-clamp-2 min-h-10">
           {view.hud?.host === 'dom'
             ? 'The same app, mounted with mountBijouDom() as native elements. Its state came from the canvas host.'
             : "Example apps mounted with mountBijouCanvas() on Geordi's presenters. Click the Surface, then type: every key goes to the app."}

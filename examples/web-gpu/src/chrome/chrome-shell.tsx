@@ -12,8 +12,6 @@ import { openPage, PAGES, type ShowcasePage } from './pages.js';
 
 export const THEME_STORAGE_KEY = 'bijou-web-gpu-theme';
 
-const FLOW = 'flex min-h-svh w-full flex-col gap-6 p-4 md:p-6 2xl:p-10';
-const FIT = 'flex min-h-svh w-full flex-col gap-4 p-4 md:p-6 lg:h-dvh lg:min-h-0 lg:overflow-hidden';
 
 // The palette, its dialog and cmdk load on first use, so the first paint does not pay for them.
 const Palette = lazy(() => import('./palette.js').then((module) => ({ default: module.Palette })));
@@ -47,10 +45,10 @@ function Shell({ page, title, commands, leaders, fit = false, children }: ShellP
     ...PAGES.map((entry) => ({ key: entry.leader, label: entry.label, run: () => { openPage(entry); } })),
     { key: 't', label: 'Theme', run: () => { setThemeMenu(true); } },
   ]);
-  return (
-    <div ref={root} className={fit ? FIT : FLOW}>
+  const body = (
+    <>
       <div data-nav-region="header" className="flex flex-wrap items-center gap-4">
-        <h1 className={fit ? 'text-2xl font-semibold tracking-tight' : 'text-3xl font-semibold tracking-tight md:text-4xl'}>{title}</h1>
+        {fit ? <h1 className="text-2xl font-semibold tracking-tight">{title}</h1> : <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>}
         {/* Fixed at the top of the window, outside the layout: showing it never moves the header or resizes the Surface. */}
         {leader && <Badge variant="secondary" aria-live="polite" className="fixed start-1/2 top-2 z-50 -translate-x-1/2 shadow-md"><KeyHint keys={['Space']} /> then a key</Badge>}
         <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -67,7 +65,13 @@ function Shell({ page, title, commands, leaders, fit = false, children }: ShellP
       </div>
       {children}
       {paletteUsed && <Suspense fallback={null}><Palette open={palette} onOpenChange={setPalette} commands={all} /></Suspense>}
-    </div>
+    </>
+  );
+  return (
+    // fit: from lg the page is the window's height, and its children share what the header leaves.
+    fit
+      ? <div ref={root} className="flex min-h-svh w-full flex-col gap-4 p-4 md:p-6 lg:h-dvh lg:min-h-0">{body}</div>
+      : <div ref={root} className="flex min-h-svh w-full flex-col gap-6 p-4 md:p-6 2xl:p-10">{body}</div>
   );
 }
 
