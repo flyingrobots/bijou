@@ -14,22 +14,49 @@ This guide is for AI agents and human operators recovering context in the Bijou 
 
 ## CODE_STANDARDS
 
-- **All tests run in sealed Docker copies**, including focused tests, smoke
-  harnesses, benchmarks, Git hooks and CI. Before executing validation, read
+- **Every gate runs tests in sealed Docker copies**: smoke harnesses, benchmarks,
+  release gates and CI. Before executing validation, read
   `docs/guides/sealed-tests.md`. Use the guarded launcher with copy-in source,
-  independent Git storage and remotes removed. Host test execution, host source
-  mounts, Docker-socket exposure and environment-only guard bypasses are forbidden.
-  Report a refused run as blocked; preserve its evidence and fix the boundary.
+  independent Git storage and remotes removed. Host source mounts, Docker-socket
+  exposure and environment-only guard bypasses are forbidden. Host test execution
+  is forbidden too, with one exception: the local lane below. Report a refused run
+  as blocked; preserve its evidence and fix the boundary.
 
-- **One suite runs outside the seal, on purpose: the browser suite of
+- **The local lane runs Vitest unit tests on this machine, for a quick answer.**
+  `npm run test:local -- <files>` builds (`tsc -b`) and runs Vitest with
+  `scripts/vitest-local.config.ts`: no seal, no copy-in, the host's own network,
+  files, Node and dependencies. Use it for focused runs of named test files while
+  working; it refuses to run on Windows. It is not a gate: CI on the exact head
+  gates every merge, and `npm run verify:sealed` the release. `vitest.config.ts`
+  still refuses host execution, so `npm test` stays sealed, and the smoke and
+  frame harnesses keep the seal (flyingrobots/bijou#1012).
+
+- **Tests are a merge gate and a release gate, not a commit gate.** Git hooks run
+  only the fast dependency-free Code Dojo checks on the host (`.githooks/pre-commit`);
+  there is no pre-push hook. GitHub CI on the exact head gates every merge. Before
+  a release, `npm run verify:sealed` runs the full former commit and push gates in
+  the seal, and the publish workflow runs the suite sealed on GitHub. Run the seal
+  locally whenever you want an answer before CI (flyingrobots/bijou#956).
+
+- **Two test jobs run outside the seal, on purpose. The first is the browser suite of
   `examples/web-gpu`** (`npm run test:browser:web-gpu`, CI job "Browser Suite
   (web-gpu, Chrome)"). The sealed workers have no browser and no GPU, and a
-  build-only check is not evidence that a page renders. This is the only
-  exception. It drives the built showcase in a real Chrome and nothing else: it
+  build-only check is not evidence that a page renders. It drives the built showcase in a real Chrome and nothing else: it
   is not a place for unit tests, and `tests/web-gpu/ci-browser-job.test.ts`
   holds its CI job to `npm ci` plus the suite. Everything that does not need a
   browser, including the showcase's build and typecheck, stays in the seal.
   Record which browser, adapter and evidence level produced a result.
+
+- **The second exception is the Windows CI job** ("Focused Unit Tests (windows,
+  Node 22, outside the seal)"). The sealed Windows worker ran out of storage
+  before any test started, so the job runs the focused tests directly on a fresh
+  GitHub-hosted Windows virtual machine. It runs only in CI:
+  `scripts/vitest-windows.config.ts` refuses to load anywhere else, and
+  `tests/ci-windows-job.test.ts` holds the job to its install, build, test
+  typecheck and that config. Windows is cursed. Handle it with extreme caution: never breathe
+  near it, hold it at arm's length, cross your fingers, and swear under your
+  breath whenever it is the only build that fails. Then fix the failure; never
+  retry it until it passes. See `docs/guides/sealed-tests.md`.
 
 - The canonical standards artifact is
   **`docs/typescript-code-standards.editors-edition.md`**, copied verbatim from
