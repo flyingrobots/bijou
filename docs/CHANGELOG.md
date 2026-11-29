@@ -75,6 +75,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
+  CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
+  `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
+  CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
 - The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
   JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
   (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
