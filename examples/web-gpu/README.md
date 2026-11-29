@@ -3,8 +3,9 @@
 Run Bijou example apps in a browser, on a `<canvas>`, through
 `mountBijouCanvas()` and Geordi's WebGPU, WebGL2 and Canvas 2D presenters.
 The page has a HUD that reports what the mount and each presenter's receipt
-say, and controls that switch the backend and the cell font, lose the WebGL2
-context, and reset the glyph atlas.
+say, selects above the Surface that choose the demo and the cell font, and
+controls that switch the host and backend, lose the WebGL2 context, and reset
+the glyph atlas.
 
 The reference for what the page mounts, what the HUD reports and what is
 verified is [the showcase topic](../../docs/topics/web-gpu-showcase/README.md).
@@ -40,7 +41,8 @@ The first mount is chosen in the address: `?app=counter`, `?app=components`,
 `?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
 and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`; `&font=`
 chooses the cell font (`sometype-mono`, the default, `geist-mono`, `space-mono`,
-`vt323` or `jetbrains-mono`), which the Controls card switches while the app runs.
+`vt323` or `jetbrains-mono`). Above the Surface, a Demo select and a Cell font
+select switch both while the page runs; the font switch keeps the app's model.
 
 ### Published site
 
@@ -68,7 +70,7 @@ shadcn's tokens. `components.json` configures the CLI.
 | Where | What | Items |
 | --- | --- | --- |
 | `src/components/` | `@flyingrobots` registry items | `@flyingrobots/theme-provider`, `@flyingrobots/theme-switch` |
-| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
+| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `select`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
 | `src/chrome/`, `src/dom/dom-page.tsx` | this page's composition of those components | |
 
 ### Installed registry files
@@ -76,8 +78,8 @@ shadcn's tokens. `components.json` configures the CLI.
 `src/vendor/` and `src/components/` hold only files the shadcn CLI installed,
 unedited. They are registry code, not this repository's: Code Dojo's 150-line
 file limit exempts `vendor/` directories as vendored third-party source, which
-is why six stock files over 150 lines (`dropdown-menu`, `field`, `item`,
-`command`, `dialog`, `input-group`) live there without baseline entries, and
+is why seven stock files over 150 lines (`dropdown-menu`, `field`, `item`,
+`command`, `dialog`, `input-group`, `select`) live there without baseline entries, and
 ESLint lints the chrome's own `.tsx` but not these files.
 
 `registry-files.json` records each installed file, its registry item and its

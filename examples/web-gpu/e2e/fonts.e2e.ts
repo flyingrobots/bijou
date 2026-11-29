@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cellPixels, collectErrors, COUNTER_DIGIT, countModel, hud, ink, open, waitFor } from './support.js';
+import { cellPixels, choose, collectErrors, COUNTER_DIGIT, countModel, hud, ink, open, options, waitFor } from './support.js';
 
-// The Controls card's cell font switch: every font redraws the cells at once and
+// The cell font select above the Surface: every font redraws the cells at once and
 // keeps the app's model and backend; switching back draws the first frame again.
 
 /** Id, label and the face's CSS family. */
@@ -18,7 +18,7 @@ const faceStatus = (page: Page, family: string) => page.evaluate((name) => [...d
   .map((face) => face.status), family);
 
 async function chooseFont(page: Page, id: string, label: string): Promise<void> {
-  await page.locator(`[data-font="${id}"]`).click();
+  await choose(page, 'font', label);
   await expect(hud(page, 'font')).toHaveText(label);
   const drawn = await waitFor(page, (current) => current.font === id && current.presents > 0 && current.problem === null);
   expect(drawn.backend).toBe('canvas2d');
@@ -60,19 +60,28 @@ test('the cell font switch redraws the counter in each font, keeps its count and
   expect(errors).toEqual([]);
 });
 
-test('?font= picks the first cell font, and the command palette offers all five', async ({ page }) => {
+test('?font= picks the first cell font, the select and the command palette offer all five, and the page keys leave an open list alone', async ({ page }) => {
   const errors = collectErrors(page);
   await open(page, 'app=counter&backend=canvas2d&font=vt323');
   await expect(hud(page, 'font')).toHaveText('VT323');
-  await page.locator('[data-font="geist-mono"]').focus();
+  expect(await options(page, 'font')).toEqual(['Sometype Mono', 'Geist Mono', 'Space Mono', 'VT323', 'JetBrains Mono']);
+  // With the list open, j is the list's typeahead (JetBrains Mono), not the page's "next control" key.
+  await page.locator('[data-select="font"]').click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('j');
+  await expect(page.getByRole('option', { name: 'JetBrains Mono', exact: true })).toHaveAttribute('data-highlighted', '');
+  await page.keyboard.press('Enter');
+  await expect(hud(page, 'font')).toHaveText('JetBrains Mono');
+  await expect(page.locator('[data-select="font"]')).toBeFocused();
+  // The palette runs the same operation.
   await page.keyboard.press('Escape');
   const palette = page.getByRole('dialog', { name: 'Commands' });
   await expect(palette).toBeVisible();
   for (const label of ['Sometype Mono', 'Geist Mono', 'Space Mono', 'VT323', 'JetBrains Mono']) {
     await expect(palette.getByRole('option', { name: label, exact: true })).toHaveCount(1);
   }
-  await page.keyboard.type('JetBrains Mono');
+  await page.keyboard.type('Geist Mono');
   await page.keyboard.press('Enter');
-  await expect(hud(page, 'font')).toHaveText('JetBrains Mono');
+  await expect(hud(page, 'font')).toHaveText('Geist Mono');
   expect(errors).toEqual([]);
 });

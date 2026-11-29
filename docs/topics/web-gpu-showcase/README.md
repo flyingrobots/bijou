@@ -112,7 +112,7 @@ Mono has no box-drawing, block or braille glyphs, so those, and every glyph when
 the face fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
 and `#0D1117`.
 
-The Controls card's cell font switch picks one of five bundled faces instead:
+The Cell font select above the Surface picks one of five bundled faces instead:
 Sometype Mono, Geist Mono and JetBrains Mono at 14 CSS pixels, Space Mono at 13
 and VT323 at 20, sizes that fit each advance in the same 9 by 18 cell, so the
 grid never changes. `?font=` (`sometype-mono`, `geist-mono`, `space-mono`,
@@ -151,10 +151,10 @@ the page always reads back, so the HUD never shows it.
 
 | Control | Effect |
 | --- | --- |
-| App toggle group | Stop the mounted app and mount another. Operations run one at a time. |
+| Demo select, above the Surface | Stop the mounted app and mount another. Operations run one at a time. |
 | Host toggle group | Stop the mount and present the same app, with its model, on the other host. The DOM item is disabled for an app with no scene projection, and a line under the group says why. `Space` then `m` does the same. |
 | Backend toggle group | `switchBackend()` to that backend on a fresh canvas. Disabled while the DOM host presents. |
-| Cell font toggle group | Load the face, `rasterizer.setFont()`, then `atlas.invalidate()` with the new font identity, a new atlas generation. A canvas mount then stops and starts again on its backend with its model, so every cell redraws at once; an idle app would draw no new frame. On the DOM host only the atlas changes. |
+| Cell font select, above the Surface | Load the face, `rasterizer.setFont()`, then `atlas.invalidate()` with the new font identity, a new atlas generation. A canvas mount then stops and starts again on its backend with its model, so every cell redraws at once; an idle app would draw no new frame. On the DOM host only the atlas changes. |
 | Lose the WebGL2 context | `WEBGL_lose_context.loseContext()`, then `restoreContext()` once the presenter reports the loss. |
 | Reset the glyph atlas | `atlas.invalidate(undefined, 'manual')`, a new atlas generation. |
 

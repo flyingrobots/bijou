@@ -25,7 +25,7 @@ export function ShowcasePage({ store }: { store: ShowcaseStore }) {
   return (
     <ChromeShell page="gpu" title="Bijou GPU Showcase" commands={commands} leaders={leaders}>
       <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-3 2xl:grid-cols-4">
-        <SurfaceCard view={view} onHost={onHost} />
+        <SurfaceCard view={view} store={store} onHost={onHost} />
         <div className="flex flex-col gap-6">
           <ControlsCard view={view} store={store} />
           <RefusedCard />
