@@ -70,6 +70,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- DL-045 records the ids, aliases and fallback of the seven new DOGFOOD locales (`zh-Hans`, `ja`, `ko`, `pt-BR`,
+  `it`, `ru`, `ar`); Traditional Chinese tags resolve to English until a `zh-Hant` locale exists
+  (flyingrobots/bijou#673).
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
