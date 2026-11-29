@@ -41,53 +41,6 @@ test('the theme follows the system by default, switches to light or dark, and ke
   expect(errors).toEqual([]);
 });
 
-interface Box { x: number; y: number; width: number; height: number }
-/** The chrome's GSAP entrance has finished: no card still carries the timeline's transform. */
-async function settled(page: Page): Promise<void> {
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-motion]')].every((card) => getComputedStyle(card).transform === 'none'));
-}
-async function region(page: Page, name: string): Promise<Box> {
-  await settled(page);
-  const box = await page.locator(`[data-region="${name}"]`).boundingBox();
-  if (box === null) throw new Error(`the ${name} region has no box`);
-  return box;
-}
-const noHorizontalScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-
-test('at phone width the regions stack in one column with no horizontal scroll, and the grid fits the canvas', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  const current = await open(page, 'app=counter&backend=canvas2d');
-  expect(await noHorizontalScroll(page)).toBe(true);
-  const surface = await region(page, 'surface');
-  const controls = await region(page, 'controls');
-  const hud = await region(page, 'hud');
-  expect(controls.y).toBeGreaterThanOrEqual(surface.y + surface.height);
-  expect(hud.y).toBeGreaterThanOrEqual(controls.y + controls.height);
-  expect(Math.abs(controls.x - surface.x)).toBeLessThan(1);
-  const box = await page.locator('#surface canvas').boundingBox();
-  if (box === null || current.grid === null) throw new Error('nothing is mounted');
-  expect(current.grid.cols).toBe(Math.floor(Math.round(box.width * current.dpr) / current.cellPx.width));
-  expect(errors).toEqual([]);
-});
-
-test('on an extra-wide screen the Surface, the controls and the HUD sit side by side across the width', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  await open(page, 'app=counter&backend=canvas2d');
-  expect(await noHorizontalScroll(page)).toBe(true);
-  const surface = await region(page, 'surface');
-  const controls = await region(page, 'controls');
-  const hud = await region(page, 'hud');
-  expect(Math.abs(controls.y - surface.y)).toBeLessThan(1);
-  expect(Math.abs(hud.y - surface.y)).toBeLessThan(1);
-  expect(controls.x).toBeGreaterThanOrEqual(surface.x + surface.width);
-  expect(hud.x).toBeGreaterThanOrEqual(controls.x + controls.width);
-  // The regions fill the width: what is left is the page padding.
-  expect(hud.x + hud.width - surface.x).toBeGreaterThan(2560 * 0.9);
-  expect(errors).toEqual([]);
-});
-
 test('with no WebGPU adapter and no WebGL2 context the fallback reasons are shown in an alert', async ({ page }) => {
   const errors = collectErrors(page);
   await page.addInitScript(() => {

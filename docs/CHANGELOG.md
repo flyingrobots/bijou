@@ -75,6 +75,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
+  beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
+  1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
+  top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
+
 - `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
   CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
   `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:

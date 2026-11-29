@@ -164,8 +164,8 @@ the page always reads back, so the HUD never shows it.
 `window.__bijouWebGpu` exposes the HUD state and these operations to the
 browser suite, with `cellRect()`, which reads cells at the mount's cell size,
 and `failures()`, every operation that failed, which a later mount does not
-clear. A boot failure or a HUD refresh that fails is shown in an alert under
-the Surface. A WebGPU readback that rejects because a switch disposed its
+clear. A boot failure or a HUD refresh that fails is shown in an alert at
+the top of the side panel, where it cannot change the canvas's size. A WebGPU readback that rejects because a switch disposed its
 presenter shows no receipt. The command palette runs the same operations.
 
 ## Page chrome
