@@ -80,6 +80,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
   top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
 
+- DL-039 records that machine-drafted translations enter the catalogs as `current`, as the French, Spanish and
+  German translations did, with an outstanding native-speaker review noted once per locale
+  (flyingrobots/bijou#960).
+
 - `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
   CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
   `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
