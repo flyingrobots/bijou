@@ -99,6 +99,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
   changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
 
+- DL-041 names the independent i18n toolkit Turnphrase: the core packages `turnphrase`, `turnphrase-tools`,
+  `turnphrase-node` and `turnphrase-xlsx` never import Bijou, and `turnphrase-bijou` carries the Bijou adapter
+  (flyingrobots/bijou#968).
+
 - The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
   `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
   `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
