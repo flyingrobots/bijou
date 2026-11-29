@@ -8,6 +8,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
+  `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
+  library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
+  In `interactive` nothing changes.
+
 - Surface text accepts wide graphemes. `createTextSurface`, `createSegmentSurface` and `segmentSurfaceText` used to
   throw on any grapheme wider than one cell, so every surface Component threw on East Asian or emoji text
   (flyingrobots/bijou#859). A wide grapheme now takes its lead cell and an empty continuation cell, the convention
@@ -70,13 +75,42 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
-- DL-044 records how documents are translated: one segment per Markdown block, inline markup replaced by numbered
-  tokens, ids that survive edits elsewhere, and the string-table and XLIFF 2 mapping (flyingrobots/bijou#987).
+- The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
+  beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
+  1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
+  top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
+
+- `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
+  CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
+  `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
+  CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
+- The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
+  JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
+  (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
+  buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
+  changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
+- The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
+  `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
+  `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
+  app looks the same in every mode. The components library's previews now start in the context's mode, which is
+  `interactive` on the showcase page as before.
+
+- The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
+  `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
+  using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
+  up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
+  glyphs, which Sometype Mono lacks, still come from them.
+
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
   former commit and push gates in the seal and is the local release gate; the publish workflow runs the suite
   sealed on GitHub. AGENTS.md, CONTRIBUTING.md and `docs/guides/sealed-tests.md` say so.
+- DL-044 records how documents are translated: one segment per Markdown block, inline markup replaced by numbered
+  tokens, ids that survive edits elsewhere, and the string-table and XLIFF 2 mapping (flyingrobots/bijou#987).
+
 - The local sealed test worker uses the CPUs and memory Docker has. It was fixed at 2 CPUs, 4 GiB and 2 Vitest
   workers. It now takes Docker's CPUs minus 2 (between 2 and 8) and its memory minus 2 GiB (between 4 and 8 GiB),
   and runs one Vitest worker per CPU, never more than one per GiB (flyingrobots/bijou#953). On a 10-CPU workstation
