@@ -107,3 +107,19 @@ export function witness(page: Page, info: TestInfo, current: HudState): void {
 export const COUNTER_DIGIT = { col: 11, row: 2 } as const;
 /** The `C` of `Count`, which no key press changes. */
 export const COUNTER_LABEL = { col: 4, row: 2 } as const;
+
+/** Choose an option from a select above the Surface (`app` or `font`), as a person does: open it, then click the option. */
+export async function choose(page: Page, select: 'app' | 'font', label: string): Promise<void> {
+  await page.locator(`[data-select="${select}"]`).click();
+  await page.getByRole('option', { name: label, exact: true }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+}
+
+/** Every option a select above the Surface offers, read with the list open, then closed again. */
+export async function options(page: Page, select: 'app' | 'font'): Promise<string[]> {
+  await page.locator(`[data-select="${select}"]`).click();
+  const labels = await page.getByRole('option').allTextContents();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  return labels;
+}
