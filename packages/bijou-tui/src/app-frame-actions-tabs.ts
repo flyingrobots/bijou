@@ -8,6 +8,7 @@ import type { Cmd } from './types.js';
 import { EASINGS } from './spring.js';
 import { timeline } from './timeline.js';
 import { syncPageFrameState } from './app-frame-actions-pane.js';
+import { framePlaysTransitions } from './app-frame-motion.js';
 
 const PAGE_TRANSITION_DURATION_MS = 300;
 
@@ -29,7 +30,7 @@ export function switchTab<PageModel, Msg>(
     ? options.transitionOverride(activePageModel)
     : options.transition;
   const hasTransition =
-    activeTransition != null && activeTransition !== 'none';
+    framePlaysTransitions(options.ctx) && activeTransition != null && activeTransition !== 'none';
   const nextGeneration = model.transitionGeneration + 1;
   const transitionTimeline = hasTransition
     ? (options.transitionTimeline ?? timeline()
