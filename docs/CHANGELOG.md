@@ -8,6 +8,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
+  `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
+  library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
+  In `interactive` nothing changes.
+
 - Surface text accepts wide graphemes. `createTextSurface`, `createSegmentSurface` and `segmentSurfaceText` used to
   throw on any grapheme wider than one cell, so every surface Component threw on East Asian or emoji text
   (flyingrobots/bijou#859). A wide grapheme now takes its lead cell and an empty continuation cell, the convention
@@ -75,6 +80,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
   buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
   changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
+- The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
+  `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
+  `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
+  app looks the same in every mode. The components library's previews now start in the context's mode, which is
+  `interactive` on the showcase page as before.
 
 - The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
   `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
