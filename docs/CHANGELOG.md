@@ -109,6 +109,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   app looks the same in every mode. The components library's previews now start in the context's mode, which is
   `interactive` on the showcase page as before.
 
+- DL-042 records that catalog messages use Unicode MessageFormat 2 for plural, select, inline formatting and markup,
+  with today's `{name}` placeholders migrating to `{$name}` (flyingrobots/bijou#970).
+
 - The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
   `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
   using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
