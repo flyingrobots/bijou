@@ -1,5 +1,5 @@
 import type { BijouCanvasBackend, BijouCanvasBackendChoice } from '@flyingrobots/bijou-web';
-import { createShowcaseAtlas } from './atlas.js';
+import { createShowcaseAtlas, loadShowcaseFace } from './atlas.js';
 import { createShowcasePresenters } from './presenters.js';
 import { installProbe } from './probe.js';
 import { describeProblem } from './problems.js';
@@ -28,6 +28,7 @@ async function start(container: HTMLElement, store: ShowcaseStore): Promise<void
   store.update({ session });
   installProbe(session);
   const choice = initialChoice();
+  await loadShowcaseFace();
   await session.mountApp(choice.app, choice.backend);
   const refresh = async (): Promise<void> => {
     store.update({ hud: await session.state() });
