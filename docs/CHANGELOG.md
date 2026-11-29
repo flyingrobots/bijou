@@ -70,6 +70,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
+  CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
+  `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
+  CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the

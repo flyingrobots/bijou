@@ -1,0 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+// The local lane (flyingrobots/bijou#1012) runs the unit tests on the host, outside the seal and CI.
+// It is its own config, so the sealed config keeps refusing host execution.
+const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+function packageScripts(): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(read('package.json'));
+  const scripts: unknown = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'scripts') : undefined;
+  if (typeof scripts !== 'object' || scripts === null) throw new Error('package.json has no scripts');
+  return Object.fromEntries(Object.entries(scripts));
+}
+
+describe('the local unit-test lane', () => {
+  it('builds, then runs Vitest with the local config', () => {
+    expect(packageScripts()['test:local']).toBe('tsc -b && vitest run --config scripts/vitest-local.config.ts');
+  });
+
+  it('uses the shared settings and no seal guard, while the sealed config keeps its guard', () => {
+    const local = read('scripts/vitest-local.config.ts');
+    expect(local).toContain("import { sharedVitestConfig } from './vitest-shared-config.js';");
+    expect(local).toContain('export default defineConfig(sharedVitestConfig);');
+    expect(local).not.toContain('require-docker');
+    expect(read('vitest.config.ts')).toContain("import './scripts/docker-seal/require-docker.mjs';");
+  });
+});

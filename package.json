@@ -109,6 +109,7 @@
     "check:dogfood:prompt": "tsx scripts/generate-space-grotesk-atlas.ts --check",
     "generate:components:title": "tsx scripts/generate-dm-sans-atlas.ts",
     "check:components:title": "tsx scripts/generate-dm-sans-atlas.ts --check",
+    "test:local": "tsc -b && vitest run --config scripts/vitest-local.config.ts",
     "test:sealed": "node scripts/docker-seal/run.mjs"
   },
   "overrides": {
