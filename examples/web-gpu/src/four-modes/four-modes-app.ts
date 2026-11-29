@@ -1,4 +1,4 @@
-import { createSurface, getDefaultContext, paintLayoutNode, setDefaultContext, type BijouContext, type Surface } from '@flyingrobots/bijou';
+import { createSurface, paintLayoutNode, resolveSafeCtx, setDefaultContext, type BijouContext, type Surface } from '@flyingrobots/bijou';
 import { isKeyMsg, isMouseMsg, isResizeMsg, type App, type Cmd } from '@flyingrobots/bijou-tui';
 import type { ShowcaseApp, ShowcaseBuild } from '../apps.js';
 import { tagged, type InnerMsg } from './four-modes-cmds.js';
@@ -46,9 +46,12 @@ function panes(outer: BijouContext, build: ShowcaseBuild, columns: number, rows:
   return [built, cmds];
 }
 
-/** One pane's view as a Surface, drawn with the pane's context as the default, for apps that call Components without one. */
-function paint(pane: Pane, width: number, height: number): Surface {
-  const previous = getDefaultContext();
+/**
+ * One pane's view as a Surface, drawn with the pane's context as the default, for apps that call Components
+ * without one. The default is restored after; with none set before, the demo's own context becomes it.
+ */
+function paint(pane: Pane, width: number, height: number, outer: BijouContext): Surface {
+  const previous = resolveSafeCtx() ?? outer;
   setDefaultContext(pane.ctx);
   try {
     const output = pane.app.view(pane.model);
@@ -122,7 +125,7 @@ export function createFourModesApp(outer: BijouContext, targets: readonly Showca
       quadrants(model.columns, model.rows).forEach((quadrant, index) => {
         const pane = model.panes[index];
         if (pane === undefined) return;
-        const drawn = paint(pane, quadrant.body.width, quadrant.body.height);
+        const drawn = paint(pane, quadrant.body.width, quadrant.body.height, outer);
         raw.push(drawn);
         write(surface, quadrant.badge.x, quadrant.badge.y, quadrant.badge.width, ` ${quadrant.mode} `.padEnd(quadrant.badge.width), [10, 10, 16], BADGE[quadrant.mode]);
         const shown = quadrant.mode === 'pipe' || quadrant.mode === 'accessible' ? plain(drawn) : drawn;
