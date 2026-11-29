@@ -70,8 +70,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
-- DL-041 names the independent i18n toolkit Glossa: the core packages `glossa`, `glossa-tools`, `glossa-node` and
-  `glossa-xlsx` never import Bijou, and `glossa-bijou` carries the Bijou adapter (flyingrobots/bijou#968).
+- DL-041 names the independent i18n toolkit Turnphrase: the core packages `turnphrase`, `turnphrase-tools`,
+  `turnphrase-node` and `turnphrase-xlsx` never import Bijou, and `turnphrase-bijou` carries the Bijou adapter
+  (flyingrobots/bijou#968).
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
