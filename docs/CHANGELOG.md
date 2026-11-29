@@ -126,6 +126,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
   former commit and push gates in the seal and is the local release gate; the publish workflow runs the suite
   sealed on GitHub. AGENTS.md, CONTRIBUTING.md and `docs/guides/sealed-tests.md` say so.
+- DL-044 records how documents are translated: one segment per Markdown block, inline markup replaced by numbered
+  tokens, ids that survive edits elsewhere, and the string-table and XLIFF 2 mapping (flyingrobots/bijou#987).
+
 - The local sealed test worker uses the CPUs and memory Docker has. It was fixed at 2 CPUs, 4 GiB and 2 Vitest
   workers. It now takes Docker's CPUs minus 2 (between 2 and 8) and its memory minus 2 GiB (between 4 and 8 GiB),
   and runs one Vitest worker per CPU, never more than one per GiB (flyingrobots/bijou#953). On a 10-CPU workstation
