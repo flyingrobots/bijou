@@ -38,7 +38,11 @@ is `current`. The exchange sheet keeps its three statuses (`current`, `stale`,
 Whether a locale has had a native-speaker review is recorded once, for the
 whole locale, in its decision or glossary record, as DL-035 does ("a
 native-speaker review remains outstanding"). Each locale's native-speaker
-review task (for example flyingrobots/bijou#688) closes that note.
+review task (for example flyingrobots/bijou#688) closes that note. A machine
+draft added to a locale whose review has closed reopens that note, in the same
+change, and names the drafted keys, so the record never shows a locale as
+reviewed while it holds an unreviewed draft. DL-043 later moves this to a review
+state on each translation.
 
 ## Consequences
 
