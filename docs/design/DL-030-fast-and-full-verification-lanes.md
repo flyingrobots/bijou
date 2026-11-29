@@ -17,6 +17,9 @@ keywords:
 
 ## Linked Work
 
+- **Amended by DL-046** (flyingrobots/bijou#1019): a pull request whose every path
+  classifies `docs-only` merges on the fast lane, and the local pre-push rules
+  below are superseded by flyingrobots/bijou#956.
 - Decision card: [#608](https://github.com/flyingrobots/bijou/issues/608)
 - Parent container: [#376](https://github.com/flyingrobots/bijou/issues/376)
 - Dependents: path classifier [#610](https://github.com/flyingrobots/bijou/issues/610),
