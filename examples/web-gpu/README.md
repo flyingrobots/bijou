@@ -35,6 +35,8 @@ npx vite preview --config examples/web-gpu/vite.config.ts --port 41797
 
 `/gallery.html` lists the demos in the registry (`src/gallery/demos.ts`), each loaded
 on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns.
+`?app=four-modes&of=<id>` shows any app in all four output modes at once, and
+F8 steps to the next app.
 
 The first mount is chosen in the address: `?app=counter`, `?app=components`,
 `?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,

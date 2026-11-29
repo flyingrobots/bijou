@@ -52,7 +52,8 @@ export const SHOWCASE_APPS: readonly ShowcaseApp[] = [
     // What examples/components/main.ts runs with no arguments.
     async load() {
       const { createLibraryApp, LIBRARY_CSS } = await import('../../components/library.js');
-      return { build: (ctx) => createLibraryApp(ctx), css: LIBRARY_CSS };
+      // Its previews start in the context's mode, so Four Modes shows each pane's own lowering; here that is interactive.
+      return { build: (ctx) => createLibraryApp(ctx, { mode: ctx.mode }), css: LIBRARY_CSS };
     },
   },
   {
