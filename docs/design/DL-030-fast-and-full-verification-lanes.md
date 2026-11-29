@@ -338,6 +338,21 @@ the only policy; changing either needs a design note.
   `$GITHUB_OUTPUT`.
 - An empty path list classifies `full` with reason `unknown`. A diff that
   cannot be computed exits non-zero; it never defaults to fast.
+
+**Amendment, 2026-11-29 (flyingrobots/bijou#610, PR #846).** The classifier as
+built differs from this contract in two recorded ways, both decided when it was
+written:
+
+- **More full rules, never fewer.** Beyond the table above, these classify full:
+  `scripts/docker-seal/**` (the sealed runner), `scripts/code-dojo-*` and
+  `scripts/code-size-gate*` (gate definitions), `schemas/**`, and nested
+  `**/package.json`, `**/package-lock.json` and `**/tsconfig*.json`
+  (toolchain). Each makes a path full that the table above would call fast or
+  unknown. No path this record calls full is fast.
+- **JSON Lines is the default output.** `verify:lane` prints one schema'd JSON
+  line (`schemas/bijou.verify-lane.event.v1.schema.json`); `--human` prints the
+  text form, which still ends with `lane=<fast|full> dogfood=<true|false>`.
+  `--json` is accepted and changes nothing.
 - The golden test is a table of diffs and expected lanes. It covers each reason
   id, mixed diffs that escalate, `docs/CHANGELOG.md`, and an unknown path.
   A parity test proves the DOGFOOD patterns match the current shell
