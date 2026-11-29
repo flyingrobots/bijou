@@ -14,6 +14,8 @@ export interface SessionFacts {
   readonly app: string | null;
   readonly appTitle: string | null;
   readonly sceneApp: boolean;
+  /** The id of the cell font the atlas draws with. */
+  readonly font: string;
   readonly contextLost: boolean;
 }
 
@@ -42,6 +44,7 @@ export async function readState(facts: SessionFacts): Promise<HudState> {
     app: facts.app,
     appTitle: facts.appTitle,
     sceneApp: facts.sceneApp,
+    font: facts.font,
     host: facts.live?.host ?? null,
     model: modelText(facts.live?.model()),
     backend: canvas?.backend ?? null,
