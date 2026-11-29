@@ -118,6 +118,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
   glyphs, which Sometype Mono lacks, still come from them.
 
+- DL-043 records that each translation carries a review state (`missing`, `machine`, `reviewed`) and a separate
+  `stale` flag; existing French, Spanish and German values migrate to `machine` (flyingrobots/bijou#981).
+
 - Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
   (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
   hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
