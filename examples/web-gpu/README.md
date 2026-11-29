@@ -164,11 +164,16 @@ SDL and Zod at a server boundary have nothing to hold, so the page has none.
 
 ### Bundle size
 
+The JavaScript, CSS and HTML figures below are out of date: a build of `main` on
+2026-11-29 wrote 3,731,676 bytes of them, and flyingrobots/bijou#1004 tracks
+measuring them again with a script.
+
 `npm run web-gpu:build` writes 1,125,245 bytes of JavaScript, CSS and HTML
-(344,538 bytes at gzip level 9) and 76,420 bytes of Geist font files. The
-canvas page's first paint loads 851,537 bytes of it (256,456 gzip); the
-command palette, its dialog and cmdk (23,684 bytes) load on first use, and each
-example app loads when it is mounted. React, Radix and the shadcn components
+(344,538 bytes at gzip level 9) and 133,056 bytes of font files: 76,420 of
+Geist and 56,636 of Sometype Mono, the cell font. The canvas page's first
+paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
+and cmdk (23,684 bytes) load on first use, and each example app loads when it
+is mounted. React, Radix and the shadcn components
 share one chunk with the Bijou packages, and Vite warns that it is over 500 kB;
 flyingrobots/bijou#818 tracks splitting it.
 

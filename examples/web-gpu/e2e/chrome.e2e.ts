@@ -108,3 +108,23 @@ test('with no WebGPU adapter and no WebGL2 context the fallback reasons are show
   await expect(alert.locator('[data-fallback-reason="webgl2"]')).toContainText('WebGL2: GEORDI_E_BIJOU_BACKEND_UNAVAILABLE');
   expect(errors).toEqual([]);
 });
+
+test('the cells and the monospace chrome use the bundled Sometype Mono, and the page fetches nothing from another origin', async ({ page }) => {
+  const errors = collectErrors(page);
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.hostname !== '127.0.0.1') foreign.push(request.url());
+  });
+  await open(page, 'app=counter&backend=canvas2d');
+  // The mount waits for the face, so it is loaded in both weights the cells draw before the first frame.
+  // `document.fonts.check()` is also true when no such face is declared, so read the declared faces' status.
+  const faces = await page.evaluate(() => [...document.fonts]
+    .filter((face) => face.family.replaceAll('"', '') === 'Sometype Mono Variable' && face.style === 'normal')
+    .map((face) => face.status));
+  expect(faces).toContain('loaded');
+  const hudFamily = await page.locator('[data-hud="backend"]').evaluate((cell) => getComputedStyle(cell).fontFamily);
+  expect(hudFamily).toMatch(/^"?Sometype Mono Variable"?,/u);
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});

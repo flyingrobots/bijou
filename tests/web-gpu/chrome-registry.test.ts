@@ -16,7 +16,7 @@ const TOKENS = [
   'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring',
 ];
 // shadcn's `@theme inline` block maps each token to a Tailwind colour, the radius scale and the fonts.
-const THEME_MAPPINGS = [...TOKENS.map((token) => `color-${token}`), 'radius-sm', 'radius-md', 'radius-lg', 'radius-xl', 'radius-2xl', 'radius-3xl', 'radius-4xl', 'font-sans', 'font-heading'];
+const THEME_MAPPINGS = [...TOKENS.map((token) => `color-${token}`), 'radius-sm', 'radius-md', 'radius-lg', 'radius-xl', 'radius-2xl', 'radius-3xl', 'radius-4xl', 'font-sans', 'font-heading', 'font-mono'];
 const ALLOWED = new Set(['radius', ...TOKENS, ...THEME_MAPPINGS]);
 
 function installed(directory: string): readonly string[] {

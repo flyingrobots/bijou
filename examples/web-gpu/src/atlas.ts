@@ -3,13 +3,39 @@ import {
   type GlyphAtlas, type GlyphAtlasCssFont, type GlyphAtlasEnvironmentEvent,
 } from '@flyingrobots/geordi-bijou-gpu';
 
-/** The cell font every backend draws with. Glyph pixels depend on the host's fonts. */
+/** The face the page bundles for its cells (`@fontsource-variable/sometype-mono`, imported by `index.css`). */
+export const SHOWCASE_FACE = 'Sometype Mono Variable';
+
+/**
+ * The cell font every backend draws with. Sometype Mono has no box-drawing,
+ * block or braille glyphs, so those come from the host's fallback fonts.
+ */
 export const SHOWCASE_FONT: GlyphAtlasCssFont = {
-  family: 'Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace',
+  family: `"${SHOWCASE_FACE}", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`,
   sizeCssPx: 14,
   cellCssW: 9,
   cellCssH: 18,
 };
+
+/** How long a mount waits for the face before it draws with the fallback fonts. */
+const FACE_WAIT_MS = 3000;
+
+let faceLoad: Promise<void> | undefined;
+
+/**
+ * Load the face in both weights the rasterizer draws. A canvas does not reliably
+ * start a web font's download, and a face that arrives after the first glyphs
+ * would rebuild the atlas mid-session, so a mount waits for it first. Resolves,
+ * never rejects: after a failure or the wait, the cells use the fallback fonts.
+ */
+export function loadShowcaseFace(): Promise<void> {
+  faceLoad ??= Promise.race([
+    Promise.all(['400', '700'].map((weight) => document.fonts.load(`${weight} ${String(SHOWCASE_FONT.sizeCssPx)}px "${SHOWCASE_FACE}"`)))
+      .then(() => undefined, () => undefined),
+    new Promise<void>((resolve) => { window.setTimeout(resolve, FACE_WAIT_MS); }),
+  ]);
+  return faceLoad;
+}
 
 /** One glyph atlas shared by every presenter the page creates. */
 export interface ShowcaseAtlas {

@@ -104,9 +104,13 @@ so the Canvas 2D presenter needs no table from the page.
 
 All three presenters draw from one `GlyphAtlas`, built with Geordi's canvas
 glyph rasterizer and its font and DPR watcher, in the font
-`Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace` at 14 CSS pixels on
-a 9 by 18 CSS-pixel cell. Glyph pixels depend on the host's fonts. Unset
-colours are `#E6EDF3` and `#0D1117`.
+`"Sometype Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
+at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles Sometype Mono
+(`@fontsource-variable/sometype-mono`) and every mount waits up to three seconds
+for it, so a face arriving later never rebuilds the atlas mid-session. Sometype
+Mono has no box-drawing, block or braille glyphs, so those, and every glyph when
+the face fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
+and `#0D1117`.
 
 | Backend | Factory | Receipt |
 | --- | --- | --- |
