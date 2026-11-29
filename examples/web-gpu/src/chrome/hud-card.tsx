@@ -17,7 +17,10 @@ export function HudSection({ view }: { view: ShowcaseView }) {
   const rows = view.hud === null ? null : hudRows(view.hud);
   return (
     <section data-region="hud" data-motion="" aria-labelledby="hud-title" className="flex flex-col gap-1">
-      <h2 id="hud-title" className={SECTION_TITLE}>HUD <span className="font-normal text-muted-foreground">the mount handle and the newest receipt</span></h2>
+      <div className="flex items-baseline gap-1.5">
+        <h2 id="hud-title" className={SECTION_TITLE}>HUD</h2>
+        <p className="text-sm text-muted-foreground">the mount handle and the newest receipt</p>
+      </div>
         <Table className="table-fixed text-xs">
           <TableBody>
             {rows === null

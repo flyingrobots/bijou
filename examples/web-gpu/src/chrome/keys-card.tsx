@@ -39,7 +39,10 @@ export function KeysCard({ rows }: { rows: readonly KeyHintRow[] }) {
 export function KeysSection({ rows }: { rows: readonly KeyHintRow[] }) {
   return (
     <section data-region="keys" data-motion="" aria-labelledby="keys-title" className="flex flex-col gap-1">
-      <h2 id="keys-title" className="font-heading text-sm font-medium">Keys <span className="font-normal text-muted-foreground">outside a focused Bijou mount, which takes every key</span></h2>
+      <div className="flex items-baseline gap-1.5">
+        <h2 id="keys-title" className="font-heading text-sm font-medium">Keys</h2>
+        <p className="text-sm text-muted-foreground">outside a focused Bijou mount, which takes every key</p>
+      </div>
       <dl className="flex flex-col text-xs leading-4">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-3">

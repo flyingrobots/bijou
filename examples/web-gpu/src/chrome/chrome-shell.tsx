@@ -51,7 +51,8 @@ function Shell({ page, title, commands, leaders, fit = false, children }: ShellP
     <div ref={root} className={fit ? FIT : FLOW}>
       <div data-nav-region="header" className="flex flex-wrap items-center gap-4">
         <h1 className={fit ? 'text-2xl font-semibold tracking-tight' : 'text-3xl font-semibold tracking-tight md:text-4xl'}>{title}</h1>
-        {leader && <Badge variant="secondary" aria-live="polite"><KeyHint keys={['Space']} /> then a key</Badge>}
+        {/* Fixed at the top of the window, outside the layout: showing it never moves the header or resizes the Surface. */}
+        {leader && <Badge variant="secondary" aria-live="polite" className="fixed start-1/2 top-2 z-50 -translate-x-1/2 shadow-md"><KeyHint keys={['Space']} /> then a key</Badge>}
         <div className="ms-auto flex flex-wrap items-center gap-2">
           {PAGES.map((entry) => (
             <Button key={entry.id} asChild size="lg" variant={entry.id === page ? 'secondary' : 'ghost'} data-nav="">
