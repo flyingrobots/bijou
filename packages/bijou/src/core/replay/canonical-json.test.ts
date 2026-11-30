@@ -71,6 +71,27 @@ describe('canonicalJson()', () => {
       .toEqual({ code: 'non-plain-value', path: '$.h' });
   });
 
+  it('rejects an array index accessor without invoking it', () => {
+    const value = [1];
+    let reads = 0;
+    Object.defineProperty(value, 0, { enumerable: true, get: () => ++reads });
+    expect(rejection(value)).toEqual({ code: 'non-plain-value', path: '$[0]' });
+    expect(reads).toBe(0);
+  });
+
+  it('rejects a non-enumerable array index', () => {
+    const value = [1];
+    Object.defineProperty(value, 0, { enumerable: false });
+    expect(rejection(value)).toEqual({ code: 'non-plain-value', path: '$[0]' });
+  });
+
+  it('rejects a class instance without reading its string tag', () => {
+    const value = new (class Tagged {
+      get [Symbol.toStringTag](): string { throw new Error('read string tag'); }
+    })();
+    expect(rejection(value)).toEqual({ code: 'non-plain-value', path: '$' });
+  });
+
   it('names a path in the message without quoting the rejected value', () => {
     expect(() => canonicalJson({ secret: () => 'token-123' }))
       .toThrow('bijou-replay-event/1 non-plain-value at $.secret: a value of type function');
