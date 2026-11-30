@@ -2,7 +2,19 @@ import { createHash } from 'node:crypto';
 import { createTestContext, type TestContext } from '@flyingrobots/bijou/adapters/test';
 import type { Cell, Surface } from '@flyingrobots/bijou';
 import type { DemoEntry, DemoMsg, Session } from '../../examples/fun/contract.js';
-import { demos } from '../../examples/fun/registry.js';
+import { catalog, loadDemos } from '../../examples/fun/registry.js';
+import { fluidScript } from './fun-fluid.js';
+import { threeDMiddle } from './fun-3d.js';
+
+/** The demos that draw a font. They need the font's bytes and have helpers and tests of their own (`fun-font.ts`). */
+export const FONT_IDS = ['font-renderer', 'text-cylinder'] as const;
+const drawsFont = (id: string): boolean => FONT_IDS.some((font) => font === id);
+
+/** The demos that need no font, loaded from the catalog once for every test file that lists them. */
+export const demos: readonly DemoEntry[] = await loadDemos(
+  { font: () => Promise.reject(new Error('these tests supply no font')) },
+  catalog.filter((entry) => !drawsFont(entry.id)),
+);
 
 export const SEED = 1888;
 export const DT = 1 / 30;
@@ -53,8 +65,23 @@ export function byId(id: string): DemoEntry {
 
 /** The messages the recorded frames are made from: 30 pulses, the demo's own input, 30 more pulses. */
 export function frameScript(id: string, width: number, height: number): DemoMsg[] {
+  const own = fluidScript(id, { width, height });
+  if (own !== undefined) return own;
+  if (id === 'starfield') {
+    return [{ type: 'resize', width, height }, ...pulses(30), { type: 'pointer', col: Math.floor(width / 3), row: Math.floor(height / 2) }, ...pulses(30)];
+  }
+  const generative: Readonly<Record<string, string>> = {
+    'directional-tiles': '+', 'doyle-spiral': ']', 'deformed-rectangles': 's', 'seamless-squares': 'r', 'truchet-tiles': 'r',
+    'some-triangles': 'r', 'quadtree-shapes': 'r', 'dancing-noise': 'c', 'seeded-needles': 'r', 'xor-mod-n': '+', 'box-grid': '+',
+    'lenses': 'v', 'adaptive-contours': ']', 'endless-loop': 'r',
+    'bitmap-generator': 'r', 'voronoi-incircles': 't', 'line-integral-convolution': 'f', 'generative-painting': 'r',
+    'noise-trails': 'r', 'dashed-rings': 'r', 'oil-brushstrokes': 'c', 'periodic-tilings': ']',
+    'gargantua': '+', 'shatter': 's', 'butterfly': '.', 'lenia': 'c', 'four-ways': '+', 'noise-plane-partition': 'r', 'partition-peel': 'a',
+  };
+  const generativeKey = generative[id];
+  if (generativeKey !== undefined) return [...pulses(30), { type: 'key', key: generativeKey }, ...pulses(30)];
   const middle: DemoMsg[] = id === 'wormhole'
     ? [{ type: 'key', key: 'm' }]
-    : id === 'metaballs' ? [{ type: 'pointer', col: Math.floor(width / 3), row: Math.floor(height / 2) }] : [];
+    : id === 'metaballs' ? [{ type: 'pointer', col: Math.floor(width / 3), row: Math.floor(height / 2) }] : threeDMiddle(id, width, height);
   return [...pulses(30), ...middle, ...pulses(30)];
 }

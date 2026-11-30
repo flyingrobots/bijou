@@ -104,9 +104,22 @@ so the Canvas 2D presenter needs no table from the page.
 
 All three presenters draw from one `GlyphAtlas`, built with Geordi's canvas
 glyph rasterizer and its font and DPR watcher, in the font
-`Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace` at 14 CSS pixels on
-a 9 by 18 CSS-pixel cell. Glyph pixels depend on the host's fonts. Unset
-colours are `#E6EDF3` and `#0D1117`.
+`"JetBrains Mono Variable", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace`
+at 14 CSS pixels on a 9 by 18 CSS-pixel cell. The page bundles JetBrains Mono
+(`@fontsource-variable/jetbrains-mono`) and every mount waits up to three seconds
+for its latin face, in both weights the cells draw, so the first glyphs are drawn
+in it. A face that arrives after that wait (a slow load, or a latin-ext subset a
+later glyph asks for) makes Geordi's font watcher start a new atlas generation
+once, which redraws the cells. JetBrains Mono's bundled subsets have no
+box-drawing, block or braille glyphs, so those, and every glyph when the face
+fails to load, depend on the host's fonts. Unset colours are `#E6EDF3`
+and `#0D1117`.
+
+The Cell font select above the Surface picks one of five bundled faces instead:
+JetBrains Mono, Sometype Mono and Geist Mono at 14 CSS pixels, Space Mono at 13
+and VT323 at 20, sizes that fit each advance in the same 9 by 18 cell, so the
+grid never changes. `?font=` (`jetbrains-mono`, `sometype-mono`, `geist-mono`,
+`space-mono` or `vt323`) picks the first one.
 
 | Backend | Factory | Receipt |
 | --- | --- | --- |
@@ -126,6 +139,7 @@ ratio, the atlas has a new cell size and the page mounts the app again.
 | Model | The live model's own string, number and boolean fields as `name value` pairs, cut at 96 characters. |
 | Grid | `ctx.runtime.columns` by `ctx.runtime.rows`. |
 | Cell, Device pixel ratio | The physical cell size and ratio the current mount was made with, so they always match its grid. |
+| Cell font | The font the atlas draws with. |
 | Frame time | Milliseconds the last `present()` call took, measured around the call, and the number of frames presented. |
 | Evidence, Adapter, Atlas generation, Shader, Frame | The newest receipt: `evidenceLevel`, `adapter`, `atlasGeneration`, `shaderSha256` and `frameRgbaSha256`. |
 | WebGL2 context | `lost` while the WebGL2 presenter reports a lost context. |
@@ -140,17 +154,18 @@ the page always reads back, so the HUD never shows it.
 
 | Control | Effect |
 | --- | --- |
-| App toggle group | Stop the mounted app and mount another. Operations run one at a time. |
+| Demo select, above the Surface | Stop the mounted app and mount another. Operations run one at a time. |
 | Host toggle group | Stop the mount and present the same app, with its model, on the other host. The DOM item is disabled for an app with no scene projection, and a line under the group says why. `Space` then `m` does the same. |
 | Backend toggle group | `switchBackend()` to that backend on a fresh canvas. Disabled while the DOM host presents. |
+| Cell font select, above the Surface | Load the face, `rasterizer.setFont()`, then `atlas.invalidate()` with the new font identity, a new atlas generation. A canvas mount then stops and starts again on its backend with its model, so every cell redraws at once; an idle app would draw no new frame. On the DOM host only the atlas changes. |
 | Lose the WebGL2 context | `WEBGL_lose_context.loseContext()`, then `restoreContext()` once the presenter reports the loss. |
 | Reset the glyph atlas | `atlas.invalidate(undefined, 'manual')`, a new atlas generation. |
 
 `window.__bijouWebGpu` exposes the HUD state and these operations to the
 browser suite, with `cellRect()`, which reads cells at the mount's cell size,
 and `failures()`, every operation that failed, which a later mount does not
-clear. A boot failure or a HUD refresh that fails is shown in an alert under
-the Surface. A WebGPU readback that rejects because a switch disposed its
+clear. A boot failure or a HUD refresh that fails is shown in an alert at
+the top of the side panel, where it cannot change the canvas's size. A WebGPU readback that rejects because a switch disposed its
 presenter shows no receipt. The command palette runs the same operations.
 
 ## Page chrome
@@ -194,8 +209,8 @@ and opens every page, asserting no fault, no failure and no console error.
 `examples/web-gpu/gallery.html` is a fourth Rollup input. The registry,
 `src/gallery/demos.ts`, lists each demo with an id, a title, a one-line
 description and a `load()` that imports the app on demand, so no demo's code is
-in the entry chunk. DOGFOOD is the first entry, the soak bench the second, and the showcase page's app list
-(`src/apps.ts`) spreads the registry, so a new entry is one object there.
+in the entry chunk. DOGFOOD is the first entry, the soak bench the second, Four Modes the third, and the fun demos
+follow, one entry each. The showcase page's app list (`src/apps.ts`) spreads the registry, so a new entry is one object there.
 
 The address chooses the page (`src/gallery/route.ts`):
 
@@ -204,18 +219,26 @@ The address chooses the page (`src/gallery/route.ts`):
 | `gallery.html` | The gallery: one shadcn `Item` link per demo, with `Enter` and `l` hints. |
 | `gallery.html?app=<id>` | That demo, full-window, with a Back button hinted `Esc`. Reloading opens the same demo. |
 | `gallery.html?app=<unknown>` | The gallery with an Alert that names the unknown id, shown as text. |
+| `gallery.html?app=fun` | The gallery. The address is replaced by the gallery's, with no message. |
 
-The second entry is `fun` ("Bijou Fun"). It loads `examples/fun/browser.ts`, whose
-`funBuild(seed, entries)` builds the fun shell from `examples/fun/registry.ts`, so a
-demo registered there appears in the gallery with no change under `examples/web-gpu`
-(`src/` names no fun demo; a test checks it). The shell and its three demos are one
-on-demand chunk of about 10 KB (4.6 KB gzipped): a chunk per demo would need the
-registry to hold lazy entries, which is a change to `examples/fun`. The page picks the
-seed, since demos never read the clock. The canvas mount delivers pointer movement
-with no button held (`pointermove` becomes a `move` mouse message), in cells of the
-canvas's CSS box, so a scaled display lands on the right cell. It does not deliver a
-pointer leaving the canvas (`bijou-web` binds no `pointerleave`), so a blob stays at
-the last cell the pointer crossed until it enters the header or footer row.
+After Four Modes the registry holds one entry per demo of the fun catalog (`examples/fun/registry.ts`), made by
+`funGalleryDemos()`: its id is `fun-<id>`, and its title and description are the catalog entry's name and
+description. Each loads `examples/fun/browser.ts`, whose `loadSolo(item, seed)` imports that one demo's module and
+builds the single-demo app around it (see the [fun demos reference](../fun-demos/README.md#one-demo-alone)). So a
+demo added to the catalog gets a card and a page with no change under `examples/web-gpu` (`src/` names no fun demo; a
+test checks it), each demo is a chunk of its own, and opening one downloads no other demo's chunk. A demo's page
+shows that demo alone: its pane, and one row with its name and keys. There is no demo switcher, and every key goes to
+the demo while the Surface has focus. The page picks the seed, since demos never read the clock.
+
+`gallery.html?app=fun` was the address of one entry that held every fun demo in a shell. That entry is gone. The
+address now becomes the gallery's own (`retiredHref` and `redirect` in `src/gallery/route.ts`), with no message, and
+the replaced address leaves no visit in the history. The showcase page has no such redirect: `index.html?app=fun`
+mounts nothing.
+
+The canvas mount delivers pointer movement with no button held (`pointermove` becomes a `move` mouse message), in
+cells of the canvas's CSS box, so a scaled display lands on the right cell. It does not deliver a pointer leaving the
+canvas (`bijou-web` binds no `pointerleave`), so a metaballs blob stays at the last cell the pointer crossed until it
+enters the last row.
 
 Visits use `pushState`, so back and forward walk them. Only `?backend=` carries
 from one address to the next. Leaving a demo stops its mount, disposes its atlas
@@ -225,6 +248,27 @@ button working. `Esc` returns only while focus is in the chrome: while the
 Surface has focus every key goes to the demo. The gallery also joins the header
 and the palette as `Space` then `a`. The build writes a manifest
 (`build.manifest`), which `tests/web-gpu/gallery-chunks.test.ts` reads.
+
+## Four Modes demo
+
+`?app=four-modes` (`src/four-modes/`) shows any other showcase app in Bijou's four output modes at once, in a 2×2
+grid: `interactive` top left, `static` top right, `pipe` bottom left, `accessible` bottom right, each under a badge.
+`&of=<app id>` picks the app (the counter otherwise); F8 and Shift+F8 step to the next or previous one.
+
+The demo builds the app four times, once per mode, each with a context in that mode and a runtime the size of its
+quadrant; all four quadrants are the same size. Every key and pulse goes to all four, a mouse event to the quadrant
+under the pointer in that quadrant's cells, and a resize to each as its quadrant's size. A command's result returns
+only to the pane that ran it, tagged with the pane and the target's generation, so a late message from a previous
+target is dropped. While a pane's `view` runs, the default context is that pane's, so an app that calls Components
+without a context (the counter) follows the mode too. The `pipe` and `accessible` panes are drawn without colour,
+since those modes write plain text.
+
+The bottom row says when all four panes are the same, cell for cell: an app whose drawing does not depend on the mode,
+such as a demo that paints its own cells. Otherwise it says that every pane runs live here, where a real `static`,
+`pipe` or `accessible` run draws its first frame once and exits. Which panes differ depends on the app's Components:
+for the counter and the dual-host counter `static` draws the same characters as `interactive` and `pipe` and
+`accessible` differ; for DOGFOOD, and the components library past its cover (whose previews start in the context's
+mode), all three differ.
 
 ## Soak bench demo
 

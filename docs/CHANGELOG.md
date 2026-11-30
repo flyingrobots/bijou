@@ -6,7 +6,183 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ## [Unreleased]
 
+### Fixed
+
+- Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
+  `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
+  library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
+  In `interactive` nothing changes.
+
+- Surface text accepts wide graphemes. `createTextSurface`, `createSegmentSurface` and `segmentSurfaceText` used to
+  throw on any grapheme wider than one cell, so every surface Component threw on East Asian or emoji text
+  (flyingrobots/bijou#859). A wide grapheme now takes its lead cell and an empty continuation cell, the convention
+  `writeSurfaceGrapheme` and the packed cell format already use, so `createTextSurface('漢字')` is four cells wide.
+  `segmentSurfaceText` returns one entry per cell and no longer takes a purpose argument. The new
+  `clipSurfaceCells` clips without cutting a wide grapheme in half, and the separator, box title, UI scene lowering
+  and its parity witness use it. Surfaces that rendered before are unchanged.
+- `DividerBlock` draws a divider. In `interactive` and `static` mode it now draws one labelled rule at the requested
+  width, instead of one framed box per slot (flyingrobots/bijou#935). `style` picks the line (`rule`, `heavy`,
+  `double` or `dashed`), and `density: 'spacious'` adds a blank row above and below it. Its `pipe` and `accessible`
+  output and its facts are unchanged. `renderStandardSectionBlock` takes an optional drawing function for
+  `interactive` and `static` mode, which the other standard blocks will use to draw themselves
+  (flyingrobots/bijou#934).
+- `TextEntryBlock`, `SingleChoiceBlock`, `MultipleChoiceBlock` and `BinaryDecisionBlock` draw form controls. In
+  `interactive` and `static` mode, instead of one framed box per slot, `TextEntryBlock` draws its field label, a
+  bordered input holding the value (or the dimmed placeholder when the value is empty) and its validation line;
+  `SingleChoiceBlock` draws one radio row per option with the selected option filled; `MultipleChoiceBlock` draws a
+  checkbox row for every checked and unchecked option; and `BinaryDecisionBlock` draws yes and no choices with the
+  selected one emphasised, then its consequence, confirmation and disabled reason (flyingrobots/bijou#937). Long slot
+  text wraps at the requested width, and a Surface slot value is drawn with its own styles. Their `pipe` and
+  `accessible` output and their facts are unchanged.
+- `AppShell`, `ReaderSurface` and `InspectorPanel` draw their regions. In `interactive` and `static` mode they now draw
+  one framed layout instead of one framed box per slot (flyingrobots/bijou#941). `AppShell` puts navigation beside the
+  content and the inspector on the trailing side, then lists the overlays and the status row below a rule.
+  `ReaderSurface` puts navigation and outline columns beside the content. `InspectorPanel` shows the selection as a
+  heading, the details one per row and the actions as one cue row. Below 44 columns the regions stack. A Surface slot
+  value, such as a nested block, is placed cell by cell. Text wraps at its words. Their `pipe` and `accessible` output
+  and their facts are unchanged.
+- The navigation standard blocks draw themselves. In `interactive` and `static` mode, instead of one framed box per
+  slot, `PeerNavigationBlock` draws previous, current and next on one row with direction marks, `PathProgressBlock`
+  draws a stepper that marks the step named by `current`, `ProgressiveDisclosureBlock` draws a disclosure that shows
+  `details` only when `state` is `open`, and `LinkDestinationBlock` draws a link with its destination, kind and
+  status (flyingrobots/bijou#938). Long slot text wraps instead of being cut, a slot that holds a nested block's
+  Surface is drawn cell by cell, and rows start at the logical start edge under right-to-left. Their `pipe` and
+  `accessible` output and their facts are unchanged.
+- The document blocks draw formatted content. In `interactive` and `static` mode, `FormattedDocumentBlock` draws its
+  heading, wrapped body, callout as an info alert and code as an indented code block; `ExplainabilityWalkthroughBlock`
+  draws its title, numbered steps and labelled evidence, decision and next step; `FramedGroupBlock` draws one frame
+  titled with its `title`, marking the selected item; and `BrandEmphasisBlock` draws the brand, an accent rule and the
+  tagline (flyingrobots/bijou#939). Slot text wraps to the width, a nested Surface slot keeps its own cells, and
+  their `pipe` and `accessible` output and facts are unchanged.
+- The six status standard blocks draw as status Components. In `interactive` and `static` mode, `InlineStatusBlock`
+  draws a status badge with its label and message, `InFlowStatusBlock` an alert whose variant follows `severity`,
+  `TransientOverlayBlock` a framed notice, `ActivityStreamBlock` one entry per event with the selected one marked,
+  `ShortcutCueBlock` a row of key cues, and `ProgressIndicatorBlock` a progress bar whose filled length follows
+  `percent`, instead of one framed box per slot (flyingrobots/bijou#936, flyingrobots/bijou#934). Slot text wraps to
+  the width instead of being cut, and a Surface slot is drawn with its cells unchanged. Their `pipe` and `accessible`
+  output and their facts are unchanged.
+- The data standard Blocks draw their data. In `interactive` and `static` mode `DenseComparisonBlock` draws its title
+  over a table with one header row and one data row, `HierarchyBlock` a tree with the selected node marked,
+  `ExplorationListBlock` its facet as a badge and its items with the selected one marked above the preview,
+  `TemporalDependencyBlock` a timeline of its events with the dependency below, and `ModeAwarePrimitiveBlock` its
+  primitive as a badge with its fact and value, instead of one framed box per slot (flyingrobots/bijou#940). Long slot
+  text wraps at words, and a slot that holds a Surface is drawn cell by cell. Their `pipe` and `accessible` output and
+  their facts are unchanged.
+- Shatter's debris settles. A falling glyph now lands in its own cell when the cell under it is the floor or the
+  pile, where it used to land one cell above. That jump made settling glyphs climb in a column forever, which looked
+  like cells left behind. A glyph that the pile grew around, or whose cell was taken while it fell, moves to the
+  nearest free cell that has support under it, so no glyph is trapped or left resting on air.
+
 ### Changed
+
+- A pull request whose every path is `docs-only` runs only CI's fast lane (DL-046, flyingrobots/bijou#1020): the
+  build, lint, the docs and DOGFOOD gates, the DOGFOOD smoke and the tests that read `docs/`, instead of the full
+  suite, the browser suite, the cross-platform and Windows units and the bench. One `Verification gate` job reports
+  which lane ran and passes only when that lane passed. Any other pull request, `main` and tags run the full lane.
+
+- DL-046 records that a pull request whose every path classifies `docs-only` merges on CI's fast lane, which runs
+  the build, lint, the tests that read `docs/` and the DOGFOOD smoke (flyingrobots/bijou#1019). It amends DL-030;
+  every other pull request, `main` and release tags keep the full lane.
+
+- The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
+  beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
+  1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
+  top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
+
+- DL-039 records that machine-drafted translations enter the catalogs as `current`, as the French, Spanish and
+  German translations did, with an outstanding native-speaker review noted once per locale
+  (flyingrobots/bijou#960).
+
+- `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
+  CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
+  `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
+  CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
+- DL-040 records that Bijou's i18n packages become an independent localization toolkit that works especially well
+  with Bijou: the core never imports Bijou, Bijou-specific behaviour moves to an adapter package, and the plan is
+  container flyingrobots/bijou#992 (flyingrobots/bijou#993).
+
+- The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
+  JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
+  (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
+  buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
+  changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
+- DL-041 names the independent i18n toolkit Turnphrase: the core packages `turnphrase`, `turnphrase-tools`,
+  `turnphrase-node` and `turnphrase-xlsx` never import Bijou, and `turnphrase-bijou` carries the Bijou adapter
+  (flyingrobots/bijou#968).
+
+- The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
+  `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
+  `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
+  app looks the same in every mode. The components library's previews now start in the context's mode, which is
+  `interactive` on the showcase page as before.
+
+- DL-042 records that catalog messages use Unicode MessageFormat 2 for plural, select, inline formatting and markup,
+  with today's `{name}` placeholders migrating to `{$name}` (flyingrobots/bijou#970).
+
+- The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
+  `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
+  using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
+  up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
+  glyphs, which Sometype Mono lacks, still come from them.
+
+- DL-043 records that each translation carries a review state (`missing`, `machine`, `reviewed`) and a separate
+  `stale` flag; existing French, Spanish and German values migrate to `machine` (flyingrobots/bijou#981).
+
+- Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
+  (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
+  hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
+  former commit and push gates in the seal and is the local release gate; the publish workflow runs the suite
+  sealed on GitHub. AGENTS.md, CONTRIBUTING.md and `docs/guides/sealed-tests.md` say so.
+- DL-044 records how documents are translated: one segment per Markdown block, inline markup replaced by numbered
+  tokens, ids that survive edits elsewhere, and the string-table and XLIFF 2 mapping (flyingrobots/bijou#987).
+
+- The local sealed test worker uses the CPUs and memory Docker has. It was fixed at 2 CPUs, 4 GiB and 2 Vitest
+  workers. It now takes Docker's CPUs minus 2 (between 2 and 8) and its memory minus 2 GiB (between 4 and 8 GiB),
+  and runs one Vitest worker per CPU, never more than one per GiB (flyingrobots/bijou#953). On a 10-CPU workstation
+  with an 8 GB Docker VM the pre-push full suite took 271 s instead of 467 s. A 4-CPU GitHub runner keeps 2 CPUs.
+  The worker is renamed `bijou-sealed-tests-v2`; `docs/guides/sealed-tests.md` records the sizing.
+- DL-045 records the ids, aliases and fallback of the seven new DOGFOOD locales (`zh-Hans`, `ja`, `ko`, `pt-BR`,
+  `it`, `ru`, `ar`); Traditional Chinese tags resolve to English until a `zh-Hant` locale exists
+  (flyingrobots/bijou#673).
+
+- CI tests Windows again. The new job "Focused Unit Tests (windows, Node 22, outside the seal)" runs the Linux focused
+  lane's tests on a fresh GitHub-hosted Windows runner, outside the sealed runner, because the sealed Windows worker
+  ran out of storage before any test started (flyingrobots/bijou#932, flyingrobots/bijou#788). Its config, `scripts/vitest-windows.config.ts`,
+  refuses to load anywhere else, and `tests/ci-windows-job.test.ts` holds the job to its install, build, typecheck and test
+  commands and its list to the Linux lane's. `docs/guides/sealed-tests.md` and `AGENTS.md` record it as the second
+  exception to the seal. The suite's Vitest settings move to `scripts/vitest-shared-config.ts`, which both configs use.
+  The sealed Windows launcher (`scripts/docker-seal/windows.mjs`, its worker, image and bootstrap, and their tests) is
+  removed. The guards now refuse any Windows execution, and the local-path policy no longer admits Windows paths.
+
+- `createSurface` encodes its fill cell once and copies those bytes, instead of encoding every cell: a 210x50
+  Surface is created in about 0.6 ms instead of 8 ms, which makes every full-screen Surface and composite cheaper.
+  The landing page's frame drops from about 100 ms to 13 ms at 210x50. Its wordmark is rasterized once per screen
+  size and stamped onto the picture. The 3D Wave Surface evaluates its wave once per vertex, takes normals from
+  neighbouring heights, renders into one flat colour buffer and paints one sample per half-block pixel.
+
+- The published site's front page is a framed Bijou app (`createFramedApp`): the
+  new 3D Wave Surface demo (after laotzunami's Three.js graph) turns behind the
+  Bijou wordmark, centred with `placeSurface` and stamped onto the picture.
+  The frame brings the usual chrome: key hints, `?` help, `F2` settings
+  (wordmark, motion, open the demos) and `q` to quit. Enter opens the demo
+  gallery. The card grid and the random background are gone.
+
+- The tests of the fun shell, the gallery entries and the browser entry run on a fixture catalog of fakes
+  (`tests/helpers/fun-fixture.ts`), and no test holds the number, the list or the order of the real fun demos; the
+  browser tests read the cards from the page. Adding a demo is now its module, one catalog entry and its own recorded
+  frames, as `examples/fun/README.md` says. The build test finds each demo's code by the chunk that holds its module,
+  so it fails when a demo, or the fun demos' loader, loads another demo's code. Tests and docs only; no behaviour
+  changes. Origin: flyingrobots/bijou#920, from the review of flyingrobots/bijou#919.
+
+- The showcase gallery gives each bijou-fun demo a card and a page of its own, at `gallery.html?app=fun-<id>`, where
+  it runs alone with one row for its keys and no demo switcher. The single "Bijou Fun" entry is gone, and its address,
+  `?app=fun`, now opens the gallery. `examples/fun/registry.ts` is a catalog: each entry has a demo's id, name and
+  description and imports its module on demand, so each demo is a chunk of its own and opening one downloads no
+  other's. `demos`, `demosWithFonts`, `funBuild` and `loadFunBuild` are replaced by `catalog`, `loadDemos`,
+  `createSoloApp` (`examples/fun/solo.ts`) and `loadSolo`. `npm run fun` lists and switches every demo as before.
+  Origin: flyingrobots/bijou#902.
 
 - The sealed runner takes `--no-consumer-graphs`, which skips warming npm's
   cache for the consumer graphs after the lockfile install. CI's full-suite
@@ -92,6 +268,67 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Added
 
+- `npm run verify:lane` classifies changed paths into the fast or full
+  verification lane of DL-030, with the rule that decided each path. The diff
+  is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
+  Unknown paths, empty change sets, invalid paths, deletions, renames and every
+  error classify full; the sealed runner, gate scripts, schemas and nested
+  manifests are full in addition to the DL-030 table. Output is JSON Lines
+  against `schemas/bijou.verify-lane.event.v1.schema.json`, with `--human`
+  prose. Nothing reads the lane yet, so no required check changes
+  (flyingrobots/bijou#610).
+
+- Five original fun demos, in the Demos menu, the gallery and `npm run fun`:
+  Gargantua (a geodesic-raytraced Schwarzschild black hole with a lensed
+  accretion disk, photon ring and Doppler beaming); Shatter (a live dashboard of
+  real Bijou Components breaks into glyph physics and rewinds exactly into
+  place); Butterfly Effect (three universes of double pendulums, 1e-12 and 1e-9
+  apart, diverging, with a time scrubber and forking); Lenia (Bert Chan's
+  continuous cellular automaton, Orbium creatures on a torus); and Four Ways to
+  See (one comet simulation lowered live into all four output modes).
+
+- The fun demos are one framed Bijou app (`examples/fun/fun-app.ts`): Home shows
+  the 3D wave surface behind the Bijou wordmark, and Demos lists every demo beside
+  the selected one running. On Demos, the arrows or `j`/`k` choose, Enter plays
+  full-pane (Escape comes back), and Tab focuses the demo pane, which then gets
+  the demo's own keys and the pointer. `npm run fun:app` runs it in the terminal
+  and `npm run fun:web` in the browser; the published site's front page is the
+  same app.
+- `createFramedApp` has a key inspector (F9): the active layer and key priority,
+  the last keys and the route each took, every binding that can never fire and
+  what takes its key, and each key source in routing order. `debug: true` halts
+  the app with a dialog when the active page has such bindings, naming the
+  binding that takes each key, why it wins, and a fix (including a free key).
+- Eleven more fun demos ported from Observable sketches: 3D Wave Surface
+  (laotzunami), Adaptive Contours (Ricky Reusser, seven steppable stages),
+  Endless Loop, Random Bitmap, Voronoi Incircles, Line Integral Convolution
+  (stwind), Generative Painting (Karim Douieb), Noise Trails and Dashed Rings
+  (makio135), Oil Brushstrokes (akngs) and Periodic Tilings (Claudio Esperança).
+
+- `npm run fun` and the published site have eleven more generative demos, ported
+  from Observable sketches: Seamless Squares (after cdr6934), Truchet Tiles,
+  Some Triangles, Shapes on a QuadTree, Dancing to the Noise, Seeded Needles and
+  x ^ y mod n (after Saneef Ansari), and Tumbling Box Grid, Lenses, Noise Plane
+  Partition and Partition Peel (after Claudio Esperança). Each credits its
+  original in its file header.
+
+- The published site's front page is a Bijou app (`examples/fun/landing.ts`): a
+  fun demo picked at random runs behind the Bijou wordmark in Jacquard 12 and
+  one card per demo; arrows or the pointer choose, Enter or a click opens it.
+  `examples/web-gpu/landing.html` mounts it, and the Pages deploy publishes it
+  as `index.html` (the showcase page moves to `showcase.html`).
+- `npm run fun` has four generative demos: Star Field (after Mike Bostock),
+  Directional Tiles and Deformed Rectangles (after Saneef Ansari; the second
+  after Okazz) and Doyle Spiral (after Robin Houston), with shared half-block
+  pixel painting, seeded 3D noise and embedded palettes.
+
+- GitHub Pages publishes the web GPU showcase from `main`
+  (`.github/workflows/pages.yml`): the showcase, the demo gallery with the
+  bijou-fun demos (`gallery.html?app=fun`), DOGFOOD full-window and the DOM host
+  page, at <https://flyingrobots.github.io/bijou/>. The bundle is built in the
+  sealed runner and deployed unchanged; the README links the gallery in all four
+  languages.
+
 - The showcase gallery lists a second entry, `fun` ("Bijou Fun"), at
   `gallery.html?app=fun`: the `examples/fun` shell with its three demos, in
   the browser, answering keys and the pointer (the metaballs follow it with no
@@ -176,6 +413,19 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   total uses `summarizeEslintResults`, the function `lint:eslint` uses. It is
   not wired into CI, hooks or any gate, and no baseline or verdict changed
   (#369).
+- `examples/fun` gains two fluid demos ported from the owner's bijou-fun
+  project: `fluid` (a particle fluid tank around a hidden well) and
+  `flip-fluid` (a FLIP dam break with a movable obstacle). Their simulation
+  state lives in the demo's model and advances one fixed step per pulse,
+  pouring draws from the seeded generator, and the pour, source side, obstacle,
+  shake and reset keys are handled in each demo's own `update`. The shell's
+  digits and left and right arrows switch demos, so the shake keys are `z`,
+  `x`, `c` and the obstacle moves with `w a s d`. Both appear in the browser
+  gallery through the registry alone. The fluid tank follows the pane: the
+  demo contract gains a `resize` message (`width`, `height`) that the shell
+  sends to every demo before its first pulse and whenever the screen changes;
+  existing demos ignore it. See `docs/topics/fun-demos/README.md`.
+  Origin: flyingrobots/bijou#889.
 - `npm run fun` has two more demos: the outline font renderer and the 3D text
   cylinder, ported from bijou-fun. Both draw Space Mono Bold Italic
   (`assets/fonts/space-mono`, SIL Open Font License 1.1, with its licence text,
@@ -189,8 +439,34 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   then sends it every key but `ctrl+c`, and the font demos type, delete, clear
   and hide the HUD in their own `update`.
 
+- The fun demos gain the raymarcher, the raycaster game and the raytracer, ported from the owner's bijou-fun
+  project to the demo contract (`examples/fun/demos/`) and registered in `examples/fun/registry.ts`, so the browser
+  gallery lists them with no change under `examples/web-gpu`. The raycaster owns its player, movement, wall
+  collision, monsters and shooting in its own `update`; the raytracer owns its camera distance and pointer tilt, and
+  draws its lens jitter and soft-shadow samples from the seeded generator, so a frame is a pure function of the
+  model. The shell has no scroll-wheel message, so the raytracer zooms on `+` and `-`. Frame digests, text frames and
+  the raycaster's walking, collision and shooting are held by `tests/examples-fun-3d.test.ts` and
+  `tests/examples-fun-raycaster.test.ts`; each demo's frame cost at 177 by 53 is in `examples/fun/README.md`.
+  Origin: flyingrobots/bijou#890.
+
 ### Fixed
 
+- A framed app run through `run()` (as the browser canvas host does) now feeds
+  measured frame timings to its perf HUD. `App` gains an optional
+  `runtimeHooks(ctx)`, which `run()` applies; `createFramedApp` supplies its
+  timing hooks that way, and `controlApp` in `@flyingrobots/bijou-web` passes
+  them through. The HUD's `frame`, `view` and `diff` had read 0.00 ms.
+- The sealed toolchain image builds with the legacy Docker builder as well as
+  BuildKit: the seal marker gets its read-only mode from the build context, not
+  `COPY --chmod`.
+
+- `main` is green again after the showcase and fun-demo merges
+  (flyingrobots/bijou#926). The lens demo's wave-front fallback typechecks; the
+  fun catalog's types live in `examples/fun/catalog-entry.ts`, under the
+  150-line Code Dojo threshold; a catalog entry says `needsFont`, so the
+  showcase's landing page leaves the font demos out of its random background
+  without naming them; the fourteen newest demos draw the separator row under
+  their panel title; and the showcase's tests count the `Landing` app.
 - The sealed runner admits a worker on Docker Desktop, whose kernel lists
   fallback tunnel devices (`tunl0`, `sit0`, `gre0` and their relatives) and the
   `bonding_masters` control file under `/sys/class/net` even with

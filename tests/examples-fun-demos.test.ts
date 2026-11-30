@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { demos } from '../examples/fun/registry.js';
 import { GOLDENS } from './fixtures/examples-fun-goldens.js';
-import { SEED, byId, digest, feed, frameScript, funContext, mountEntry, pulses } from './helpers/fun-demos.js';
+import { SEED, byId, demos, digest, feed, frameScript, funContext, mountEntry, pulses } from './helpers/fun-demos.js';
 
 const SIZES: readonly (readonly [number, number])[] = [[80, 24], [177, 53]];
 
 describe('the bijou-fun demos at a fixed size, seed and frame', () => {
-  it('the registry lists the three ported demos in order', () => {
-    expect(demos.map((entry) => entry.id)).toEqual(['rainbow-gradient', 'wormhole', 'metaballs']);
+  it('the registry lists the three demos ported first', () => {
+    expect(demos.map((entry) => entry.id)).toEqual(expect.arrayContaining(['rainbow-gradient', 'wormhole', 'metaballs']));
   });
 
   for (const entry of demos) {

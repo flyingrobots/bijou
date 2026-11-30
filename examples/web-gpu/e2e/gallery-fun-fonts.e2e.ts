@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { activeIndex, BACKENDS, focusSurface, hasWebGpu, nextFrame } from './gallery-fun-support.js';
+import { BACKENDS, focusSurface, hasWebGpu, nextFrame, solo } from './gallery-fun-support.js';
 import { expectDemoOpen, openGallery } from './gallery-support.js';
 import { collectErrors, state } from './support.js';
 
@@ -23,14 +23,6 @@ async function vividCells(page: Page): Promise<number> {
   });
 }
 
-async function sessionCount(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const model = window.__bijouWebGpu?.model();
-    const sessions: unknown = typeof model === 'object' && model !== null ? Reflect.get(model, 'sessions') : undefined;
-    return Array.isArray(sessions) ? sessions.length : -1;
-  });
-}
-
 /**
  * Where the canvas can be read back, colour proves the outlines are drawn. A WebGPU canvas cannot be read back by a
  * scratch canvas, so there the picture must change with each edit instead.
@@ -40,36 +32,34 @@ async function expectInk(page: Page, readable: boolean, atLeast: number, previou
   return nextFrame(page, previous);
 }
 
-// The font demos come last in the shell, so `left` from the first demo wraps to the last one.
-const FONT_DEMOS = [{ id: 'font-renderer', lefts: 2 }, { id: 'text-cylinder', lefts: 1 }] as const;
+const FONT_DEMOS = ['font-renderer', 'text-cylinder'] as const;
 
 for (const backend of BACKENDS) {
-  for (const demo of FONT_DEMOS) {
-    test(`on ${backend} the ${demo.id} demo draws its text from the fetched font, takes typing, and the console stays clean`, async ({ page }) => {
+  for (const id of FONT_DEMOS) {
+    test(`on ${backend} the ${id} demo draws its text from the fetched font, takes typing, and the console stays clean`, async ({ page }) => {
       const errors = collectErrors(page);
       await page.goto('/gallery.html?backend=canvas2d');
       test.skip(backend === 'webgpu' && !(await hasWebGpu(page)), 'This browser exposes no WebGPU adapter (capability-refused).');
-      await openGallery(page, `app=fun&backend=${backend}`);
-      await expectDemoOpen(page, 'fun');
+      await openGallery(page, `app=fun-${id}&backend=${backend}`);
+      await expectDemoOpen(page, `fun-${id}`);
       await focusSurface(page);
-      const count = await sessionCount(page);
-      for (let left = 0; left < demo.lefts; left += 1) await page.keyboard.press('ArrowLeft');
-      await expect.poll(() => activeIndex(page)).toBe(count - demo.lefts);
       // Hide the HUD card, so that colour in the pane can only be the font's outlines.
       await page.keyboard.press('h');
       const readable = backend === 'canvas2d';
       const frame = await expectInk(page, readable, 3, (await state(page)).frameRgbaSha256);
-      // Typing takes every key, digits and q included, and escape gives the shell its keys back.
+      // Typing takes every key, digits, q and space included, and escape ends it.
       await page.keyboard.press('r');
       await page.keyboard.press('i');
+      await expect.poll(async () => (await solo(page)).capturing).toBe(true);
       await page.keyboard.press('2');
       await page.keyboard.press('q');
+      await page.keyboard.press('Space');
       await page.keyboard.press('w');
-      expect(await activeIndex(page)).toBe(count - demo.lefts);
+      expect((await solo(page)).paused).toBe(false);
       await expectInk(page, readable, 1, frame);
       await page.keyboard.press('Escape');
-      await page.keyboard.press('1');
-      await expect.poll(() => activeIndex(page)).toBe(0);
+      await expect.poll(async () => (await solo(page)).capturing).toBe(false);
+      expect(new URL(page.url()).searchParams.get('app')).toBe(`fun-${id}`);
       expect(await page.evaluate(() => window.__bijouWebGpu?.failures())).toEqual([]);
       expect(errors).toEqual([]);
     });

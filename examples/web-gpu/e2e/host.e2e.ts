@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { clickInDom, domCount, expectCount, expectOnly, pressOnCanvas, switchHost } from './host-support.js';
-import { collectErrors, hud, open, waitFor, witness } from './support.js';
+import { choose, collectErrors, hud, open, waitFor, witness } from './support.js';
 
 // One app, one model, presented either as cells on a canvas or as native
 // elements: the host switch stops one mount and starts the other with the
@@ -23,7 +23,8 @@ test('the dual-host counter set to 5 on the canvas shows 5 on the DOM host, take
   await expect(hud(page, 'host')).toHaveText('DOM');
   // The DOM host is not "negotiating": it shows its own status, and every app is reachable in the controls.
   await expect(page.locator('[data-status="dom"]')).toHaveText('DOM · native elements');
-  for (const app of await page.locator('[data-app]').all()) await expect(app).toBeInViewport();
+  // The demo select stays usable on the DOM host: it is above the Surface, not in the controls card.
+  await expect(page.locator('[data-select="app"]')).toBeEnabled();
   await expect(hostItem(page, 'dom')).toHaveAttribute('data-state', 'on');
   await expectOnly(page, 'dom');
   await clickInDom(page, 'app.increment');
@@ -80,14 +81,14 @@ test('an app without a scene projection offers no DOM host, and the HUD and the 
   const errors = collectErrors(page);
   await open(page, 'app=counter&backend=canvas2d');
   for (const [title, id] of [['Counter', 'counter'], ['Components library', 'components'], ['Hero', 'hero'], ['Component showcase', 'showcase']] as const) {
-    await page.getByRole('radio', { name: title, exact: true }).click();
+    await choose(page, 'app', title);
     await waitFor(page, (current) => current.app === id && current.presents > 0);
     await expect(hostItem(page, 'dom')).toBeDisabled();
     await expect(hostItem(page, 'canvas')).toHaveAttribute('data-state', 'on');
     await expect(hud(page, 'host')).toHaveText(`Canvas (no DOM: ${title} has no scene projection)`);
     await expect(page.locator('[data-host-note]')).toHaveText(`${title} has no scene projection, so it runs on the canvas only.`);
   }
-  await page.getByRole('radio', { name: 'Counter', exact: true }).click();
+  await choose(page, 'app', 'Counter');
   await waitFor(page, (current) => current.app === 'counter' && current.presents > 0);
   await pressOnCanvas(page, 'k');
   await expectCount(page, 'canvas', 1);
@@ -104,7 +105,7 @@ test('an app without a scene projection offers no DOM host, and the HUD and the 
   await expectCount(page, 'canvas', 1);
   await expectOnly(page, 'canvas');
 
-  await page.getByRole('radio', { name: 'Dual-host counter', exact: true }).click();
+  await choose(page, 'app', 'Dual-host counter');
   await waitFor(page, (current) => current.app === 'dual' && current.presents > 0);
   await expect(hostItem(page, 'dom')).toBeEnabled();
   await expect(page.locator('[data-host-note]')).toHaveCount(0);
