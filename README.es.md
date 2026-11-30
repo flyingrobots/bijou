@@ -2,7 +2,7 @@
 
 ![Reel principal de Bijou: el título de Bijou, el raytracer del laboratorio de render, un panel en vivo, un componente en cuatro modos de salida, DOGFOOD cambiando de inglés a español, guidedFlow() y explainability(), la gramática de gráficos, cambios de tema y el comando de instalación](assets/recordings/hero.webp)
 
-[English](README.md) · [Français](README.fr.md) · Español · [Deutsch](README.de.md)
+[English](README.md) · [Français](README.fr.md) · Español · [Deutsch](README.de.md) · [简体中文](README.zh.md)
 
 Crea aplicaciones de terminal en TypeScript, desde una pequeña CLI hasta un banco de trabajo a pantalla completa.
 
