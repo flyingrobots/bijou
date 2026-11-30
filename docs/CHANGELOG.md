@@ -75,6 +75,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- A pull request whose every path is `docs-only` runs only CI's fast lane (DL-046, flyingrobots/bijou#1020): the
+  build, lint, the docs and DOGFOOD gates, the DOGFOOD smoke and the tests that read `docs/`, instead of the full
+  suite, the browser suite, the cross-platform and Windows units and the bench. One `Verification gate` job reports
+  which lane ran and passes only when that lane passed. Any other pull request, `main` and tags run the full lane.
+
 - DL-046 records that a pull request whose every path classifies `docs-only` merges on CI's fast lane, which runs
   the build, lint, the tests that read `docs/` and the DOGFOOD smoke (flyingrobots/bijou#1019). It amends DL-030;
   every other pull request, `main` and release tags keep the full lane.
@@ -257,6 +262,16 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   no Node API.
 
 ### Added
+
+- `npm run verify:lane` classifies changed paths into the fast or full
+  verification lane of DL-030, with the rule that decided each path. The diff
+  is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
+  Unknown paths, empty change sets, invalid paths, deletions, renames and every
+  error classify full; the sealed runner, gate scripts, schemas and nested
+  manifests are full in addition to the DL-030 table. Output is JSON Lines
+  against `schemas/bijou.verify-lane.event.v1.schema.json`, with `--human`
+  prose. Nothing reads the lane yet, so no required check changes
+  (flyingrobots/bijou#610).
 
 - Five original fun demos, in the Demos menu, the gallery and `npm run fun`:
   Gargantua (a geodesic-raytraced Schwarzschild black hole with a lensed

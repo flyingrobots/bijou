@@ -7,6 +7,7 @@ import { GALLERY_DEMOS } from '../../examples/web-gpu/src/gallery/demos.js';
 
 // The showcase build refuses every Node built-in instead of stubbing it. These
 // cases build modules with the showcase's own Vite configuration, offline.
+// Its document plugin reads docs/ when the showcase bundles DOGFOOD.
 const root = new URL('../../', import.meta.url);
 const configFile = fileURLToPath(new URL('examples/web-gpu/vite.config.ts', root));
 
