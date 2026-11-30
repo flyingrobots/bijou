@@ -15,13 +15,16 @@ describe('the doc-reading tests the fast lane runs (DL-046)', () => {
     expect(readsDocs('const mydocs/x = 1; apidocs/')).toBe(false);
   });
 
-  it('selects the test that reads the theme doctrine path through a helper', () => {
+  it('selects doc readers that use a helper or a build configuration', () => {
     const root = fileURLToPath(new URL('../', import.meta.url));
     const paths = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/verification-lane-doc-tests.ts'], {
       cwd: root,
       encoding: 'utf8',
     });
-    expect(paths.split(/\n|\0/u)).toContain('scripts/docs-preview-theme.part01.test.ts');
+    expect(paths.split('\0')).toEqual(expect.arrayContaining([
+      'scripts/docs-preview-theme.part01.test.ts',
+      'tests/web-gpu/node-imports.test.ts',
+    ]));
   });
 
   it('keeps the matching candidates, sorted', () => {

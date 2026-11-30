@@ -47,9 +47,8 @@ describe('ci.yml runs only the fast lane for docs-only pull requests', () => {
 
   it('executes DOGFOOD smoke even when fast-lane paths are outside docs/', () => {
     const steps = get(job('smoke_dogfood'), 'steps');
-    expect(Array.isArray(steps)).toBe(true);
-    if (!Array.isArray(steps)) return;
-    const [skip, ...proof] = steps;
+    const smokeSteps: readonly unknown[] = Array.isArray(steps) ? steps : [];
+    const [skip, ...proof] = smokeSteps;
     expect(get(skip, 'if')).toContain("needs.changes.outputs.lane != 'fast'");
     expect(proof.length).toBeGreaterThan(0);
     for (const step of proof) {

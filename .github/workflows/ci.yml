@@ -15,7 +15,7 @@ jobs:
     outputs:
       dogfood: ${{ steps.dogfood.outputs.dogfood }}
       # DL-046: `fast` only for a pull request whose every path is docs-only; anything else is `full`.
-      lane: ${{ steps.lane.outputs.lane }}
+      lane: ${{ steps.lane.outcome == 'success' && steps.lane.outputs.lane || 'full' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -71,16 +71,22 @@ jobs:
           echo "DOGFOOD CI path gate: ${dogfood}" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v6
+        id: lane_node
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         with:
           node-version: "22"
       - name: Install locked dependencies
-        if: github.event_name == 'pull_request'
+        id: lane_dependencies
+        if: steps.lane_node.outcome == 'success'
+        continue-on-error: true
         run: npm ci --ignore-scripts --no-audit --fund=false
       # DL-046 (#1020): the DL-030 classifier on the pull request's diff, then fast only if every path is docs-only.
       # A push to main, a tag, a classifier error or no output is the full lane.
       - name: Classify the verification lane
         id: lane
+        if: github.event_name != 'pull_request' || steps.lane_dependencies.outcome == 'success'
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -93,7 +99,12 @@ jobs:
           # produced this exact candidate, even when the base branch advances.
           if decision=$(env -u GITHUB_OUTPUT npm run -s verify:lane -- --base HEAD^1); then
             printf '%s\n' "$decision"
-          fi | npx tsx scripts/verification-lane-ci.ts
+          fi | npx --no-install tsx scripts/verification-lane-ci.ts
+
+      - name: Report classifier fallback
+        if: steps.lane.outcome != 'success'
+        run: |
+          echo "Verification lane: full (classifier setup or execution failed)" >> "$GITHUB_STEP_SUMMARY"
 
   test:
     runs-on: ubuntu-latest
