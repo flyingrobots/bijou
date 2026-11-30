@@ -40,6 +40,23 @@ describe('ci.yml runs only the fast lane for docs-only pull requests', () => {
     expect(runs('docs_tests').some((run) => run.includes('verification-lane-doc-tests.ts'))).toBe(true);
   });
 
+  it('runs doc selection in a shell that propagates pipeline failures', () => {
+    const run = runs('docs_tests').find((command) => command.includes('verification-lane-doc-tests.ts'));
+    expect(run).toMatch(/bash -e -o pipefail -c/u);
+  });
+
+  it('executes DOGFOOD smoke even when fast-lane paths are outside docs/', () => {
+    const steps = get(job('smoke_dogfood'), 'steps');
+    expect(Array.isArray(steps)).toBe(true);
+    if (!Array.isArray(steps)) return;
+    const [skip, ...proof] = steps;
+    expect(get(skip, 'if')).toContain("needs.changes.outputs.lane != 'fast'");
+    expect(proof.length).toBeGreaterThan(0);
+    for (const step of proof) {
+      expect(get(step, 'if')).toContain("needs.changes.outputs.lane == 'fast'");
+    }
+  });
+
   it('has one always-reporting Verification gate that waits for every lane job and decides with the gate script', () => {
     expect(text('verification_gate', 'name')).toBe('Verification gate');
     expect(text('verification_gate', 'if')).toBe('always()');

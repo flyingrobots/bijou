@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { docTests, readsDocs } from './verification-lane-doc-tests.js';
 
@@ -11,6 +13,15 @@ describe('the doc-reading tests the fast lane runs (DL-046)', () => {
   it('does not count DOGFOOD\'s examples/docs/ or a word that merely ends in docs', () => {
     expect(readsDocs("import { x } from '../../examples/docs/app.js'")).toBe(false);
     expect(readsDocs('const mydocs/x = 1; apidocs/')).toBe(false);
+  });
+
+  it('selects the test that reads the theme doctrine path through a helper', () => {
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    const paths = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/verification-lane-doc-tests.ts'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    expect(paths.split(/\n|\0/u)).toContain('scripts/docs-preview-theme.part01.test.ts');
   });
 
   it('keeps the matching candidates, sorted', () => {
