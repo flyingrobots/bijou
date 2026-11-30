@@ -19,4 +19,11 @@ describe('applySurfaceBackground keeps wide graphemes intact (flyingrobots/bijou
 
     expect(applySurfaceBackground(surface, FRAME).get(1, 0).char).toBe(' ');
   });
+
+  it('preserves both continuation cells of a three-cell grapheme', () => {
+    const surface = applySurfaceBackground(parseAnsiToSurface('ｶﾞﾞx', 4, 1), FRAME);
+
+    expect([0, 1, 2, 3].map((x) => surface.get(x, 0).char)).toEqual(['ｶﾞﾞ', '', '', 'x']);
+    expect(surface.get(2, 0).bg).toBe('#101010');
+  });
 });

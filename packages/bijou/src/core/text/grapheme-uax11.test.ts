@@ -72,3 +72,17 @@ describe('emoji rules the table does not change', () => {
     expect(graphemeClusterWidth('1️⃣')).toBe(2);
   });
 });
+
+describe('wide combining marks (flyingrobots/bijou#860)', () => {
+  it.each([0x302a, 0x302b, 0x302c, 0x302d, 0x3099, 0x309a])(
+    'keeps the narrow base at one cell with combining code point %i',
+    (mark) => {
+      // The table classifies the mark W, but it adds no cell to its base.
+      expect(graphemeWidth(`a${String.fromCodePoint(mark)}`), hex(mark)).toBe(1);
+    },
+  );
+
+  it('keeps halfwidth kana at one cell with a combining sound mark', () => {
+    expect(graphemeWidth('\uff76\u3099')).toBe(1);
+  });
+});
