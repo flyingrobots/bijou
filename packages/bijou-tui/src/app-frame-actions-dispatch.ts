@@ -36,8 +36,10 @@ export function applyFrameAction<PageModel, Msg>(
       return [{ ...model, helpOpen: !model.helpOpen }, []];
     case 'toggle-perf-hud':
       return [{ ...model, perfHudOpen: !model.perfHudOpen }, []];
+    case 'toggle-key-inspector':
+      return [{ ...model, keyInspectorOpen: !model.keyInspectorOpen }, []];
     case 'toggle-footer':
-      return toggleFooter(model);
+      return toggleFooter(model, options.ctx);
     case 'toggle-settings':
       return [toggleSettings(model, options, pagesById), []];
     case 'toggle-shell-theme-mode':

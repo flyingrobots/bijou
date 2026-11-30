@@ -6,6 +6,7 @@ on:
     tags: [ "v*.*.*", "v*.*.*-*" ]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   changes:
@@ -13,10 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       dogfood: ${{ steps.dogfood.outputs.dogfood }}
+      # DL-046: `fast` only for a pull request whose every path is docs-only; anything else is `full`.
+      lane: ${{ steps.lane.outcome == 'success' && steps.lane.outputs.lane || 'full' }}
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          # The merge base with the pull request's base, for the lane classifier.
+          fetch-depth: 0
 
       - name: Classify DOGFOOD relevance
         id: dogfood
@@ -66,6 +70,42 @@ jobs:
           echo "dogfood=${dogfood}" >> "$GITHUB_OUTPUT"
           echo "DOGFOOD CI path gate: ${dogfood}" >> "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/setup-node@v6
+        id: lane_node
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          node-version: "22"
+      - name: Install locked dependencies
+        id: lane_dependencies
+        if: steps.lane_node.outcome == 'success'
+        continue-on-error: true
+        run: npm ci --ignore-scripts --no-audit --fund=false
+      # DL-046 (#1020): the DL-030 classifier on the pull request's diff, then fast only if every path is docs-only.
+      # A push to main, a tag, a classifier error or no output is the full lane.
+      - name: Classify the verification lane
+        id: lane
+        if: github.event_name != 'pull_request' || steps.lane_dependencies.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
+            echo "lane=full" >> "$GITHUB_OUTPUT"
+            echo "Verification lane: full (${GITHUB_EVENT_NAME})" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Checkout uses the PR merge commit. Its first parent is the base that
+          # produced this exact candidate, even when the base branch advances.
+          if decision=$(env -u GITHUB_OUTPUT npm run -s verify:lane -- --base HEAD^1); then
+            printf '%s\n' "$decision"
+          fi | npx --no-install tsx scripts/verification-lane-ci.ts
+
+      - name: Report classifier fallback
+        if: steps.lane.outcome != 'success'
+        run: |
+          echo "Verification lane: full (classifier setup or execution failed)" >> "$GITHUB_STEP_SUMMARY"
+
   test:
     runs-on: ubuntu-latest
     needs: changes
@@ -98,10 +138,10 @@ jobs:
           name: component-audit
           path: ${{ runner.temp }}/bijou-sealed-evidence/*/exports/audit/component-audit.md
       - name: DOGFOOD coverage gate
-        if: matrix.node-version == 22 && needs.changes.outputs.dogfood == 'true'
+        if: matrix.node-version == 22 && (needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast')
         run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run dogfood:coverage:gate'
       - name: DOGFOOD i18n policy gate
-        if: matrix.node-version == 22 && needs.changes.outputs.dogfood == 'true'
+        if: matrix.node-version == 22 && (needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast')
         shell: bash
         run: |
           set -euo pipefail
@@ -128,6 +168,9 @@ jobs:
   suite:
     name: Full test suite (Node ${{ matrix.node-version }}, shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
     strategy:
       fail-fast: false
       matrix:
@@ -148,6 +191,9 @@ jobs:
   smoke_gates:
     name: Smoke and type gates
     runs-on: ubuntu-latest
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -171,6 +217,9 @@ jobs:
   browser_web_gpu:
     name: Browser Suite (web-gpu, Chrome)
     runs-on: ubuntu-latest
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
     permissions:
       contents: read
     steps:
@@ -197,6 +246,9 @@ jobs:
   unit_cross_platform:
     name: Focused Unit Tests (${{ matrix.label }}, Node 22)
     runs-on: ${{ matrix.os }}
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
     permissions:
       contents: read
     strategy:
@@ -206,14 +258,9 @@ jobs:
           - label: ubuntu
             os: ubuntu-latest
             sealed-runner: run.mjs --isolated-ci
-          # The native Windows lane is switched off (2026-11-24): its sealed
-          # worker runs out of storage before any test starts
-          # (flyingrobots/bijou#788), so it was red on every run and proved
-          # nothing. Windows is not verified until it returns; README.md says
-          # so. To restore it, add back:
-          #   - label: windows
-          #     os: windows-2022
-          #     sealed-runner: windows.mjs
+          # Windows runs outside the seal, in job unit_windows below. Its sealed
+          # worker ran out of storage before any test started
+          # (flyingrobots/bijou#788).
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -274,10 +321,38 @@ jobs:
           scripts/docs-preview-theme.part04.test.ts
           scripts/ci-workflow-policy.test.ts
           scripts/docker-seal/require-docker.test.ts
-          scripts/docker-seal/windows-policy.test.ts
-          scripts/docker-seal/windows-usage.test.ts
-          scripts/docker-seal/windows-quarantine.test.ts
-          scripts/docker-seal/windows-extraction.test.ts
+
+  # The one test job outside the seal besides the browser suite: see
+  # "Windows, outside the seal" in docs/guides/sealed-tests.md. Each GitHub
+  # Windows runner is a fresh virtual machine, so the job installs, builds,
+  # typechecks and runs the Linux lane's focused tests there, and nothing else.
+  # tests/ci-windows-job.test.ts holds it to these steps and that list.
+  unit_windows:
+    name: Focused Unit Tests (windows, Node 22, outside the seal)
+    runs-on: windows-2022
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
+    # The seal's own session limit (LIMITS.deadline in scripts/docker-seal/constants.mjs).
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # The tests run with network access, so the job token is not left on disk.
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --fund=false
+      - name: Build
+        run: npm run build
+      - name: Typecheck the tests
+        run: npm run typecheck:test
+      - name: Focused portable unit tests
+        run: node node_modules/vitest/vitest.mjs run --config scripts/vitest-windows.config.ts
 
   smoke_dogfood:
     name: Smoke DOGFOOD (${{ matrix.lane.label }})
@@ -292,24 +367,27 @@ jobs:
             command: smoke:dogfood:docs
     steps:
       - name: Skip unrelated DOGFOOD smoke
-        if: needs.changes.outputs.dogfood != 'true'
+        if: needs.changes.outputs.dogfood != 'true' && needs.changes.outputs.lane != 'fast'
         run: echo "DOGFOOD smoke skipped because no DOGFOOD-relevant paths changed."
 
       - uses: actions/checkout@v6
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
       - uses: actions/setup-node@v6
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         with:
           node-version: "22"
       - name: Prepare sealed toolchain
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
-      - if: needs.changes.outputs.dogfood == 'true'
+      - if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run ${{ matrix.lane.command }}'
 
   bench_gradient:
     name: Bench Gradient
     runs-on: ubuntu-latest
+    needs: changes
+    # DL-046: a docs-only pull request takes the fast lane, which skips this job.
+    if: needs.changes.outputs.lane != 'fast'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -339,11 +417,56 @@ jobs:
             ${{ runner.temp }}/bijou-bench/gradient-ci.json
             ${{ runner.temp }}/bijou-bench/gradient-ci-summary.md
 
+  # DL-046: the fast lane's own job, for a docs-only pull request: the test typecheck and every test that reads docs/.
+  docs_tests:
+    name: Doc-reading tests
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.lane == 'fast'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Prepare sealed toolchain
+        run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
+      - name: Typecheck and run doc-reading tests
+        run: >-
+          node scripts/docker-seal/run.mjs --isolated-ci -- bash -e -o pipefail -c
+          'npm run build && npm run typecheck:test &&
+          npx tsx scripts/verification-lane-doc-tests.ts | xargs -0 -r -n 20 node scripts/run-vitest.mjs'
+
+  code_dojo:
+    uses: ./.github/workflows/code-dojo.yml
+    permissions:
+      contents: read
+
+  # DL-046: the one always-reporting status, passing only when every job of the lane that ran passed.
+  verification_gate:
+    name: Verification gate
+    if: always()
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Decide
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LANE: ${{ needs.changes.outputs.lane }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: node --experimental-strip-types scripts/verification-gate.ts
+
   wall_time_summary:
     name: Wall time summary
     if: always()
     continue-on-error: true
-    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, smoke_dogfood, bench_gradient]
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo, verification_gate]
     runs-on: ubuntu-latest
     permissions:
       actions: read

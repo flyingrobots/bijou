@@ -1,3 +1,4 @@
+import { cellFontById } from './cell-fonts.js';
 import type { HudState } from './hud.js';
 import type { ShowcaseSession } from './session.js';
 
@@ -17,6 +18,8 @@ export interface ShowcaseProbe {
   toggleHost: ShowcaseSession['toggleHost'];
   loseContext: ShowcaseSession['loseContext'];
   resetAtlas: ShowcaseSession['resetAtlas'];
+  /** Switch the cell font by id (`CELL_FONTS`); an unknown id is the default font. */
+  setFont(id: string): Promise<void>;
   unmount: ShowcaseSession['unmount'];
 }
 
@@ -66,6 +69,7 @@ export function installProbe(session: ShowcaseSession): void {
     toggleHost: () => session.toggleHost(),
     loseContext: () => session.loseContext(),
     resetAtlas: () => session.resetAtlas(),
+    setFont: (id) => session.setFont(cellFontById(id)),
     unmount: () => session.unmount(),
   };
 }
