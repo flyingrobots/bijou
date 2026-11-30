@@ -5,9 +5,9 @@ import { pathToFileURL } from 'node:url';
 export type JobResult = 'success' | 'failure' | 'cancelled' | 'skipped';
 
 /** The jobs each lane must see succeed (DL-046). `test` holds the build, lint and the docs and DOGFOOD gates. */
-export const FAST_REQUIRED: readonly string[] = ['changes', 'test', 'docs_tests', 'smoke_dogfood'];
+export const FAST_REQUIRED: readonly string[] = ['changes', 'test', 'docs_tests', 'smoke_dogfood', 'code_dojo'];
 export const FULL_REQUIRED: readonly string[] = [
-  'changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient',
+  'changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient', 'code_dojo',
 ];
 
 export interface GateDecision {

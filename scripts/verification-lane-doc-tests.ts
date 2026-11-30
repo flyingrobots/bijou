@@ -1,26 +1,49 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { buildRuntimeImportGraph } from './code-dojo-runtime-import-graph.js';
+import { isIncludedTestFile } from './vitest-shards.mjs';
 
-/**
- * A read of the repository's `docs/` (a path that starts at `docs/` or climbs to it with `../`) or of the
- * changelog. `examples/docs/` is DOGFOOD's source, not documentation, so it does not count.
- */
-const READS_DOCS = /(?<![\w./-])docs\/|\.\.\/docs\/|CHANGELOG\.md/u;
+// Match repository paths, including a standalone segment in a path constructor.
+const READS_DOCS = /(?<![\w./-])docs\/|\.\.\/docs\/|['"]docs['"]|CHANGELOG\.md/u;
 
-/** Whether a test file's source reads the repository's `docs/` (not DOGFOOD's `examples/docs/`) or the changelog. */
+/** Whether a source file names the repository's docs tree or the changelog. */
 export function readsDocs(source: string): boolean {
   return READS_DOCS.test(source);
 }
 
-/** The tracked test files, of `candidates`, whose source reads `docs/`, sorted. */
-export function docTests(candidates: readonly { readonly path: string; readonly source: string }[]): string[] {
-  return candidates.filter((candidate) => readsDocs(candidate.source)).map((candidate) => candidate.path).sort();
+/** Select tests that name docs directly or load a relative runtime module that does. */
+export function docTests(
+  sources: readonly { readonly path: string; readonly source: string }[],
+  candidates: readonly string[] = sources.map(({ path }) => path),
+): string[] {
+  const sourceByPath = new Map(sources.map(({ path, source }) => [path, source]));
+  const graph = buildRuntimeImportGraph({
+    files: [...sourceByPath.keys()],
+    read: (file) => sourceByPath.get(file) ?? '',
+  });
+
+  // Walk from docs readers to their importers, visiting each module once.
+  const importers = new Map<string, string[]>();
+  for (const [file, dependencies] of graph) {
+    for (const dependency of dependencies) {
+      const callers = importers.get(dependency) ?? [];
+      callers.push(file);
+      importers.set(dependency, callers);
+    }
+  }
+  const readers = new Set(sources.filter(({ source }) => readsDocs(source)).map(({ path }) => path));
+  for (const file of readers) {
+    for (const importer of importers.get(file) ?? []) readers.add(importer);
+  }
+  return candidates.filter((path) => readers.has(path)).sort();
 }
 
-// `npx tsx scripts/verification-lane-doc-tests.ts` prints one test file a line: the fast lane's doc-reading tests (DL-046).
+// Emit NUL-delimited paths so xargs preserves spaces and shell metacharacters.
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const paths = execFileSync('git', ['ls-files', '*.test.ts', '*.test.mjs'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-  const selected = docTests(paths.map((path) => ({ path, source: readFileSync(path, 'utf8') })));
-  process.stdout.write(selected.map((path) => `${path}\n`).join(''));
+  const paths = execFileSync('git', ['ls-files', '-z', '*.ts', '*.tsx'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  const sources = paths.map((path) => ({ path, source: readFileSync(path, 'utf8') }));
+  const selected = docTests(sources, paths.filter(isIncludedTestFile));
+  if (selected.length === 0) throw new Error('No doc-reading tests were selected.');
+  process.stdout.write(`${selected.join('\0')}\0`);
 }

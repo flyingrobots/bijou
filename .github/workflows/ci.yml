@@ -70,9 +70,11 @@ jobs:
           echo "DOGFOOD CI path gate: ${dogfood}" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v6
+        if: github.event_name == 'pull_request'
         with:
           node-version: "22"
       - name: Install locked dependencies
+        if: github.event_name == 'pull_request'
         run: npm ci --ignore-scripts --no-audit --fund=false
       # DL-046 (#1020): the DL-030 classifier on the pull request's diff, then fast only if every path is docs-only.
       # A push to main, a tag, a classifier error or no output is the full lane.
@@ -86,8 +88,11 @@ jobs:
             echo "Verification lane: full (${GITHUB_EVENT_NAME})" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git fetch --no-tags origin "${GITHUB_BASE_REF}"
-          { env -u GITHUB_OUTPUT npm run -s verify:lane -- --base FETCH_HEAD || true; } | npx tsx scripts/verification-lane-ci.ts
+          # Checkout uses the PR merge commit. Its first parent is the base that
+          # produced this exact candidate, even when the base branch advances.
+          if decision=$(env -u GITHUB_OUTPUT npm run -s verify:lane -- --base HEAD^1); then
+            printf '%s\n' "$decision"
+          fi | npx tsx scripts/verification-lane-ci.ts
 
   test:
     runs-on: ubuntu-latest
@@ -121,10 +126,10 @@ jobs:
           name: component-audit
           path: ${{ runner.temp }}/bijou-sealed-evidence/*/exports/audit/component-audit.md
       - name: DOGFOOD coverage gate
-        if: matrix.node-version == 22 && needs.changes.outputs.dogfood == 'true'
+        if: matrix.node-version == 22 && (needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast')
         run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run dogfood:coverage:gate'
       - name: DOGFOOD i18n policy gate
-        if: matrix.node-version == 22 && needs.changes.outputs.dogfood == 'true'
+        if: matrix.node-version == 22 && (needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast')
         shell: bash
         run: |
           set -euo pipefail
@@ -350,19 +355,19 @@ jobs:
             command: smoke:dogfood:docs
     steps:
       - name: Skip unrelated DOGFOOD smoke
-        if: needs.changes.outputs.dogfood != 'true'
+        if: needs.changes.outputs.dogfood != 'true' && needs.changes.outputs.lane != 'fast'
         run: echo "DOGFOOD smoke skipped because no DOGFOOD-relevant paths changed."
 
       - uses: actions/checkout@v6
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
       - uses: actions/setup-node@v6
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         with:
           node-version: "22"
       - name: Prepare sealed toolchain
-        if: needs.changes.outputs.dogfood == 'true'
+        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
-      - if: needs.changes.outputs.dogfood == 'true'
+      - if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'
         run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run ${{ matrix.lane.command }}'
 
   bench_gradient:
@@ -413,17 +418,22 @@ jobs:
           node-version: "22"
       - name: Prepare sealed toolchain
         run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
-      - name: Typecheck the tests
-        run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run typecheck:test'
-      # Batches of 20: Vitest finds no files when given a very long filter list. -r: an empty list runs nothing.
-      - name: Tests that read docs/
-        run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npx tsx scripts/verification-lane-doc-tests.ts | xargs -r -n 20 npm run test:run --'
+      - name: Typecheck and run doc-reading tests
+        run: >-
+          node scripts/docker-seal/run.mjs --isolated-ci -- bash -e -o pipefail -c
+          'npm run build && npm run typecheck:test &&
+          npx tsx scripts/verification-lane-doc-tests.ts | xargs -0 -r -n 20 node scripts/run-vitest.mjs'
+
+  code_dojo:
+    uses: ./.github/workflows/code-dojo.yml
+    permissions:
+      contents: read
 
   # DL-046: the one always-reporting status, passing only when every job of the lane that ran passed.
   verification_gate:
     name: Verification gate
     if: always()
-    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests]
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -442,7 +452,7 @@ jobs:
     name: Wall time summary
     if: always()
     continue-on-error: true
-    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, verification_gate]
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo, verification_gate]
     runs-on: ubuntu-latest
     permissions:
       actions: read

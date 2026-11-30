@@ -4,7 +4,7 @@
 **full** verification lane, with the rule that decided each path. It implements
 the path classification of
 [DL-030](../../design/DL-030-fast-and-full-verification-lanes.md). CI reads it
-for one decision, [DL-046](../../design/DL-046-docs-only-fast-merge.md): a pull
+for one decision, [DL-046](https://github.com/flyingrobots/bijou/issues/1019): a pull
 request whose every path is `docs-only` runs only the fast lane (see
 [In CI](#in-ci)). No hook or witness reads it.
 
@@ -60,20 +60,18 @@ lockfiles and `tsconfig*.json`. Each addition moves paths from fast or
 
 `docs/CHANGELOG.md` is `docs-only`. Nearly every pull request edits it.
 
-Every fast pattern has an entry in `FAST_JUSTIFICATIONS` naming what still
-verifies a change to it: the fast lane's build, ratchets, lint, test type
-check, DOGFOOD localization gates and related tests, and the full lane that
-DL-030 runs before every merge.
+Every fast pattern has an entry in `FAST_JUSTIFICATIONS` recording the
+original DL-030 classification rationale. Hosted CI uses the checks in
+[In CI](#in-ci) to decide what each pull request must pass.
 
 ## The `dogfood` flag
 
-`dogfood` is true when any path matches the DOGFOOD-relevance patterns that the
-pre-push hook and `ci.yml` evaluate in shell (`DOGFOOD_PATTERNS`, where `*`
-matches across `/`). An empty change set or an invalid path also sets it. It is
-independent of the lane: `docs/CHANGELOG.md` is fast and DOGFOOD-relevant.
-Until flyingrobots/bijou#611 removes the shell copies,
-`scripts/verification-lane-parity.test.ts` runs both shell functions over every
-tracked path and fails on any disagreement.
+`dogfood` is true when any path matches the DOGFOOD-relevance patterns
+(`DOGFOOD_PATTERNS`, where `*` matches across `/`). An empty change set or an
+invalid path also sets it. It is independent of the lane. For example,
+`docs/CHANGELOG.md` is fast and DOGFOOD-relevant.
+`scripts/verification-lane-parity.test.ts` compares the classifier with the
+shell definitions. The Git hooks run no tests and there is no pre-push hook.
 
 ## Command
 
@@ -107,8 +105,9 @@ to `$GITHUB_OUTPUT`. It never reports fast.
 ## In CI
 
 The `changes` job of `.github/workflows/ci.yml` runs `verify:lane` on a pull
-request's diff, from the merge base with the base branch, with `$GITHUB_OUTPUT`
-unset so the classifier's own `lane=` cannot reach the workflow.
+request's diff against the first parent of GitHub's merge commit.
+`$GITHUB_OUTPUT` is unset for the classifier, so only the CI adapter can
+set the workflow's lane.
 `scripts/verification-lane-ci.ts` reads its JSON line and outputs `lane=fast`
 only when the overall lane is fast **and** every path's reason is `docs-only`.
 A test-only or script-tooling path, which DL-030 also calls fast, makes the
@@ -116,19 +115,20 @@ lane full, as do a push to `main`, a tag, a classifier error and no output.
 
 | Lane | Runs | Skips |
 | --- | --- | --- |
-| fast | `changes`, `test` (build, lint, the docs and DOGFOOD gates), `Smoke DOGFOOD`, `Doc-reading tests` (the test typecheck and every test file that reads `docs/`) | the full test suite, smoke and type gates, the browser suite, the cross-platform and Windows unit jobs, the bench |
+| fast | `changes`, `test` (build, lint, the docs and DOGFOOD gates), `Smoke DOGFOOD`, `Doc-reading tests` (test typecheck and selected tests), Code Dojo | the full test suite, smoke and type gates, the browser suite, the cross-platform and Windows unit jobs, the bench |
 | full | every job but `Doc-reading tests` | `Doc-reading tests` |
 
 _Table 1. What each CI lane runs._
 
-`Doc-reading tests` takes its files from `scripts/verification-lane-doc-tests.ts`:
-every tracked test file whose source reads a path starting at `docs/` (or
-climbing to it with `../`), or `CHANGELOG.md`. DOGFOOD's `examples/docs/` does
-not count. It runs them in batches of 20, because Vitest finds no files when
-given a very long filter list.
+`scripts/verification-lane-doc-tests.ts` scans tracked source for references
+to repository documentation and follows relative runtime imports and
+re-exports from each test. A test that computes a documentation path at
+runtime can declare it in a comment using its repository-relative `docs/` path.
+The sealed job runs the selected tests in batches of 20 and fails if selection
+fails or returns an empty list.
 
 `Verification gate` always runs last and passes only when every job of the lane
-that ran succeeded (`scripts/verification-gate.ts`). It is the one status to
-read for a pull request's verdict.
+that ran succeeded (`scripts/verification-gate.ts`). CI calls the reusable
+Code Dojo workflow and includes its result in that verdict.
 
 The test ledger is [test-plan.md](./test-plan.md).

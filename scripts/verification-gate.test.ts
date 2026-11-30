@@ -5,8 +5,8 @@ const all = (names: readonly string[], result: string) => Object.fromEntries(nam
 
 describe('the Verification gate (DL-046)', () => {
   it('names the fast lane\'s jobs, and the full lane\'s, which never include the fast-only doc tests', () => {
-    expect([...FAST_REQUIRED].sort()).toEqual(['changes', 'docs_tests', 'smoke_dogfood', 'test']);
-    expect(FULL_REQUIRED).toEqual(expect.arrayContaining(['changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient']));
+    expect([...FAST_REQUIRED].sort()).toEqual(['changes', 'code_dojo', 'docs_tests', 'smoke_dogfood', 'test']);
+    expect(FULL_REQUIRED).toEqual(expect.arrayContaining(['changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient', 'code_dojo']));
     expect(FULL_REQUIRED).not.toContain('docs_tests');
   });
 
