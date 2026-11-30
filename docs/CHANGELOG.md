@@ -80,6 +80,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   suite, the browser suite, the cross-platform and Windows units and the bench. One `Verification gate` job reports
   which lane ran and passes only when that lane passed. Any other pull request, `main` and tags run the full lane.
 
+- DL-046 records that a pull request whose every path classifies `docs-only` merges on CI's fast lane, which runs
+  the build, lint, the tests that read `docs/` and the DOGFOOD smoke (flyingrobots/bijou#1019). It amends DL-030;
+  every other pull request, `main` and release tags keep the full lane.
+
 - The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
   beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
   1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
