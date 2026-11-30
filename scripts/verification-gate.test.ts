@@ -34,6 +34,11 @@ describe('the Verification gate (DL-046)', () => {
     expect(gateDecision('full', { ...all(FULL_REQUIRED, 'success'), code_dojo: { result: 'failure' } }).pass).toBe(false);
   });
 
+  it('fails without individual proof for the required matrix legs', () => {
+    expect(gateDecision('fast', all(FAST_REQUIRED, 'success')).pass).toBe(false);
+    expect(gateDecision('full', all(FULL_REQUIRED, 'success')).pass).toBe(false);
+  });
+
   it('treats an unknown lane, or a missing job, as a failure', () => {
     expect(gateDecision('', all(FULL_REQUIRED, 'success')).pass).toBe(false);
     expect(gateDecision('full', {}).pass).toBe(false);
