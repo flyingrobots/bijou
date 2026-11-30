@@ -52,7 +52,7 @@ renders `docs/`. The fast lane runs what can notice a broken document:
 | `npm run build`, `npm run lint`, the test typecheck | The tree still builds and lints. |
 | Every test file that reads `docs/` by path, chosen by a script | The checks a document can break. The script's own test pins how it chooses. |
 | The DOGFOOD smoke tests | DOGFOOD renders `docs/`. |
-| Code Dojo (its own workflow) | Unchanged. |
+| Code Dojo (reusable workflow) | CI includes the existing standards checks in the Verification gate. |
 
 _Table 1. The fast lane for a docs-only pull request._
 
