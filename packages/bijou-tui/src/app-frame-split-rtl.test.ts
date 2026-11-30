@@ -83,7 +83,7 @@ describe('framed app split panes follow the frame direction', () => {
     const f = frame('ltr');
     expect(focused(press(f, f.model, click(5)))).toBe('start');
     void f.i18n.setLocale('en', 'rtl');
-    expect(focused(press(f, f.model, click(5)))).toBe('end');
+    expect(focused(f.app.update(click(5), f.model)[0])).toBe('end');
     expect(labelCol(f, f.model, 'START')).toBeGreaterThan(20);
   });
 

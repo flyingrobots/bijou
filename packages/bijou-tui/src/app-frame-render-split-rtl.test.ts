@@ -84,6 +84,30 @@ describe('frame split panes under rtl', () => {
     expect(rtl.paneRects.get('o2')?.col).toBe(0);
   });
 
+  it('mirrors an unequal grid and its nested row split using logical area order', () => {
+    const node: FrameLayoutNode = {
+      kind: 'grid', gridId: 'grid', columns: [8, '1fr'], rows: ['1fr'],
+      gap: 1, areas: ['side body'], cells: {
+        side: pane('side'),
+        body: row('body', pane('start'), pane('end'), 0.4),
+      },
+    };
+    const ltr = render(node, 'ltr', interactive());
+    const rtl = render(node, 'rtl', interactive());
+    expect(ltr.paneRects.get('side')).toEqual({ row: 0, col: 0, width: 8, height: H });
+    expect(rtl.paneRects.get('side')).toEqual({ row: 0, col: 13, width: 8, height: H });
+    expect(rtl.paneRects.get('start')?.col).toBeGreaterThan(rtl.paneRects.get('end')?.col ?? W);
+    expect(rtl.paneOrder).toEqual(['side', 'start', 'end']);
+  });
+
+  it('keeps a row split physical when its inline direction explicitly overrides rtl', () => {
+    const node: FrameLayoutNode & { readonly inlineDirection: 'ltr' } = {
+      kind: 'split', splitId: 'physical', inlineDirection: 'ltr',
+      state: { ratio: 0.5, focused: 'a' }, paneA: pane('start'), paneB: pane('end'),
+    };
+    expect(render(node, 'rtl', interactive()).paneRects.get('start')?.col).toBe(0);
+  });
+
   it('keeps pane order logical (start to end) in both directions', () => {
     expect(render(NESTED, 'ltr', interactive()).paneOrder).toEqual(['a1', 'a2', 'm2', 'o2']);
     expect(render(NESTED, 'rtl', interactive()).paneOrder).toEqual(['a1', 'a2', 'm2', 'o2']);
