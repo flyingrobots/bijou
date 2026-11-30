@@ -129,6 +129,8 @@ fails or returns an empty list.
 
 `Verification gate` always runs last and passes only when every job of the lane
 that ran succeeded (`scripts/verification-gate.ts`). CI calls the reusable
-Code Dojo workflow and includes its result in that verdict.
+Code Dojo workflow and includes its result in that verdict. The gate also
+checks each required matrix job in the Actions run, including results from
+earlier attempts when only failed jobs were rerun.
 
 The test ledger is [test-plan.md](./test-plan.md).

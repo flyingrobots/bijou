@@ -448,6 +448,7 @@ jobs:
     needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo]
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
     steps:
       - uses: actions/checkout@v6
@@ -456,6 +457,7 @@ jobs:
           node-version: "22"
       - name: Decide
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           LANE: ${{ needs.changes.outputs.lane }}
           NEEDS: ${{ toJSON(needs) }}
         run: node --experimental-strip-types scripts/verification-gate.ts
