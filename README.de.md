@@ -2,7 +2,7 @@
 
 ![Bijou-Hero-Reel: der Bijou-Titel, der Raytracer des Render Lab, ein Live-Dashboard, eine Komponente in vier Ausgabemodi, DOGFOOD beim Wechsel von Englisch zu Spanisch, guidedFlow() und explainability(), die Plot-Grammatik, Theme-Wechsel und der Installationsbefehl](assets/recordings/hero.webp)
 
-[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · Deutsch
+[English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · Deutsch · [简体中文](README.zh.md)
 
 Baue Terminalanwendungen in TypeScript, von der kleinen CLI bis zur Vollbild-Werkbank.
 
