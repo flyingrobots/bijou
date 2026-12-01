@@ -16,8 +16,8 @@ Origin: flyingrobots/bijou#678.
 | TW-03 | Combining marks take no cell. | `gives combining marks no cell of their own` | Implemented |
 | TW-04 | East Asian Ambiguous characters are one cell. | `measures every listed Ambiguous character as one cell` | Implemented |
 | TW-05 | Ambiguous characters wrap as one cell beside wide ones. | `wraps Ambiguous characters as one cell beside wide ones` | Implemented |
-| TW-06 | Conjoining jamo syllables are two cells. | `grapheme-spacing-units.test.ts`: `measures a leading + vowel + final jamo syllable as two cells`, `measures leading + vowel and Old Hangul syllables as two cells`, `measures a lone leading jamo as two cells` | Implemented |
-| TW-07 | Halfwidth voiced marks are one cell each. | `grapheme-spacing-units.test.ts`: `keeps ｶﾞ one cluster and measures it as two cells`, `counts each attached halfwidth mark as its own cell`, `wraps ｶﾞｷﾞ at width 2 into two-cell lines` | Implemented |
+| TW-06 | Conjoining jamo syllables are two cells. | `width-policy-wide.test.ts`: `measures a leading + vowel + final jamo syllable as two cells`; `grapheme-spacing-units.test.ts`: `measures a leading + vowel + final jamo syllable as two cells`, `measures leading + vowel and Old Hangul syllables as two cells`, `measures a lone leading jamo as two cells` | Implemented |
+| TW-07 | Halfwidth voiced marks are one cell each. | `width-policy-wide.test.ts`: `measures a halfwidth kana with its halfwidth sound mark as two cells (flyingrobots/bijou#855)`; `grapheme-spacing-units.test.ts`: `keeps ｶﾞ one cluster and measures it as two cells`, `counts each attached halfwidth mark as its own cell`, `wraps ｶﾞｷﾞ at width 2 into two-cell lines` | Implemented |
 
 ## UAX #11 table: `grapheme-uax11.test.ts` and `scripts/unicode/east-asian-wide-table.test.ts`
 
