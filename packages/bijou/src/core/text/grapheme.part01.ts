@@ -62,6 +62,7 @@ export function isHalfwidthChar(cp: number): boolean {
 }
 
 function inRanges(ranges: readonly (readonly [number, number])[], cp: number): boolean {
+  if (Number.isNaN(cp)) return false;
   let low = 0;
   let high = ranges.length - 1;
   while (low <= high) {

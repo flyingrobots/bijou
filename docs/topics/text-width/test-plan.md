@@ -29,6 +29,8 @@ Origin: flyingrobots/bijou#678.
 | TW-43 | Flags, ZWJ, skin-tone and keycap sequences stay two cells. | `keeps regional indicators wide so a flag is two cells`, `keeps ZWJ, skin-tone and keycap sequences two cells` | Implemented |
 | TW-44 | The checked-in table is exactly the generator's output from the vendored UCD 18.0.0 file, and names its version and input digest. | `is exactly what the generator produces from the vendored UCD files`, `names its Unicode version, its input digest and that it is generated` | Implemented |
 | TW-45 | The generated Halfwidth ranges hold exactly the H code points, which the cluster rule counts as a cell when they extend a cluster. | `keeps only H for the halfwidth ranges, merging adjacent ones`, `is exactly what the generator produces from the vendored UCD files` | Implemented |
+| TW-46 | Combining marks U+302A..U+302D and U+3099..U+309A leave a narrow base at one cell. | `keeps the narrow base at one cell with combining code point %i`, `keeps halfwidth kana at one cell with a combining sound mark` | Implemented |
+| TW-47 | A frame background preserves all continuation cells of a three-cell grapheme. | `preserves both continuation cells of a three-cell grapheme` | Implemented |
 
 ## Wrapping: `wrap-wide.test.ts` and `wrap-wide-paragraph.test.ts`
 

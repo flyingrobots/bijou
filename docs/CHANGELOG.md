@@ -479,7 +479,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   final jamo still add nothing. A halfwidth katakana letter with the halfwidth
   sound mark `ﾞ` or `ﾟ` (`ｶﾞ`) is now two cells, one per halfwidth character.
   Emoji ZWJ, flag, skin-tone, keycap, VS16 and tag sequences keep two cells
-  (flyingrobots/bijou#854, flyingrobots/bijou#855).
+  (flyingrobots/bijou#854, flyingrobots/bijou#855). Combining marks that
+  UAX #11 classes Wide, U+302A..U+302D and U+3099..U+309A, no longer widen a
+  narrow base: `ｶ` with U+3099 is one cell. A surface background now keeps
+  every continuation cell of a grapheme wider than two cells, such as `ｶﾞﾞ`,
+  instead of filling the third cell with a space.
 
 - `main` is green again after the showcase and fun-demo merges
   (flyingrobots/bijou#926). The lens demo's wave-front fallback typechecks; the

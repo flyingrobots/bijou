@@ -39,15 +39,14 @@ const GRAPHEME_EXTEND_RE = /^\p{Grapheme_Extend}$/u;
  *
  * A cluster occupies the cells of its base plus one cell for every extender
  * that is itself a spacing character:
- * - The base is as wide as the widest code point of the cluster: 2 for East
- *   Asian Wide / Fullwidth characters (including the leading jamo of a
- *   conjoining Hangul syllable) and emoji, or for emoji presentation (U+FE0F);
- *   1 otherwise.
+ * - A non-extender with East Asian Width W or F makes the base two cells.
+ *   This includes the leading jamo of a conjoining Hangul syllable.
+ *   Emoji presentation (U+FE0F) also makes the base two cells.
  * - An extender (UAX #29 Grapheme_Extend) that UAX #11 classes Halfwidth adds
  *   one cell: the halfwidth sound marks U+FF9E and U+FF9F, so `ｶﾞ` is 2.
- * - Every other extender adds nothing: combining marks, ZWJ and the
- *   pictographs it joins, variation selectors, skin-tone modifiers, tag
- *   characters, the second flag letter, and conjoining vowel and final jamo.
+ * - Combining extenders add no cells even if their East Asian Width is W.
+ *   Joiners, non-emoji selectors and tag characters add no cells. Joined
+ *   pictographs and regional indicators share the base width of a cluster.
  *
  * @param grapheme - A single grapheme cluster string.
  * @returns Display width in terminal cells (at least 1).
@@ -74,6 +73,7 @@ export function measureGraphemeCluster(
     if (cp === undefined) continue;
     if (!isFirst && isHalfwidthChar(cp) && GRAPHEME_EXTEND_RE.test(ch)) {
       spacingExtenders++;
+      continue;
     }
     isFirst = false;
     // Detect emoji presentation selector (U+FE0F) — forces base char to 2-wide
@@ -89,7 +89,7 @@ export function measureGraphemeCluster(
     ) {
       continue;
     }
-    if (isWide(cp)) baseWidth = 2;
+    if (isWide(cp) && !GRAPHEME_EXTEND_RE.test(ch)) baseWidth = 2;
   }
   // Emoji presentation (U+FE0F) makes any base character 2-wide.
   // This handles Dingbats (✂️ ✈️) and other text chars presented as emoji.

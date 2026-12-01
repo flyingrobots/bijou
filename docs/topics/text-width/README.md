@@ -31,12 +31,18 @@ cells, and every other code point is one. The only addition is the regional
 indicators U+1F1E6..U+1F1FF, which UAX #11 classes N: Bijou counts them wide so
 that a flag measures two cells.
 
-A cluster is as wide as its widest code point, plus one cell for each extender
-that UAX #11 classes H (Halfwidth). The same generated file lists the H ranges,
-so the halfwidth sound marks U+FF9E and U+FF9F come from the same Unicode
-version as the wide table.
+A cluster uses the widest code point that contributes base width. Combining
+extenders such as U+3099 contribute no base width even when the width table
+classes them W. An attached extender that UAX #11 classes H (Halfwidth) adds
+one cell. The generated H ranges come from the same Unicode version as the
+wide table.
 
-- Unicode version: 18.0.0, the latest release. Supported Node.js versions ship
+Bijou keeps attached spacing marks such as Devanagari U+093F and Thai U+0E33
+inside the base cell. A cluster with no spacing base occupies at least one
+cell, such as an isolated U+0301. U+FE0F still requests two-cell emoji
+presentation.
+
+- Unicode version: 18.0.0. Supported Node.js versions ship
   different `Intl.Segmenter` data (ICU 76.1, Unicode 16.0, in Node 20.19 and
   22.12; Unicode 17.0 in the sealed Node 22 image), and between 16.0 and 18.0
   the W and F sets only gained newly assigned code points.
