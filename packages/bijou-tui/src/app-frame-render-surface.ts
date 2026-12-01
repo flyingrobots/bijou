@@ -86,11 +86,6 @@ export function fillSurfaceBackground(
   );
 }
 
-/** A '' cell right after a wide lead is that lead's continuation, not a blank to fill (flyingrobots/bijou#859). */
-function isContinuation(surface: Surface, x: number, y: number): boolean {
-  return x > 0 && graphemeClusterWidth(surface.get(x - 1, y).char) > 1;
-}
-
 export function applySurfaceBackground(
   surface: Surface,
   token: TokenValue | undefined,
@@ -100,15 +95,22 @@ export function applySurfaceBackground(
   }
   const hasForeground = token.hex.length > 0 || token.fgRGB != null;
   for (let y = 0; y < surface.height; y++) {
+    let previousChar = '';
+    let continuationEnd = 0;
     for (let x = 0; x < surface.width; x++) {
       const cell = surface.get(x, y);
+      if (cell.char === '' && previousChar !== '') {
+        // Measure the lead once, when its first possible continuation is encountered.
+        continuationEnd = x - 1 + graphemeClusterWidth(previousChar);
+      }
+      previousChar = cell.char;
       const needsBackground = cell.bg == null && cell.bgRGB == null;
       const needsForeground =
         hasForeground && cell.fg == null && cell.fgRGB == null;
       if (!needsBackground && !needsForeground) continue;
       surface.set(x, y, {
         ...cell,
-        char: cell.char.length > 0 || isContinuation(surface, x, y) ? cell.char : ' ',
+        char: cell.char.length > 0 || x < continuationEnd ? cell.char : ' ',
         fg: needsForeground ? token.hex : cell.fg,
         bg: needsBackground ? token.bg : cell.bg,
         fgRGB: needsForeground ? token.fgRGB : cell.fgRGB,

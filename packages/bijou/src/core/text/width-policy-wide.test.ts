@@ -20,9 +20,12 @@ describe('East Asian cell widths', () => {
     // U+FF61..U+FF9F are UAX #11 H (narrow): ｶﾀｶﾅ and the halfwidth ｰ and ﾞ.
     expect(graphemeWidth('ｶﾀｶﾅ')).toBe(4);
     expect(graphemeWidth('ｰ')).toBe(1);
-    // ｶ followed by the halfwidth voiced mark ﾞ (U+FF9E) is a known defect,
-    // flyingrobots/bijou#855: they form one grapheme cluster but
-    // occupy two cells, and Bijou measures one. Kept out of this suite.
+  });
+
+  it('measures a halfwidth kana with its halfwidth sound mark as two cells (flyingrobots/bijou#855)', () => {
+    // ｶ + ﾞ (U+FF76 U+FF9E) is one grapheme cluster of two H characters.
+    expect(graphemeWidth('ｶﾞ')).toBe(2);
+    expect(wrapToWidth('ｶﾞｷﾞ', 2)).toEqual(['ｶﾞ', 'ｷﾞ']);
   });
 
   it('gives combining marks no cell of their own', () => {
@@ -32,8 +35,12 @@ describe('East Asian cell widths', () => {
   });
 });
 
-// Hangul written as conjoining jamo measures one cell instead of two: known
-// defect flyingrobots/bijou#854, kept out of this suite.
+describe('Hangul written as conjoining jamo (flyingrobots/bijou#854)', () => {
+  it('measures a leading + vowel + final jamo syllable as two cells', () => {
+    // 한 as U+1112 U+1161 U+11AB: the leading jamo is UAX #11 W.
+    expect(graphemeWidth(String.fromCharCode(0x1112, 0x1161, 0x11ab))).toBe(2);
+  });
+});
 
 describe('East Asian Ambiguous width policy: narrow', () => {
   // Policy: characters of UAX #11 class A (Ambiguous) take ONE cell. This is
