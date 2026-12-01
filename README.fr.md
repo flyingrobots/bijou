@@ -2,7 +2,7 @@
 
 ![Bobine de démonstration de Bijou : le titre Bijou, le raytracer du laboratoire de rendu, un tableau de bord en direct, un composant dans les quatre modes de sortie, DOGFOOD passant de l'anglais à l'espagnol, guidedFlow() et explainability(), la grammaire des graphiques, les changements de thème et la commande d'installation](assets/recordings/hero.webp)
 
-[English](README.md) · Français · [Español](README.es.md) · [Deutsch](README.de.md)
+[English](README.md) · Français · [Español](README.es.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md)
 
 Créez des applications de terminal en TypeScript, d'un petit CLI à un poste de travail plein écran.
 
