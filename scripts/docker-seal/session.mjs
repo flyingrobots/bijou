@@ -18,7 +18,7 @@ const argv = process.argv.slice(2); const split = argv.indexOf('--');
 if (split < 0 || split === argv.length - 1) throw new Error('Missing command');
 let version = '22'; let isolated = false; let sourceIndex; let fullPush = false; const exports = [];
 // The consumer graphs warm npm's cache for runs that install packed packages offline. A run that
-// installs nothing can skip that preparation; the producer graph is installed from the lockfile either way.
+// needs nothing from that cache can skip it; the producer graph is installed from the lockfile either way.
 let consumerGraphs = true;
 for (let i = 0; i < split; i++) {
   if (argv[i] === '--node-version') version = argv[++i];

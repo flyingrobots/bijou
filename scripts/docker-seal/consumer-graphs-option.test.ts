@@ -4,9 +4,12 @@ import { parse } from 'yaml';
 
 // flyingrobots/bijou#907. Dependency preparation installs the producer graph
 // from the lockfile and then warms npm's cache for the consumer graphs that
-// the packaging smokes install offline. The Vitest suite installs nothing: it
-// passed in the sealed runner with that warm-up skipped (2026-11-24), and the
-// warm-up was 12 to 15 s of every suite shard. A run can ask to skip it.
+// the packaging smokes install offline. The Vitest suite's only packed install
+// is the CLI test of create-bijou-tui-app (src/cli.part02.test.ts: npm pack,
+// then npm install of the tarball). It needs nothing from that cache because
+// the package has no external runtime dependencies. The suite passed in the
+// sealed runner with the warm-up skipped (2026-11-24), and the warm-up was
+// 12 to 15 s of every suite shard. A run can ask to skip it.
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 interface Step { readonly name?: string; readonly run?: string }
@@ -53,6 +56,21 @@ describe('the sealed runner can leave the consumer graphs unprepared', () => {
     expect(suite?.run).toContain('run.mjs --isolated-ci --no-consumer-graphs ');
     for (const job of ['test', 'smoke_gates', 'smoke_dogfood', 'unit_cross_platform']) {
       for (const step of steps(job)) expect(step.run ?? '', `${job}: ${step.name ?? ''}`).not.toContain('--no-consumer-graphs');
+    }
+  });
+
+  it('leaves the suite only a packed install that needs nothing from the consumer-graph cache', () => {
+    // packages/create-bijou-tui-app/src/cli.part02.test.ts packs this package and installs the
+    // tarball. With no network and no warmed cache, that works only while it has no runtime
+    // dependency. See docs/guides/sealed-tests.md, "Execute a test".
+    const manifest: unknown = JSON.parse(read('../../packages/create-bijou-tui-app/package.json'));
+    if (!isRecord(manifest)) throw new Error('create-bijou-tui-app package.json is not an object');
+    for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+      const declared = manifest[field];
+      expect(
+        isRecord(declared) ? Object.keys(declared) : [],
+        `create-bijou-tui-app declares ${field}; its packed install in the suite would need the consumer-graph cache that the suite shards skip (docs/guides/sealed-tests.md, "Execute a test")`,
+      ).toEqual([]);
     }
   });
 });

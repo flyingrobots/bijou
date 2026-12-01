@@ -59,7 +59,7 @@ function externalEntries(entries = {}) {
 // Keep every consumer graph separate: equal package names with different ranges
 // must not overwrite each other in a synthetic union. Real npm resolution warms
 // transitive packuments and tarballs, including packages absent from the root lock.
-// A run that installs no packed package asks for the producer graph only (run.mjs --no-consumer-graphs).
+// A run whose packed installs need nothing from this cache asks for the producer graph only (run.mjs --no-consumer-graphs).
 if (process.argv.includes('--no-consumer-graphs')) {
   process.stdout.write('Consumer graphs not prepared: this run asked for the producer graph only\n');
   process.exit(0);
