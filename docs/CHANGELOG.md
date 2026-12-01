@@ -190,8 +190,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   `create-bijou-tui-app`, has no external runtime dependencies, so it needs
   nothing from that cache, and the suite passed in the sealed runner with the
   warm-up skipped. A test fails if `create-bijou-tui-app` gains a runtime
-  dependency. The jobs that install packed
-  packages keep the warm-up. Origin: flyingrobots/bijou#907.
+  dependency. The packaging smoke jobs keep the warm-up. Origin:
+  flyingrobots/bijou#907.
 - The full test suite runs most files with Vitest's isolation off, so the files
   in a worker share the modules they load; loading them once per file was about
   three quarters of the suite's time. A file that changes shared state (a

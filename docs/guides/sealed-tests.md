@@ -104,8 +104,9 @@ dependencies: its `package.json` declares no `dependencies`,
 `scripts/docker-seal/consumer-graphs-option.test.ts` holds it to that. If it
 gains one, that test fails; give the suite shards the warm-up back or move the
 install to a packaging smoke. The suite passed in the sealed runner with the
-warm-up skipped, and the warm-up was 12 to 15 s of every shard. A test that did
-need an offline install would fail there with no network, not fetch anything.
+warm-up skipped, and the warm-up was 12 to 15 s of every shard. A packed install
+that needed a package absent from the cache would fail there, with no network,
+rather than fetch it.
 
 ### Run one shard of the full suite
 
