@@ -90,6 +90,24 @@ there. Tests and lifecycle execution run afterward with networking disabled.
 Missing offline dependencies fail the run; the launcher does not restore
 network access as a fallback.
 
+That setup worker does two things: it installs the producer graph from the
+lockfile, then warms npm's cache for the consumer graphs that the packaging
+smokes install offline. A run whose packed installs need nothing from that
+cache can skip the second with `--no-consumer-graphs`; the lockfile install is
+unchanged. CI's full-suite shards use it. The Vitest suite installs one packed
+package: the CLI test of `create-bijou-tui-app`
+(`packages/create-bijou-tui-app/src/cli.part02.test.ts`) runs `npm pack` and
+installs the tarball with `npm install`. That install needs nothing from the
+consumer-graph cache only because `create-bijou-tui-app` has no runtime
+dependencies: its `package.json` declares no `dependencies`,
+`peerDependencies` or `optionalDependencies`, and
+`scripts/docker-seal/consumer-graphs-option.test.ts` holds it to that. If it
+gains one, that test fails; give the suite shards the warm-up back or move the
+install to a packaging smoke. The suite passed in the sealed runner with the
+warm-up skipped, and the warm-up was 12 to 15 s of every shard. A packed install
+that needed a package absent from the cache would fail there, with no network,
+rather than fetch it.
+
 ### Run one shard of the full suite
 
 `npm run test:run` with no file runs every test file, in chunks of 48 files,
