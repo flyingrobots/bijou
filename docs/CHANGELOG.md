@@ -274,6 +274,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   repeats a conflict already reported at start. Conflicts are warned, never
   fatal, follow the `runtimeNotifications` switch and add no option (#507).
 
+- `README.zh.md` adds a Simplified Chinese README, and every README's language
+  bar now links to it.
+
 - `npm run verify:lane` classifies changed paths into the fast or full
   verification lane of DL-030, with the rule that decided each path. The diff
   is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
