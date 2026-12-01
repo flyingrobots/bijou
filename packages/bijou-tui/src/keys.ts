@@ -1,4 +1,5 @@
 import type { KeyMsg, MouseMsg, MouseButton, MouseAction } from './types.js';
+import { decodeModifier, parseCsiModifierKey } from './keys-csi.js';
 
 function keyMsg(key: string, ctrl = false, alt = false, shift = false): KeyMsg {
   return { type: 'key', key, ctrl, alt, shift };
@@ -35,16 +36,9 @@ export function parseKey(raw: string): KeyMsg {
     if (fkey) return keyMsg(fkey);
   }
 
-  // F-keys: CSI 1;modifier P/Q/R/S encoding (modified F1–F4)
-  const csiMod = CSI_MOD_FKEY_RE.exec(raw);
-  if (csiMod) {
-    const modifier = parseInt(csiMod[1] ?? '', 10);
-    const fkey = SS3_FKEY_MAP[csiMod[2] ?? ''];
-    if (fkey) {
-      const [shift, alt, ctrl] = decodeModifier(modifier);
-      return keyMsg(fkey, ctrl, alt, shift);
-    }
-  }
+  // Modified arrows, Home, End and F1–F4: CSI 1;modifier encoding
+  const modified = parseCsiModifierKey(raw);
+  if (modified) return keyMsg(modified.key, modified.ctrl, modified.alt, modified.shift);
 
   // Enter, tab, backspace, space, escape
   if (raw === '\r' || raw === '\n') return keyMsg('enter');
@@ -85,7 +79,6 @@ export function parseKey(raw: string): KeyMsg {
 
 const ESCAPE = String.fromCharCode(0x1b);
 const CSI_TILDE_RE = new RegExp(`^${ESCAPE}\\[(\\d+)(?:;(\\d+))?~$`, 'u');
-const CSI_MOD_FKEY_RE = new RegExp(`^${ESCAPE}\\[1;(\\d+)([PQRS])$`, 'u');
 const SS3_FKEY_RE = new RegExp(`^${ESCAPE}O([PQRS])$`, 'u');
 
 const CSI_FKEY_MAP: Record<string, string> = {
@@ -97,12 +90,6 @@ const CSI_FKEY_MAP: Record<string, string> = {
 const SS3_FKEY_MAP: Record<string, string> = {
   'P': 'f1', 'Q': 'f2', 'R': 'f3', 'S': 'f4',
 };
-
-function decodeModifier(modifier: number): [boolean, boolean, boolean] {
-  if (Number.isNaN(modifier) || modifier <= 1) return [false, false, false];
-  const bits = modifier - 1;
-  return [(bits & 1) !== 0, (bits & 2) !== 0, (bits & 4) !== 0];
-}
 
 const SGR_MOUSE_RE = new RegExp(`^${ESCAPE}\\[<(\\d+);(\\d+);(\\d+)([Mm])$`, 'u');
 
