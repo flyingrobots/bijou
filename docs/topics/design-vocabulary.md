@@ -75,3 +75,5 @@ Write like a competent teammate: direct, precise, and approachable (R45 §7). Bi
 ## Direction
 
 Think in logical directions, start and end, rather than left and right (R26). Mirror breadcrumb flow, pane sequencing, drawer sides, and directional affordances in right-to-left layout. Do not mirror code, IDs, paths, commands, URLs, or raw tabular data.
+
+The **inline direction** is the reading direction of a layout, `ltr` or `rtl` (`InlineDirection`). Name an option that sets it `inlineDirection` when `direction` already means something else, such as a split's `row` or `column` axis.

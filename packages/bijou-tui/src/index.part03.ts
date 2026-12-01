@@ -126,3 +126,4 @@ export {
   splitPane,
   splitPaneSurface,
 } from './split-pane.js';
+export type { LayoutInlineDirectionOptions } from './layout-inline-direction.js';

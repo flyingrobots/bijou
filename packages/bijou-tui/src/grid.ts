@@ -7,12 +7,14 @@
 
 import {
   createSurface,
+  mirrorsLayout,
   solveGridRects,
   type GridTrack as SharedGridTrack,
   type Surface,
 } from '@flyingrobots/bijou';
 import { composite, type Overlay } from './overlay.js';
 import type { LayoutRect } from './layout-rect.js';
+import type { LayoutInlineDirectionOptions } from './layout-inline-direction.js';
 import { fitBlock } from './layout-utils.js';
 import { placeSurface } from './surface-layout.js';
 
@@ -20,7 +22,7 @@ import { placeSurface } from './surface-layout.js';
 export type GridTrack = SharedGridTrack;
 
 /** Grid render options. */
-export interface GridOptions {
+export interface GridOptions extends LayoutInlineDirectionOptions {
   /** Total grid width in columns. */
   readonly width: number;
   /** Total grid height in rows. */
@@ -67,12 +69,14 @@ function sanitiseDimension(value: number): number {
  */
 export function gridLayout(options: Omit<GridOptions, 'cells'>): ReadonlyMap<string, LayoutRect> {
   const rects = solveGridRects(options);
+  const mirrored = mirrorsLayout({ direction: options.inlineDirection, ctx: options.ctx });
+  const width = sanitiseDimension(options.width);
   return new Map(
     [...rects.entries()].map(([name, rect]) => [
       name,
       {
         row: rect.y,
-        col: rect.x,
+        col: mirrored ? width - rect.x - rect.width : rect.x,
         width: rect.width,
         height: rect.height,
       } satisfies LayoutRect,

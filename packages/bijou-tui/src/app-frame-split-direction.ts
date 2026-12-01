@@ -16,7 +16,7 @@ export function frameInlineDirection(
   return direction === 'rtl' || direction === 'ltr' ? direction : undefined;
 }
 
-/** Whether the frame's row splits mirror: `rtl` in `interactive` or `static` output. */
+/** Whether row splits and grid columns mirror: `rtl` in `interactive` or `static` output. */
 export function frameMirrorsRowSplits(
   direction: InlineDirection | undefined,
   ctx: BijouContext | undefined,
@@ -24,37 +24,60 @@ export function frameMirrorsRowSplits(
   return mirrorsLayout({ direction, ctx });
 }
 
+/** The inline direction a layout node places its children with. */
+export function nodeInlineDirection(
+  node: FrameLayoutNode,
+  inherited: InlineDirection | undefined,
+): InlineDirection | undefined {
+  return node.kind === 'pane' ? inherited : node.inlineDirection ?? inherited;
+}
+
+interface FoundSplit {
+  readonly split: Extract<FrameLayoutNode, { readonly kind: 'split' }>;
+  readonly direction: InlineDirection | undefined;
+}
+
 function findSplit(
   node: FrameLayoutNode,
   splitId: string,
-): Extract<FrameLayoutNode, { readonly kind: 'split' }> | undefined {
+  inherited: InlineDirection | undefined,
+): FoundSplit | undefined {
   if (node.kind === 'pane') return undefined;
+  const direction = nodeInlineDirection(node, inherited);
   if (node.kind === 'split') {
-    if (node.splitId === splitId) return node;
-    return findSplit(node.paneA, splitId) ?? findSplit(node.paneB, splitId);
+    if (node.splitId === splitId) return { split: node, direction };
+    return findSplit(node.paneA, splitId, direction) ?? findSplit(node.paneB, splitId, direction);
   }
   for (const child of Object.values(node.cells)) {
-    const found = findSplit(child, splitId);
+    const found = findSplit(child, splitId, direction);
     if (found) return found;
   }
   return undefined;
+}
+
+/** The frame direction and context that decide whether a layout mirrors. */
+export interface FramePlacement {
+  readonly direction: InlineDirection | undefined;
+  readonly ctx: BijouContext | undefined;
 }
 
 /**
  * Map a physical dock key to the logical move inside its container.
  *
  * `left` and `right` are physical. In a mirrored row split the logical start
- * pane is on the right, so moving left moves toward the logical end. Column
- * splits and grids keep the move unchanged.
+ * pane is on the right, so moving left moves toward the logical end. A split's
+ * own `inlineDirection`, or one inherited from an ancestor, overrides the frame
+ * direction. Column splits and grids keep the move unchanged.
  */
 export function logicalDockDirection(
   layout: FrameLayoutNode,
   containerId: string,
   direction: DockDirection,
-  mirrored: boolean,
+  placement: FramePlacement | undefined,
 ): DockDirection {
-  if (!mirrored || (direction !== 'left' && direction !== 'right')) return direction;
-  const split = findSplit(layout, containerId);
-  if (split == null || (split.direction ?? 'row') !== 'row') return direction;
+  if (placement == null || (direction !== 'left' && direction !== 'right')) return direction;
+  const found = findSplit(layout, containerId, placement.direction);
+  if (found == null || (found.split.direction ?? 'row') !== 'row') return direction;
+  if (!frameMirrorsRowSplits(found.direction, placement.ctx)) return direction;
   return direction === 'left' ? 'right' : 'left';
 }

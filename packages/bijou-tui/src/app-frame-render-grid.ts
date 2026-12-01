@@ -14,6 +14,12 @@ import type { RenderResult } from './app-frame-types.js';
 import { gridLayout } from './grid.js';
 import type { LayoutRect } from './layout-rect.js';
 import { offsetRect } from './app-frame-utils.js';
+import { frameMirrorsRowSplits, nodeInlineDirection } from './app-frame-split-direction.js';
+
+/** Move an area to the mirrored column within a grid of `width` cells. */
+function mirrorArea(rect: LayoutRect, width: number): LayoutRect {
+  return { ...rect, col: width - rect.col - rect.width };
+}
 
 export function paintFrameGrid<PageModel, Msg>(
   node: FrameGridNode,
@@ -32,10 +38,17 @@ export function paintFrameGrid<PageModel, Msg>(
     areas: node.areas,
     gap: node.gap,
   });
+  // Column tracks and area strings are logical (start to end). Under a
+  // mirrored direction the areas keep their sizes and move across the grid;
+  // the iteration order, and so the pane order, stays logical.
+  const inlineDirection = nodeInlineDirection(node, ctx.direction);
+  const childCtx = inlineDirection === ctx.direction ? ctx : { ...ctx, direction: inlineDirection };
+  const mirrored = frameMirrorsRowSplits(inlineDirection, ctx.ctx);
   const paneRects = new Map<string, LayoutRect>();
   const seenPaneIds = new Set<string>();
   const paneOrder: string[] = [];
-  for (const [areaName, areaRect] of rectangles) {
+  for (const [areaName, logicalRect] of rectangles) {
+    const areaRect = mirrored ? mirrorArea(logicalRect, localRect.width) : logicalRect;
     const localArea = offsetRect(areaRect, localRect.row, localRect.col);
     const absoluteArea = offsetRect(
       areaRect,
@@ -59,7 +72,7 @@ export function paintFrameGrid<PageModel, Msg>(
       child,
       localArea,
       absoluteArea,
-      ctx,
+      childCtx,
       target,
       scratchPool,
     );

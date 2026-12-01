@@ -6,6 +6,7 @@ import { FRAME_I18N_CATALOG } from './app-frame-i18n.js';
 import { serializeLayoutState, type SerializedLayoutState } from './layout-preset.js';
 import { textView, type Msg, type PageModel } from './app-frame.test-support.part01.js';
 import type { FramePage } from './app-frame-page-contract.js';
+import type { FrameLayoutNode } from './app-frame-layout-contract.js';
 import type { KeyMsg, MouseMsg } from './types.js';
 
 const COLUMNS = 41;
@@ -22,12 +23,12 @@ const page: FramePage<PageModel, Msg> = {
   }),
 };
 
-function frame(direction: I18nDirection, initialLayout?: SerializedLayoutState) {
+function frame(direction: I18nDirection, initialLayout?: SerializedLayoutState, pageDef = page) {
   const i18n = createI18nRuntime({ locale: 'en', direction });
   i18n.loadCatalog(FRAME_I18N_CATALOG);
   const ctx = createTestContext({ mode: 'interactive', runtime: { columns: COLUMNS, rows: 8 } });
   const app = createFramedApp<PageModel, Msg>({
-    ctx, i18n, pages: [page], initialColumns: COLUMNS, initialRows: 8, ...(initialLayout ? { initialLayout } : {}),
+    ctx, i18n, pages: [pageDef], initialColumns: COLUMNS, initialRows: 8, ...(initialLayout ? { initialLayout } : {}),
   });
   const [model] = app.init();
   return { app, i18n, model };
@@ -106,6 +107,24 @@ describe('framed app split panes follow the frame direction', () => {
     const ltrMoved = press(ltr, ltr.model, key('right', { ctrl: true, shift: true }));
     expect(ltrMoved.dockStateByPage['home']?.orderByContainer['s']).toEqual(['end', 'start']);
     expect(labelCol(ltr, ltrMoved, 'START')).toBeGreaterThan(20);
+  });
+
+  it('dock keys stay physical when the split pins an ltr inline direction under an rtl frame', () => {
+    const pinned: FramePage<PageModel, Msg> = {
+      ...page,
+      layout: (): FrameLayoutNode => ({
+        kind: 'split', splitId: 's', state: { ratio: 0.5, focused: 'a' }, dividerChar: '¦', inlineDirection: 'ltr',
+        paneA: { kind: 'pane', paneId: 'start', render: () => textView('START') },
+        paneB: { kind: 'pane', paneId: 'end', render: () => textView('END') },
+      }),
+    };
+    const f = frame('rtl', undefined, pinned);
+    expect(labelCol(f, f.model, 'START')).toBeLessThan(20);
+    const blocked = press(f, f.model, key('left', { ctrl: true, shift: true }));
+    expect(blocked.dockStateByPage['home']?.orderByContainer['s'] ?? ['start', 'end']).toEqual(['start', 'end']);
+    const moved = press(f, f.model, key('right', { ctrl: true, shift: true }));
+    expect(moved.dockStateByPage['home']?.orderByContainer['s']).toEqual(['end', 'start']);
+    expect(labelCol(f, moved, 'START')).toBeGreaterThan(20);
   });
 
   it('a serialized ratio is the start pane share in both directions and round-trips unchanged', () => {

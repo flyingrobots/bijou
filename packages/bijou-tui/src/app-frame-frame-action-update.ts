@@ -110,5 +110,6 @@ export function updateFrameScopedAction<PageModel, Msg>(
     dependencies.options,
     dependencies.pagesById,
     dependencies.measureCache,
+    dependencies.themeRuntime.resolveContext(),
   );
 }

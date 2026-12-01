@@ -16,7 +16,7 @@ import {
   toggleMinimized,
 } from './panel-state.js';
 import { collectPaneIds } from './app-frame-utils.js';
-import { logicalDockDirection } from './app-frame-split-direction.js';
+import { logicalDockDirection, type FramePlacement } from './app-frame-split-direction.js';
 
 export function applyToggleMinimize<PageModel, Msg>(
   model: InternalFrameModel<PageModel, Msg>,
@@ -75,7 +75,7 @@ export function applyDockMove<PageModel, Msg>(
   model: InternalFrameModel<PageModel, Msg>,
   direction: DockDirection,
   pagesById: Map<string, FramePage<PageModel, Msg>>,
-  mirrored = false,
+  placement?: FramePlacement,
 ): InternalFrameModel<PageModel, Msg> {
   const pageId = model.activePageId;
   const focusedPaneId = model.focusedPaneByPage[pageId];
@@ -97,7 +97,7 @@ export function applyDockMove<PageModel, Msg>(
     dockState,
     container.containerId,
     focusedPaneId,
-    logicalDockDirection(layout, container.containerId, direction, mirrored),
+    logicalDockDirection(layout, container.containerId, direction, placement),
     currentOrder,
   );
   return {

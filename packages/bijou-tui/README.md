@@ -128,17 +128,25 @@ the shared runtime loop still does the heavy lifting, and frame timing/budget
 telemetry stays attached to the frame model for shell-owned UI. For Node-hosted
 apps, `startApp(app)` remains the default bootstrap.
 
-#### Split panes in right-to-left frames
+#### Split panes and grids in right-to-left layouts
 
-A framed app's `kind: 'split'` layout nodes follow the frame's inline
-direction: the `i18n` runtime's `direction` when it is `ltr` or `rtl`,
-otherwise `ctx.direction`, otherwise `ltr`.
+A framed app's `kind: 'split'` and `kind: 'grid'` layout nodes follow the
+frame's inline direction: the `i18n` runtime's `direction` when it is `ltr` or
+`rtl`, otherwise the direction of the frame's context (`options.ctx`, or the
+context given to `app.run()`), otherwise `ltr`.
 
 - Under `rtl` in `interactive` and `static` output, a `row` split puts pane A
   (the logical start) on the physical right and pane B on the left. Pane and
   divider sizes are exactly the `ltr` sizes, swapped; this holds at every
   nesting depth. `column` (top and bottom) splits never mirror. `pipe` and
   `accessible` output keep the `ltr` placement.
+- A grid's column tracks and area strings read from the logical start, so
+  under `rtl` the first column is on the right. Rows never move, and pane order
+  (for `Tab` and for `pipe` output) stays the logical area order.
+- Set `inlineDirection` on a `split` or `grid` node to pin the direction of
+  that node and everything inside it. Use `inlineDirection: 'ltr'` where order
+  is physical rather than semantic, for example a diff view whose old and new
+  columns must not swap.
 - Drawing and mouse hit-testing use the same pane rectangles, so a click lands
   on the pane drawn under the pointer. A click on the divider focuses no pane.
 - `Tab` and `Shift+Tab` move focus in logical order (pane A, then pane B) in
@@ -151,8 +159,11 @@ otherwise `ctx.direction`, otherwise `ltr`.
 - The text content of a pane, the divider glyph (`│` or an ASCII `|`, both
   symmetric) and pane IDs are never changed.
 
-`splitPane()`, `splitPaneSurface()` and `splitPaneLayout()` called outside a
-frame do not read a direction and always place pane A on the left.
+Outside a frame, `splitPane()`, `splitPaneSurface()`, `splitPaneLayout()`,
+`grid()`, `gridSurface()` and `gridLayout()` take the same rules through two
+optional options: `ctx` (its `direction` and output mode) and
+`inlineDirection`, which wins over `ctx.direction`. Without either they place
+pane A and the first grid column on the left, as before.
 `splitPaneResizeBy()` takes a logical delta (positive grows pane A); to move a
 divider physically right by `n` under `rtl`, pass `-n`.
 
