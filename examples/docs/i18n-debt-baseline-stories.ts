@@ -33,7 +33,7 @@ export const DOGFOOD_STORY_I18N_DEBT_BASELINE = Object.freeze({
   'stories-helper-table-visual-variant-preview': 2,
   'stories-helper-temporal-preview': 21,
   'stories-helper-transient-app-notification-preview': 17,
-  'stories-helper-workspace-layout-preview': 13,
+  'stories-helper-workspace-layout-preview': 12,
   'stories-story-alert': 24,
   'stories-story-app-shell': 23,
   'stories-story-badge': 41,
