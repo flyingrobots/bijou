@@ -111,7 +111,8 @@ truncated recording (DL-033).
 
 ## Errors
 
-Every failure is a `ReplayOutboxError` with a `code` and a `path`:
+A rejected input, a sink failure or a refused call throws a
+`ReplayOutboxError` with a `code` and a `path`:
 
 | Code | When | State after |
 | --- | --- | --- |
@@ -125,6 +126,12 @@ Every failure is a `ReplayOutboxError` with a `code` and a `path`:
 
 A rejected append uses no `seq`. `close()` is idempotent and also releases the
 file of a `failed` outbox.
+
+Two payloads escape the table today. A payload nested deeply enough to
+overflow the stack (about 20,000 levels) throws a `RangeError`, and a revoked
+`Proxy` throws a `TypeError`. Both are thrown before a `seq` is used or a byte
+is written, so the stream stays valid. flyingrobots/bijou#1026 tracks
+reporting both as `non-plain-value`.
 
 The outbox never swallows an error, and `append()` throws synchronously, as
 DL-033 decides. Keeping recording failures out of an application's update

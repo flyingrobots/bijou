@@ -2,7 +2,8 @@
 
 This ledger lists each requirement of the [replay event outbox](./README.md),
 the test that holds it, and its status. The oracle for each case is the
-assertion in the named test. Core tests are in
+assertion in the named test. IDs are stable, so RPO-42 to RPO-44 sit with
+the canonical JSON rows. Core tests are in
 `packages/bijou/src/core/replay/`; file tests are in `packages/bijou-node/src/`.
 The golden bytes in `packages/bijou-node/src/replay-outbox.golden.jsonl` were
 written by hand, and the golden frame hash was computed with `shasum`, not by
@@ -37,6 +38,9 @@ the implementation.
 | RPO-18 | Seeded: output does not depend on key insertion order. | `does not depend on key insertion order` | Implemented |
 | RPO-19 | Seeded: key order equals a code-point sort. | `orders keys as a code-point sort of the strings does` | Implemented |
 | RPO-20 | Seeded: `compareCodePoints()` agrees with code points from `Array.from`. | `matches code-point order from Array.from on every string pair` | Implemented |
+| RPO-42 | An array index accessor is rejected with its path and never invoked. | `rejects an array index accessor without invoking it` | Implemented |
+| RPO-43 | A non-enumerable array index is rejected with its path. | `rejects a non-enumerable array index` | Implemented |
+| RPO-44 | A class instance is rejected without reading its `Symbol.toStringTag`. | `rejects a class instance without reading its string tag` | Implemented |
 
 ## Append rules: `replay-outbox.test.ts`
 
@@ -51,6 +55,14 @@ the implementation.
 | RPO-27 | Append after close is `closed`; lines stay readable. | `refuses appends after close and keeps the recorded lines` | Implemented |
 | RPO-28 | A sink write failure is `sink-failed` with its cause, then sticky `failed`. | `reports sink-failed with the cause, then stays failed` | Implemented |
 | RPO-29 | A failing sink close is `sink-failed`. | `reports a failing close as sink-failed` | Implemented |
+
+## Input and sink boundaries: `replay-outbox-boundary.test.ts`
+
+| ID | Requirement | Test | Status |
+| --- | --- | --- | --- |
+| RPO-39 | An envelope accessor is `invalid-envelope` and is never invoked. | `rejects an event accessor without invoking it` | Implemented |
+| RPO-40 | Symbol keys and non-enumerable fields in the envelope are `invalid-envelope`. | `rejects symbol keys and hidden fields in the envelope` | Implemented |
+| RPO-41 | An append from inside the sink is `busy`, takes no `seq` and writes no line; the sink is not closed. | `refuses a nested append before assigning another sequence number` | Implemented |
 
 ## File lifecycle and errors: `replay-file-outbox-errors.test.ts`
 
