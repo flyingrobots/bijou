@@ -263,6 +263,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Added
 
+- `README.zh.md` adds a Simplified Chinese README, and every README's language
+  bar now links to it.
 - `npm run verify:lane` classifies changed paths into the fast or full
   verification lane of DL-030, with the rule that decided each path. The diff
   is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
