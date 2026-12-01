@@ -166,8 +166,9 @@ jobs:
   # finished later than with eight. About 74 s of each job is setup before the
   # first test, which more shards cannot reduce.
   #
-  # --no-consumer-graphs: the suite installs no packed package, so its shards
-  # skip the npm cache warm-up that the packaging smokes need (12 to 15 s).
+  # --no-consumer-graphs: the suite's only packed install (create-bijou-tui-app's
+  # CLI test) has no external runtime dependencies, so its shards skip the npm
+  # cache warm-up that the packaging smokes need (12 to 15 s).
   suite:
     name: Full test suite (Node ${{ matrix.node-version }}, shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
