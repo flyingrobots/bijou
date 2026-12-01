@@ -3,7 +3,8 @@
 Run Bijou example apps in a browser, on a `<canvas>`, through
 `mountBijouCanvas()` and Geordi's WebGPU, WebGL2 and Canvas 2D presenters.
 The page has a HUD that reports what the mount and each presenter's receipt
-say, and controls that switch the backend, lose the WebGL2 context, and reset
+say, selects above the Surface that choose the demo and the cell font, and
+controls that switch the host and backend, lose the WebGL2 context, and reset
 the glyph atlas.
 
 The reference for what the page mounts, what the HUD reports and what is
@@ -30,11 +31,36 @@ npm run web-gpu:build
 npx vite preview --config examples/web-gpu/vite.config.ts --port 41797
 ```
 
-`/dom.html` is the page the browser suite checks `mountBijouDom()` on.
+`/dom.html` is the page the browser suite checks `mountBijouDom()` on, and
+`/dogfood.html` shows DOGFOOD with no page chrome, its Surface filling the window.
+
+`/gallery.html` lists the demos in the registry (`src/gallery/demos.ts`), each loaded
+on demand and opened full-window at `/gallery.html?app=<id>`; `Esc` returns.
+`?app=four-modes&of=<id>` shows any app in all four output modes at once, and
+F8 steps to the next app.
 
 The first mount is chosen in the address: `?app=counter`, `?app=components`,
-`?app=hero` or `?app=showcase`,
-and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`.
+`?app=hero`, `?app=showcase`, `?app=dogfood` or `?app=dual`,
+and `&backend=auto` (the default), `webgpu`, `webgl2` or `canvas2d`; `&font=`
+chooses the cell font (`jetbrains-mono`, the default, `sometype-mono`,
+`geist-mono`, `space-mono` or `vt323`). Above the Surface, a Demo select and a Cell font
+select switch both while the page runs; the font switch keeps the app's model.
+
+### Published site
+
+`.github/workflows/pages.yml` publishes the production bundle to GitHub Pages
+on every push to `main`: it builds in the sealed runner, exports
+`examples/web-gpu/dist` and deploys it unchanged.
+
+- Showcase: <https://flyingrobots.github.io/bijou/>
+- Demo gallery: <https://flyingrobots.github.io/bijou/gallery.html>
+- Fun demos: <https://flyingrobots.github.io/bijou/gallery.html?app=fun>
+- DOGFOOD full-window: <https://flyingrobots.github.io/bijou/dogfood.html>
+
+The bundle uses relative paths, so it works under the `/bijou/` subpath and on
+any other static host. Pages serves HTTPS, so browsers with WebGPU use it; the
+others fall back to WebGL2 or canvas 2D. Opening `dist/` from disk does not
+work: browsers refuse module scripts and `fetch()` on a `file:` URL.
 
 ## The page chrome
 
@@ -46,7 +72,7 @@ shadcn's tokens. `components.json` configures the CLI.
 | Where | What | Items |
 | --- | --- | --- |
 | `src/components/` | `@flyingrobots` registry items | `@flyingrobots/theme-provider`, `@flyingrobots/theme-switch` |
-| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
+| `src/vendor/components/ui/` | stock shadcn items (radix-nova style) | `alert`, `badge`, `button`, `card`, `command`, `dialog`, `dropdown-menu`, `field`, `input`, `input-group`, `item`, `kbd`, `label`, `select`, `separator`, `skeleton`, `spinner`, `table`, `textarea`, `toggle`, `toggle-group`, `tooltip` |
 | `src/chrome/`, `src/dom/dom-page.tsx` | this page's composition of those components | |
 
 ### Installed registry files
@@ -54,8 +80,8 @@ shadcn's tokens. `components.json` configures the CLI.
 `src/vendor/` and `src/components/` hold only files the shadcn CLI installed,
 unedited. They are registry code, not this repository's: Code Dojo's 150-line
 file limit exempts `vendor/` directories as vendored third-party source, which
-is why six stock files over 150 lines (`dropdown-menu`, `field`, `item`,
-`command`, `dialog`, `input-group`) live there without baseline entries, and
+is why seven stock files over 150 lines (`dropdown-menu`, `field`, `item`,
+`command`, `dialog`, `input-group`, `select`) live there without baseline entries, and
 ESLint lints the chrome's own `.tsx` but not these files.
 
 `registry-files.json` records each installed file, its registry item and its
@@ -88,9 +114,13 @@ light, dark and system; the choice is kept in `localStorage` under
 `bijou-web-gpu-theme`, and a blocked storage keeps it for the visit.
 
 Type is one step larger at the root (`text-lg` on `html`). The layout is one
-column on a phone; from `lg` the Surface takes two of three columns beside the
-controls, with the HUD below; from `2xl` the Surface, the controls and the HUD
-sit side by side. Skeletons stand in for the HUD and the status until the first
+column on a phone. From `lg` the GPU showcase fits the window and never
+scrolls: under the header, the Surface fills the width beside one 30rem panel
+of Controls, HUD and Keys, compact enough to fit a 1440 × 900 window (a shorter
+window scrolls the panel, not the page). The fallback and problem alerts sit at
+the top of that panel, and the Surface's description is always two lines, so
+nothing that appears or changes resizes the canvas. The DOM check and gallery
+pages keep the flowing layout. Skeletons stand in for the HUD and the status until the first
 state is read, and a Spinner shows while an operation or a backend negotiation
 runs. One GSAP timeline brings in the cards; the Surface card does not move,
 and with reduced motion nothing does.
@@ -119,6 +149,7 @@ palette or a menu is open. `src/chrome/keys.ts` holds the rule.
 | `j` `k`, `↓` `↑` | Move focus through the controls. |
 | `h` `l`, `←` `→` | Move focus to the previous or next region. Inside a toggle group the arrows move between its items. |
 | `Space` `s` | Focus the Surface, so the next keys go to the app. |
+| `Space` `m` | Switch host between the canvas and the DOM, keeping the app's state. Works only for an app with a scene projection. |
 | `Space` `g`, `Space` `d` | Open the GPU showcase or the DOM check page. |
 | `Space` `t` | Open the theme menu. |
 
@@ -141,11 +172,18 @@ SDL and Zod at a server boundary have nothing to hold, so the page has none.
 
 ### Bundle size
 
+The JavaScript, CSS and HTML figures below are out of date: a build of `main` on
+2026-11-29 wrote 3,731,676 bytes of them, and flyingrobots/bijou#1004 tracks
+measuring them again with a script.
+
 `npm run web-gpu:build` writes 1,125,245 bytes of JavaScript, CSS and HTML
-(344,538 bytes at gzip level 9) and 76,420 bytes of Geist font files. The
-canvas page's first paint loads 851,537 bytes of it (256,456 gzip); the
-command palette, its dialog and cmdk (23,684 bytes) load on first use, and each
-example app loads when it is mounted. React, Radix and the shadcn components
+(344,538 bytes at gzip level 9) and 409,448 bytes of font files: 76,420 of
+Geist, 84,216 of JetBrains Mono, the default cell font, and 248,812 of the four
+other cell fonts (Sometype Mono 56,636, Geist Mono 70,448, Space Mono 79,488,
+VT323 42,240), which the browser fetches only when one is chosen. The canvas
+page's first paint loads 851,537 bytes of it (256,456 gzip); the command palette, its dialog
+and cmdk (23,684 bytes) load on first use, and each example app loads when it
+is mounted. React, Radix and the shadcn components
 share one chunk with the Bijou packages, and Vite warns that it is over 500 kB;
 flyingrobots/bijou#818 tracks splitting it.
 

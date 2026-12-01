@@ -36,19 +36,21 @@ export function renderPreview(story: ComponentStory, variantIndex: number, model
   const libraryMode = LIBRARY_MODES[model.modeIndex] ?? LIBRARY_MODES[0];
   const variant = story.variants[wrap(variantIndex, story.variants.length)];
   if (libraryMode === undefined || variant === undefined) return createSurface(0, 0);
-  const previewCtx = createStoryProfileContext(ctx, { id: libraryMode.mode, label: libraryMode.label, mode: libraryMode.mode, width: w }, { width: w, height: h });
+  // The r toggle reaches the story: components that read ctx.direction mirror in interactive and static.
+  const direction = model.rtl ? 'rtl' : 'ltr';
+  const previewCtx = createStoryProfileContext(ctx, { id: libraryMode.mode, label: libraryMode.label, mode: libraryMode.mode, width: w }, { width: w, height: h, direction });
   // Static is one honest frame, so its clock stands still; interactive animates.
   const timeMs = libraryMode.mode === 'static' ? 0 : model.time * 1000;
   return storyPreviewSurface(variant.render({ width: w, ctx: previewCtx, state: variant.initialState, timeMs }));
 }
 
-/** Carousel: the current variant, sliding in over the previous one for SLIDE_SEC after Tab. */
+/** Carousel: the current variant, sliding in over the previous one for SLIDE_SEC after Tab; only interactive mode slides. */
 export function carousel(story: ComponentStory, model: LibraryModel, ctx: BijouContext, width: number, h: number): Surface {
   const w = Math.min(width - 8, MAX_WIDTH);
   const current = renderPreview(story, model.variantIndex, model, ctx, w, h);
   const t = model.slide === undefined ? 1 : Math.min(1, (model.time - model.slide.at) / SLIDE_SEC);
   const centre = (s: Surface): number => Math.floor((width - s.width) / 2);
-  if (model.slide === undefined || t >= 1) {
+  if (model.slide === undefined || t >= 1 || ctx.mode !== 'interactive') {
     const lane = createSurface(width, Math.max(current.height, 1));
     lane.blit(current, centre(current), 0);
     return lane;
@@ -75,20 +77,7 @@ export function dots(story: ComponentStory, model: LibraryModel, width: number, 
 export function heading(story: ComponentStory, model: LibraryModel, ctx: BijouContext, width: number): Surface {
   const items = [story.family, story.title];
   const surface = createSurface(width, 1);
-  if (model.rtl) {
-    // Breadcrumb flow mirrors in RTL (Localization and Bidirectionality doctrine). breadcrumb() has no
-    // direction option yet, and reversing its items would style the family as current, so draw it here.
-    const parts = [...items].reverse();
-    const line = parts.join(' ‹ ');
-    let x = Math.max(0, Math.floor((width - Array.from(line).length) / 2));
-    parts.forEach((part, i) => {
-      x = writeRow(surface, x, 0, part, false);
-      if (i === 0) for (let k = x - Array.from(part).length; k < x; k++) surface.set(k, 0, { ...surface.get(k, 0), modifiers: ['bold'] });
-      if (i < parts.length - 1) x = writeRow(surface, x, 0, ' ‹ ', false);
-    });
-    return surface;
-  }
-  const text = breadcrumb(items, { ctx });
+  const text = breadcrumb(items, { ctx, direction: model.rtl ? 'rtl' : 'ltr' });
   const len = Array.from(stripAnsi(text)).length;
   surface.blit(parseAnsiToSurface(text, Math.min(len, width), 1), Math.max(0, Math.floor((width - len) / 2)), 0);
   return surface;
