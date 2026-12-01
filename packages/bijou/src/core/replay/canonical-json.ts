@@ -43,7 +43,13 @@ function writeArray(value: readonly unknown[], path: string, ancestors: object[]
   }
   const items: string[] = [];
   for (let index = 0; index < value.length; index++) {
-    items.push(writeValue(value[index], `${path}[${String(index)}]`, ancestors));
+    const indexPath = `${path}[${String(index)}]`;
+    const descriptor = Object.getOwnPropertyDescriptor(value, index);
+    if (descriptor === undefined || !('value' in descriptor) || descriptor.enumerable !== true) {
+      throw nonPlain(indexPath, 'a hole, accessor or non-enumerable index');
+    }
+    const item: unknown = descriptor.value;
+    items.push(writeValue(item, indexPath, ancestors));
   }
   return `[${items.join(',')}]`;
 }
@@ -51,7 +57,7 @@ function writeArray(value: readonly unknown[], path: string, ancestors: object[]
 function writeObject(value: object, path: string, ancestors: object[]): string {
   const prototype: unknown = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) {
-    throw nonPlain(path, `an instance of ${Object.prototype.toString.call(value)}`);
+    throw nonPlain(path, 'a non-plain object');
   }
   const keys: string[] = [];
   for (const key of Reflect.ownKeys(value)) {

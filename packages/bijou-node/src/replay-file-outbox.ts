@@ -8,7 +8,8 @@ import {
 
 export interface ReplayFileOutboxOptions {
   /**
-   * Replace an existing file. Default `false`: opening a path that exists
+   * Truncate an existing file in place; use it only when the path has no
+   * active writer. Default `false`: opening a path that exists
    * fails with `open-failed`, so a second session never appends `seq` 0
    * after an earlier stream.
    */
@@ -24,11 +25,11 @@ export interface ReplayFileOutbox extends ReplayOutbox {
  * Open `path` and return an outbox that appends one canonical line per event.
  *
  * Each `append()` writes its whole line (ending in `\n`) with synchronous
- * writes and then `fsync`s before it returns, so a crash loses at most the
- * event in flight. A line is whole only when its `\n` is present: an
- * interrupted write can leave at most one unterminated tail, and after any
- * write failure the outbox is `failed` and writes nothing more, so that tail
- * is never followed by another line.
+ * writes and then `fsync`s before it returns. The parent directory is not
+ * synced, so a system crash can lose a newly created path. A line is whole
+ * only when its `\n` is present: an interrupted write can leave at most one
+ * unterminated tail, and after any write failure the outbox is `failed` and
+ * writes nothing more, so that tail is never followed by another line.
  */
 export function createReplayFileOutbox(
   path: string,

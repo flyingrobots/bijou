@@ -309,7 +309,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   (they run in a browser) and re-exported from `@flyingrobots/bijou-node`,
   which adds `createReplayFileOutbox()`: one `fsync`ed line per append,
   exclusive create unless `overwrite`, and byte-identical output to the memory
-  mode. Failures are typed `ReplayOutboxError` codes. The line schema is
+  mode. It reads only own data fields, never invokes accessors, and refuses a
+  reentrant append or close with `busy`, so a sink cannot reorder `seq`.
+  Failures are typed `ReplayOutboxError` codes. The line schema is
   `schemas/bijou-replay-event.v1.schema.json`. No host path emits to it yet
   (#600).
 

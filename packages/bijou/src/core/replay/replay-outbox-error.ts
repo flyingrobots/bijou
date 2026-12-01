@@ -6,6 +6,7 @@ import { REPLAY_EVENT_SCHEMA } from './replay-event.js';
  * - `non-plain-value`: a value is not plain JSON data (DL-033 rejection list).
  * - `invalid-envelope`: `tick`, `atMs`, `kind` or `payload` is malformed, or
  *   the input carries another top-level field.
+ * - `busy`: a sink or input re-entered the outbox during an append.
  * - `closed`: `append()` after `close()`.
  * - `failed`: `append()` after an earlier sink failure. The outbox is sticky.
  * - `sink-failed`: the sink threw while writing or closing; `cause` holds it.
@@ -14,6 +15,7 @@ import { REPLAY_EVENT_SCHEMA } from './replay-event.js';
 export type ReplayOutboxErrorCode =
   | 'non-plain-value'
   | 'invalid-envelope'
+  | 'busy'
   | 'closed'
   | 'failed'
   | 'sink-failed'

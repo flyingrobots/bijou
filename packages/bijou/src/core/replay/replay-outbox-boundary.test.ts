@@ -29,6 +29,7 @@ describe('ReplayOutbox input and sink boundaries', () => {
     const lines: string[] = [];
     let attempted = false;
     let nested: unknown;
+    let closes = 0;
     const outbox = createReplayOutbox({
       writeLine(line) {
         if (!attempted) {
@@ -41,11 +42,15 @@ describe('ReplayOutbox input and sink boundaries', () => {
         }
         lines.push(line);
       },
-      close() {},
+      close() {
+        closes += 1;
+      },
     });
     expect(outbox.append(fact(0))).toBe(0);
     expect(nested).toBeInstanceOf(ReplayOutboxError);
+    expect(nested).toMatchObject({ code: 'busy' });
     expect(lines).toHaveLength(1);
     expect(outbox.nextSeq).toBe(1);
+    expect(closes).toBe(0);
   });
 });

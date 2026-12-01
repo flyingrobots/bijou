@@ -96,14 +96,15 @@ SHA-256, so it gives the same value in Node and in a browser.
 
 `createReplayFileOutbox(path)` creates `path` exclusively. If the file exists,
 it throws `open-failed` and leaves the file unchanged, so a second session
-never writes `seq` 0 after an earlier stream. `{ overwrite: true }` replaces
-the file. The outbox keeps no events in memory.
+never writes `seq` 0 after an earlier stream. `{ overwrite: true }` truncates
+the file in place. Use it only when the path has no active writer. The outbox
+keeps no events in memory.
 
 Each `append()` writes the whole line with synchronous writes, repeats a short
-write until every byte is written, and calls `fsync` before it returns. A
-crash therefore loses at most the event being written. A line is whole only
-when its `\n` is present. An interrupted write can leave one unterminated
-tail. After any write failure the outbox is `failed` and writes nothing more,
+write until every byte is written, and calls `fsync` before it returns. The
+file is synced without syncing its parent directory. A system crash can lose
+a newly created directory entry. A line is whole only when its `\n` is
+present. An interrupted write can leave one unterminated tail. After any write failure the outbox is `failed` and writes nothing more,
 so that tail is never followed by another line. A reader treats a final
 segment without `\n` as a truncated line, and a stream without `end` as a
 truncated recording (DL-033).
@@ -116,6 +117,7 @@ Every failure is a `ReplayOutboxError` with a `code` and a `path`:
 | --- | --- | --- |
 | `invalid-envelope` | A top-level field is missing, extra or malformed | unchanged |
 | `non-plain-value` | A payload value is not plain JSON data | unchanged |
+| `busy` | A call tries to append or close while another append is in progress | unchanged |
 | `closed` | `append()` after `close()` | `closed` |
 | `sink-failed` | The sink threw while writing or closing; `cause` holds the error (for example `ENOSPC`) | `failed` after a write |
 | `failed` | `append()` after a `sink-failed` write | `failed` |
