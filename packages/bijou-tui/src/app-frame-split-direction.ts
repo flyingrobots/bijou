@@ -1,4 +1,4 @@
-import { mirrorsLayout, type BijouContext, type InlineDirection } from '@flyingrobots/bijou';
+import { mirrorsLayout, resolveDirection, type BijouContext, type InlineDirection } from '@flyingrobots/bijou';
 import type { I18nRuntime } from '@flyingrobots/bijou-i18n';
 import type { FrameLayoutNode } from './app-frame-layout-contract.js';
 import type { DockDirection } from './panel-dock.js';
@@ -35,6 +35,19 @@ export function nodeInlineDirection(
 interface FoundSplit {
   readonly split: Extract<FrameLayoutNode, { readonly kind: 'split' }>;
   readonly direction: InlineDirection | undefined;
+}
+
+/**
+ * Everything outside the layout tree that decides how a frame places its panes:
+ * the resolved frame direction and whether the output mode mirrors at all.
+ * Two renders with equal keys and an equal layout place panes identically.
+ */
+export function framePlacementKey(
+  direction: InlineDirection | undefined,
+  ctx: BijouContext | undefined,
+): string {
+  const modeMirrors = mirrorsLayout({ direction: 'rtl', ctx });
+  return `${resolveDirection({ direction, ctx })}:${modeMirrors ? 'visual' : 'logical'}`;
 }
 
 function findSplit(

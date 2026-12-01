@@ -1,6 +1,5 @@
 import type {
   BijouContext,
-  InlineDirection,
   LayoutNode as SurfaceLayoutNode,
   Surface,
 } from '@flyingrobots/bijou';
@@ -19,7 +18,8 @@ import {
   buildWorkspaceLayoutTreeFromPaneRects,
   type FrameTabTarget,
 } from './app-frame-workspace-tree.js';
-import { frameInlineDirection } from './app-frame-split-direction.js';
+import { frameInlineDirection, framePlacementKey } from './app-frame-split-direction.js';
+import { resolveRenderCtx } from './app-frame-render-surface.js';
 
 export interface WorkspaceLayoutSnapshot<PageModel> {
   readonly activePageId: string;
@@ -30,8 +30,8 @@ export interface WorkspaceLayoutSnapshot<PageModel> {
   readonly dockState: unknown;
   readonly splitRatioOverrides: unknown;
   readonly maximizedPaneId: string | undefined;
-  /** Frame inline direction the pane rectangles were placed for. */
-  readonly direction: InlineDirection | undefined;
+  /** Resolved direction and mirroring mode the pane rectangles were placed for. */
+  readonly placement: string;
   readonly paneRects: ReadonlyMap<string, LayoutRect>;
   readonly tree: SurfaceLayoutNode;
 }
@@ -78,6 +78,8 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
       dependencies.resolveHeaderScratch(),
       dependencies.resolveThemeContext(model.activeShellThemeId),
     ).tabTargets;
+  const placement = (model: InternalFrameModel<PageModel, Msg>): string => framePlacementKey(
+    frameInlineDirection(options.i18n), resolveRenderCtx(dependencies.resolveThemeContext(model.activeShellThemeId)));
   const remember = (
     model: InternalFrameModel<PageModel, Msg>,
     paneRects: ReadonlyMap<string, LayoutRect>,
@@ -99,7 +101,7 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
       splitRatioOverrides: model.splitRatioOverrides,
       maximizedPaneId:
         model.maximizedPaneByPage[model.activePageId]?.maximizedPaneId,
-      direction: frameInlineDirection(options.i18n),
+      placement: placement(model),
       paneRects,
       tree: buildWorkspaceLayoutTreeFromPaneRects(
         model,
@@ -119,7 +121,7 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
     cache.visibilityState === model.minimizedByPage[model.activePageId] &&
     cache.dockState === model.dockStateByPage[model.activePageId] &&
     cache.splitRatioOverrides === model.splitRatioOverrides &&
-    cache.direction === frameInlineDirection(options.i18n) &&
+    cache.placement === placement(model) &&
       cache.maximizedPaneId ===
         model.maximizedPaneByPage[model.activePageId]?.maximizedPaneId;
   };

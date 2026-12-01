@@ -597,9 +597,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   strings from the right; `column` splits never mirror. In `createFramedApp()`
   the direction is the frame `i18n` runtime's direction, else the context's
   (including the context given to `app.run()`), and it applies at every
-  nesting depth. Drawing and mouse hit-testing share one placement, `Tab` order
-  stays logical, the `Ctrl+Shift+Left`/`Right` dock keys stay physical, and a
-  saved split ratio keeps meaning pane A's share. A new optional
+  nesting depth. Drawing and mouse hit-testing share one placement, and the
+  hit-test cache is keyed on the resolved direction and output mode, so a
+  context change before the next view cannot route a click to the wrong pane.
+  `Tab` order stays logical, the `Ctrl+Shift+Left`/`Right` dock keys stay
+  physical, and a saved split ratio keeps meaning pane A's share. A new optional
   `inlineDirection` field on `split` and `grid` layout nodes pins a subtree's
   direction; `'ltr'` keeps a physical order. `splitPane()`,
   `splitPaneSurface()`, `splitPaneLayout()`, `grid()`, `gridSurface()` and
