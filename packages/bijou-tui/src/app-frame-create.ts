@@ -1,3 +1,4 @@
+import { resolveClock } from '@flyingrobots/bijou';
 import type { App } from './types.js';
 import type {
   FramedApp,
@@ -16,6 +17,7 @@ import { updateFrameApp } from './app-frame-app-update.js';
 import { renderFrameApp } from './app-frame-app-view.js';
 import { createFocusedPaneMeasureCache } from './app-frame-scroll-measure-cache.js';
 import { createHostedFrameApp } from './app-frame-host.js';
+import { frameKeyConflictInitCommands } from './app-frame-key-conflict-init.js';
 import { isKeyMsg, isMouseMsg, isPulseMsg } from './runtime-messages.js';
 import { resolveFrameLayerContext } from './app-frame-layer-context.js';
 import { acknowledgeFrameShadowAlert, detectFrameShadowAlert, shadowAlertKeyAction } from './app-frame-shadow-alert.js';
@@ -56,14 +58,26 @@ export function createFramedApp<PageModel, Msg>(
   const app: App<InternalFrameModel<PageModel, Msg>, FramedAppMsg<Msg>> = {
     init: () => {
       measureCache.invalidate();
-      const [model, cmds] = initializeFrameApp({
+      const [model, commands] = initializeFrameApp({
         options,
         pagesById: registry.pagesById,
         pageOrder: registry.pageOrder,
         defaultPageId: registry.defaultPageId,
         themeRuntime,
       });
-      return [withShadowAlert(model), cmds];
+      if (!controls.notificationOptions.enabled) return [withShadowAlert(model), commands];
+      const conflicts = frameKeyConflictInitCommands({
+        pages: options.pages,
+        frameKeys: controls.frameKeys,
+        keyPriority: options.keyPriority ?? 'frame-first',
+        now: () => resolveClock(controls.resolveContext()).now(),
+      });
+      // A collision reported at start is not reported again when its key is first pressed.
+      const warnedFrameKeyCollisionPages = Object.fromEntries(
+        conflicts.reportedFrameCollisionPageIds.map((pageId) => [pageId, true] as const),
+      );
+      const reported = { ...model, warnedFrameKeyCollisionPages };
+      return [withShadowAlert(reported), [...commands, ...conflicts.commands]];
     },
     update: (msg, model) => {
       // While the debug dialog is open the app is halted: only acknowledging it, or opening the key inspector, acts.
