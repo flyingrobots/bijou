@@ -1,6 +1,6 @@
 import { fitBlock } from './layout-utils.js';
 
-import { createSurface, sanitizeNonNegativeInt, solveSplitPaneRects } from '@flyingrobots/bijou';
+import { createSurface, mirrorsLayout, sanitizeNonNegativeInt, solveSplitPaneRects } from '@flyingrobots/bijou';
 
 import type { Surface, WritePort } from '@flyingrobots/bijou';
 
@@ -8,7 +8,7 @@ import { placeSurface } from './surface-layout.js';
 
 import type { SplitPaneLayout, SplitPaneOptions, SplitPaneState, SplitPaneSurfaceOptions } from './split-pane.part01.js';
 
-import { clamp, repeatToWidth, resolveDividerChar } from './split-pane.part03.js';
+import { clamp, mirrorSplitPaneLayout, repeatToWidth, resolveDividerChar } from './split-pane.part03.js';
 export function splitPaneLayout(
   state: SplitPaneState,
   options: Omit<SplitPaneOptions, 'paneA' | 'paneB'>,
@@ -23,11 +23,14 @@ export function splitPaneLayout(
     dividerSize: options.dividerSize,
   });
 
-  return {
+  const physical: SplitPaneLayout = {
     paneA: { row: layout.paneA.y, col: layout.paneA.x, width: layout.paneA.width, height: layout.paneA.height },
     divider: { row: layout.divider.y, col: layout.divider.x, width: layout.divider.width, height: layout.divider.height },
     paneB: { row: layout.paneB.y, col: layout.paneB.x, width: layout.paneB.width, height: layout.paneB.height },
   };
+  const mirrored = (options.direction ?? 'row') === 'row'
+    && mirrorsLayout({ direction: options.inlineDirection, ctx: options.ctx });
+  return mirrored ? mirrorSplitPaneLayout(physical) : physical;
 }
 export function splitPane(state: SplitPaneState, options: SplitPaneOptions): string {
   const direction = options.direction ?? 'row';
@@ -41,8 +44,9 @@ export function splitPane(state: SplitPaneState, options: SplitPaneOptions): str
   if (direction === 'row') {
     const dividerLine = repeatToWidth(dividerUnit, Math.max(0, layout.divider.width));
     const lines: string[] = [];
+    const [left, right] = layout.paneA.col > layout.paneB.col ? [bLines, aLines] : [aLines, bLines];
     for (let r = 0; r < layout.paneA.height; r++) {
-      lines.push((aLines[r] ?? '') + dividerLine + (bLines[r] ?? ''));
+      lines.push((left[r] ?? '') + dividerLine + (right[r] ?? ''));
     }
     return lines.join('\n');
   }

@@ -1,3 +1,4 @@
+import type { BijouContext } from '@flyingrobots/bijou';
 import type { FramePage, CreateFramedAppOptions } from './app-frame.js';
 import type {
   FrameAction,
@@ -20,6 +21,8 @@ import {
   applyToggleMinimize,
 } from './app-frame-actions-panel.js';
 import { cyclePane } from './app-frame-actions-pane.js';
+import { frameInlineDirection } from './app-frame-split-direction.js';
+import { resolveRenderCtx } from './app-frame-render-surface.js';
 import { scrollFocusedPane } from './app-frame-actions-scroll.js';
 import { switchTab } from './app-frame-actions-tabs.js';
 import type { FocusedPaneMeasureCache } from './app-frame-scroll-measure-cache.js';
@@ -30,6 +33,7 @@ export function applyFrameAction<PageModel, Msg>(
   options: CreateFramedAppOptions<PageModel, Msg>,
   pagesById: Map<string, FramePage<PageModel, Msg>>,
   measureCache?: FocusedPaneMeasureCache,
+  frameCtx?: BijouContext,
 ): [InternalFrameModel<PageModel, Msg>, Cmd<FramedAppMsg<Msg>>[]] {
   switch (action.type) {
     case 'toggle-help':
@@ -68,9 +72,13 @@ export function applyFrameAction<PageModel, Msg>(
     case 'dock-down':
       return [applyDockMove(model, 'down', pagesById), []];
     case 'dock-left':
-      return [applyDockMove(model, 'left', pagesById), []];
-    case 'dock-right':
-      return [applyDockMove(model, 'right', pagesById), []];
+    case 'dock-right': {
+      const placement = {
+        direction: frameInlineDirection(options.i18n),
+        ctx: resolveRenderCtx(frameCtx ?? options.ctx),
+      };
+      return [applyDockMove(model, action.type === 'dock-left' ? 'left' : 'right', pagesById, placement), []];
+    }
     case 'scroll-up':
     case 'scroll-down':
     case 'page-up':

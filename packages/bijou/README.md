@@ -273,6 +273,7 @@ Mirrored Components:
   symmetric glyphs, including ASCII `#`, `-`, `>` and `<`, are unchanged, so an
   ASCII fallback needs no mapping. `pipe` (`Progress: 45%`) and `accessible`
   (`45 percent complete.`) output are identical in both directions.
+- **Split panes and grids (`@flyingrobots/bijou-tui`)**: under `'rtl'` each `row` split puts pane A on the right with the `ltr` sizes, and each grid reads its columns from the right, in `createFramedApp()` layouts at every depth and in `splitPaneSurface()` and `gridSurface()` given a `ctx`; `column` splits, `Tab` order and saved ratios keep their logical meaning, and `inlineDirection: 'ltr'` keeps a physical order (see the bijou-tui README).
 
 Components that read the direction today:
 

@@ -87,8 +87,9 @@ describe('DOGFOOD i18n debt inventory', () => {
       // The guidedFlow story's status discriminants are typed, not copy (#586).
       // Ten layout and init literals were removed by the #627 drawer work.
       // app-ids.ts no longer looks up 'version' by name: the package version is
-      // a typed JSON import (#872).
-      expect(inventory.total).toBe(2241);
+      // a typed JSON import (#872). The workspace-layout story's split/grid mode
+      // test reads `input.mode`, a recognised discriminant (#572).
+      expect(inventory.total).toBe(2240);
       expect(surfaces).not.toContain('app-root-view');
       expect(surfaces).toContain('stories-story-guided-flow');
       expect(surfaces).not.toContain('docs-app');

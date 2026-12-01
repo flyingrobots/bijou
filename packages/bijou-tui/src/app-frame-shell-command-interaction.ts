@@ -88,6 +88,7 @@ export function applyFrameShellInteractionCommand<PageModel, Msg>(
         options,
         pagesById,
         dependencies.measureCache,
+        dependencies.resolveFrameCtx(),
       );
       teaCmds.push(...cmds);
       return next;
@@ -102,7 +103,7 @@ export function applyFrameShellInteractionCommand<PageModel, Msg>(
         (action, closed) =>
           action.type === 'toggle-shell-theme-mode'
             ? dependencies.themeMode.toggle(closed)
-            : undefined,
+            : applyFrameAction(action, closed, options, pagesById, undefined, dependencies.resolveFrameCtx()),
       );
       teaCmds.push(...cmds);
       return next;

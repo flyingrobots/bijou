@@ -18,6 +18,8 @@ import {
   buildWorkspaceLayoutTreeFromPaneRects,
   type FrameTabTarget,
 } from './app-frame-workspace-tree.js';
+import { frameInlineDirection, framePlacementKey } from './app-frame-split-direction.js';
+import { resolveRenderCtx } from './app-frame-render-surface.js';
 
 export interface WorkspaceLayoutSnapshot<PageModel> {
   readonly activePageId: string;
@@ -28,6 +30,8 @@ export interface WorkspaceLayoutSnapshot<PageModel> {
   readonly dockState: unknown;
   readonly splitRatioOverrides: unknown;
   readonly maximizedPaneId: string | undefined;
+  /** Resolved direction and mirroring mode the pane rectangles were placed for. */
+  readonly placement: string;
   readonly paneRects: ReadonlyMap<string, LayoutRect>;
   readonly tree: SurfaceLayoutNode;
 }
@@ -74,6 +78,8 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
       dependencies.resolveHeaderScratch(),
       dependencies.resolveThemeContext(model.activeShellThemeId),
     ).tabTargets;
+  const placement = (model: InternalFrameModel<PageModel, Msg>): string => framePlacementKey(
+    frameInlineDirection(options.i18n), resolveRenderCtx(dependencies.resolveThemeContext(model.activeShellThemeId)));
   const remember = (
     model: InternalFrameModel<PageModel, Msg>,
     paneRects: ReadonlyMap<string, LayoutRect>,
@@ -95,6 +101,7 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
       splitRatioOverrides: model.splitRatioOverrides,
       maximizedPaneId:
         model.maximizedPaneByPage[model.activePageId]?.maximizedPaneId,
+      placement: placement(model),
       paneRects,
       tree: buildWorkspaceLayoutTreeFromPaneRects(
         model,
@@ -114,6 +121,7 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
     cache.visibilityState === model.minimizedByPage[model.activePageId] &&
     cache.dockState === model.dockStateByPage[model.activePageId] &&
     cache.splitRatioOverrides === model.splitRatioOverrides &&
+    cache.placement === placement(model) &&
       cache.maximizedPaneId ===
         model.maximizedPaneByPage[model.activePageId]?.maximizedPaneId;
   };
@@ -125,17 +133,11 @@ export function createWorkspaceLayoutServices<PageModel, Msg>(
     const maximizedPaneId =
       model.maximizedPaneByPage[model.activePageId]?.maximizedPaneId;
     const ctx = dependencies.resolveThemeContext(model.activeShellThemeId);
+    const direction = frameInlineDirection(options.i18n);
+    const id = model.activePageId;
     const rendered = maximizedPaneId
-      ? renderMaximizedPane(
-          model.activePageId,
-          model,
-          rect,
-          pagesById,
-          maximizedPaneId,
-          paneScratchPool,
-          ctx,
-        )
-      : renderPageContent(model.activePageId, model, rect, pagesById, ctx);
+      ? renderMaximizedPane(id, model, rect, pagesById, maximizedPaneId, paneScratchPool, ctx, direction)
+      : renderPageContent(id, model, rect, pagesById, ctx, direction);
     return remember(model, rendered.paneRects);
   };
   return {

@@ -8,6 +8,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- The key parser reads arrow, `Home` and `End` keys sent with modifiers in the
+  `CSI 1;modifier` form (for example `ESC [1;6D`, Ctrl+Shift+Left). Before,
+  they parsed as `unknown`, so the frame's `Ctrl+Shift` dock keys and any other
+  modified arrow binding could not be typed in a terminal
+  (flyingrobots/bijou#572).
+
 - Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
   `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
   library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
@@ -642,6 +648,26 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   reversed or altered, and neither component emits a directional glyph, so no
   glyph mapping applies. `pipe` and `accessible` output keep logical order.
   `ltr` output is unchanged.
+
+- Split panes and grids follow the inline direction
+  (flyingrobots/bijou#572). Under `rtl` in `interactive` and `static` output,
+  each `row` split puts pane A on the physical right, with exactly the `ltr`
+  pane and divider sizes, and each grid reads its column tracks and area
+  strings from the right; `column` splits never mirror. In `createFramedApp()`
+  the direction is the frame `i18n` runtime's direction, else the context's
+  (including the context given to `app.run()`), and it applies at every
+  nesting depth. Drawing and mouse hit-testing share one placement, and the
+  hit-test cache is keyed on the resolved direction and output mode, so a
+  context change before the next view cannot route a click to the wrong pane.
+  `Tab` order stays logical, the `Ctrl+Shift+Left`/`Right` dock keys stay
+  physical, and a saved split ratio keeps meaning pane A's share. A new optional
+  `inlineDirection` field on `split` and `grid` layout nodes pins a subtree's
+  direction; `'ltr'` keeps a physical order. `splitPane()`,
+  `splitPaneSurface()`, `splitPaneLayout()`, `grid()`, `gridSurface()` and
+  `gridLayout()` take new optional `ctx` and `inlineDirection` options, and the
+  workspace-layout story mirrors with the Components Library `r` toggle.
+  `pipe`, `accessible`, every `ltr` render and every call without the new
+  options are unchanged.
 
 ### Added
 
