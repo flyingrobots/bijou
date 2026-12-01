@@ -66,13 +66,18 @@ export function createFramedApp<PageModel, Msg>(
         themeRuntime,
       });
       if (!controls.notificationOptions.enabled) return [withShadowAlert(model), commands];
-      const conflictCommands = frameKeyConflictInitCommands({
+      const conflicts = frameKeyConflictInitCommands({
         pages: options.pages,
         frameKeys: controls.frameKeys,
         keyPriority: options.keyPriority ?? 'frame-first',
         now: () => resolveClock(controls.resolveContext()).now(),
       });
-      return [withShadowAlert(model), [...commands, ...conflictCommands]];
+      // A collision reported at start is not reported again when its key is first pressed.
+      const warnedFrameKeyCollisionPages = Object.fromEntries(
+        conflicts.reportedFrameCollisionPageIds.map((pageId) => [pageId, true] as const),
+      );
+      const reported = { ...model, warnedFrameKeyCollisionPages };
+      return [withShadowAlert(reported), [...commands, ...conflicts.commands]];
     },
     update: (msg, model) => {
       // While the debug dialog is open the app is halted: only acknowledging it, or opening the key inspector, acts.

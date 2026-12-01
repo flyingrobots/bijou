@@ -263,6 +263,17 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Added
 
+- A framed app reports key binding conflicts once at start, as
+  `runtime-issue` warnings in the frame notification stack, before any key is
+  pressed. Under the default `keyPriority: 'frame-first'` it reports every
+  combo a page binds that the frame also binds; under either priority it
+  reports duplicates inside one page. Each warning names the combo, every
+  claimant and which one is checked first. A page that overrides a frame key
+  under `keyPriority: 'page-first'` is a chosen override and stays silent, as
+  does one key reused on two pages. The press-time collision warning no longer
+  repeats a conflict already reported at start. Conflicts are warned, never
+  fatal, follow the `runtimeNotifications` switch and add no option (#507).
+
 - `npm run verify:lane` classifies changed paths into the fast or full
   verification lane of DL-030, with the rule that decided each path. The diff
   is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
@@ -581,15 +592,6 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   reversed or altered, and neither component emits a directional glyph, so no
   glyph mapping applies. `pipe` and `accessible` output keep logical order.
   `ltr` output is unchanged.
-
-### Added
-
-- A framed app reports key combos that its frame and a page both bind (and
-  duplicates inside one page) once at start, as `runtime-issue` warnings
-  through the frame notification stack, naming the combo, both claimants and
-  which one `keyPriority` checks first. It runs from `init()`, so it fires
-  once per start, not per press; two pages reusing a key stay silent. It
-  follows the existing `runtimeNotifications` switch and adds no option (#507).
 
 ### Added
 

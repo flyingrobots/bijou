@@ -51,8 +51,9 @@ describe('createFramedApp', () => {
       pages: [page('home', 'Home'), page('logs', 'Logs')],
     });
     const [initialModel, initCmds] = app.init();
-    let model = initialModel;
     expect(initCmds).toHaveLength(2);
+    // Startup already reported both pages; clear that record to exercise the press-time fallback.
+    let model = { ...initialModel, warnedFrameKeyCollisionPages: {} };
     let update = app.update({ type: 'key', key: '?', ctrl: false, alt: false, shift: false }, model);
     model = update[0];
     expect(update[1]).toHaveLength(1);

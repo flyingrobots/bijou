@@ -28,11 +28,11 @@ function collidingPage(): Page {
 type FrameOptions = CreateFramedAppOptions<{ count: number }, Msg>;
 
 function conflictWarnings(commands: readonly Cmd<FramedAppMsg<Msg>>[]): Promise<string[]> {
-  return Promise.all(commands.map((command) => command(() => undefined, {
+  return Promise.all(commands.map((command) => Promise.resolve(command(() => undefined, {
     onPulse: () => ({ dispose: () => undefined }),
     sleep: () => Promise.resolve(),
     now: () => 0,
-  })))
+  }))))
     .then((messages) => messages.flatMap((msg) => {
       if (!isFrameScopedMsg(msg)) return [];
       return msg.action.type === 'runtime-issue' ? [msg.action.issue.message] : [];
@@ -63,6 +63,19 @@ describe('frame key conflicts at init', () => {
     const warnings = await initWarnings([collidingPage()], { keyPriority: 'page-first' });
 
     expect(warnings).toEqual([]);
+  });
+
+  it('still reports a key bound twice inside one page under page-first', async () => {
+    const page = makePage('home', 'Home', 'main');
+    const keyMap = createKeyMap<Msg>()
+      .bind('x', 'First x', { type: 'inc' })
+      .bind('x', 'Second x', { type: 'inc' });
+
+    const warnings = await initWarnings([{ ...page, keyMap }], { keyPriority: 'page-first' });
+
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('"First x" (page "home") is checked first');
+    expect(warnings[0]).toContain('"Second x" (page "home") never fires');
   });
 
   it('keeps startup warnings quiet when runtime notifications are disabled', async () => {
