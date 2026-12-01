@@ -10,10 +10,13 @@ import {
   makePage,
   setDefaultContext,
   _resetDefaultContextForTesting,
+  type Cmd,
+  type FramedAppMsg,
   type FramePage,
   type Msg,
 } from './app-frame.test-support.js';
 import { isFrameScopedMsg } from './app-frame-messages.js';
+import type { CreateFramedAppOptions } from './app-frame-options.js';
 
 type Page = FramePage<{ count: number }, Msg>;
 
@@ -22,18 +25,24 @@ function collidingPage(): Page {
   return { ...page, keyMap: createKeyMap<Msg>().bind(']', 'Next color', { type: 'inc' }) };
 }
 
-async function initWarnings(pages: Page[], extra: object = {}): Promise<string[]> {
-  const app = createFramedApp({ pages, ...extra });
-  const [, cmds] = app.init();
-  const msgs = await Promise.all(cmds.map((cmd) => cmd(() => undefined, {
+type FrameOptions = CreateFramedAppOptions<{ count: number }, Msg>;
+
+function conflictWarnings(commands: readonly Cmd<FramedAppMsg<Msg>>[]): Promise<string[]> {
+  return Promise.all(commands.map((command) => command(() => undefined, {
     onPulse: () => ({ dispose: () => undefined }),
     sleep: () => Promise.resolve(),
     now: () => 0,
-  })));
-  return msgs.flatMap((msg) => {
-    if (!isFrameScopedMsg(msg)) return [];
-    return msg.action.type === 'runtime-issue' ? [msg.action.issue.message] : [];
-  });
+  })))
+    .then((messages) => messages.flatMap((msg) => {
+      if (!isFrameScopedMsg(msg)) return [];
+      return msg.action.type === 'runtime-issue' ? [msg.action.issue.message] : [];
+    }));
+}
+
+function initWarnings(pages: readonly Page[], options: Partial<Omit<FrameOptions, 'pages'>> = {}): Promise<string[]> {
+  const app = createFramedApp({ pages, ...options });
+  const [, commands] = app.init();
+  return conflictWarnings(commands);
 }
 
 describe('frame key conflicts at init', () => {
@@ -50,11 +59,14 @@ describe('frame key conflicts at init', () => {
     expect(warnings[0]).toContain('"Next color" (page "home") never fires');
   });
 
-  it('names the page binding as checked first under keyPriority page-first', async () => {
+  it('keeps an explicit page-first override quiet at startup', async () => {
     const warnings = await initWarnings([collidingPage()], { keyPriority: 'page-first' });
 
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toContain('"Next color" (page "home") is checked first');
+    expect(warnings).toEqual([]);
+  });
+
+  it('keeps startup warnings quiet when runtime notifications are disabled', async () => {
+    expect(await initWarnings([collidingPage()], { runtimeNotifications: false })).toEqual([]);
   });
 
   it('stays silent when no binding collides, and for the same key on two different pages', async () => {
@@ -62,12 +74,21 @@ describe('frame key conflicts at init', () => {
     expect(await initWarnings([makePage('home', 'Home', 'main'), other])).toEqual([]);
   });
 
-  it('warns once per start, not on update or view', async () => {
+  it('warns once per start across resize and view updates', () => {
     const app = createFramedApp({ pages: [collidingPage()] });
     const [model, cmds] = app.init();
     expect(cmds).toHaveLength(1);
     const [afterUpdate, updateCmds] = app.update({ type: 'resize', columns: 90, rows: 30 }, model);
     app.view(afterUpdate);
     expect(updateCmds).toHaveLength(0);
+  });
+
+  it('keeps a reported startup conflict quiet at the first key press', async () => {
+    const app = createFramedApp({ pages: [collidingPage()] });
+    const [model, startupCommands] = app.init();
+    expect(await conflictWarnings(startupCommands)).toHaveLength(1);
+
+    const [, pressCommands] = app.update({ type: 'key', key: ']', ctrl: false, alt: false, shift: false }, model);
+    expect(await conflictWarnings(pressCommands)).toEqual([]);
   });
 });
