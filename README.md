@@ -24,9 +24,10 @@ Use Node.js 22.12 or newer and npm, then run the application shown above:
 git clone https://github.com/flyingrobots/bijou.git
 cd bijou
 npm ci
-npm run build
 npm run dogfood
 ```
+
+The terminal examples run directly from the checkout's TypeScript source after `npm ci`.
 
 Press **Enter** at the title screen. Explore with the arrow keys and **Tab**, open settings with **F2**, and quit with **q** or **Ctrl-C**.
 

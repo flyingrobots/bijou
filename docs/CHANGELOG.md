@@ -8,6 +8,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- DOGFOOD, BlockLab, Storybook, and other terminal examples resolve workspace packages from the current checkout. They can launch after `npm ci` even when package build output is absent or stale.
+
 - The key parser reads arrow, `Home` and `End` keys sent with modifiers in the
   `CSI 1;modifier` form (for example `ESC [1;6D`, Ctrl+Shift+Left). Before,
   they parsed as `unknown`, so the frame's `Ctrl+Shift` dock keys and any other
