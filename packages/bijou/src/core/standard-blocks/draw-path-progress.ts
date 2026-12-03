@@ -2,7 +2,7 @@ import type { BijouContext } from '../../ports/context.js';
 import { createSurface, type Surface } from '../../ports/surface.js';
 import { stepper } from '../components/stepper.js';
 import { parseAnsiToSurface } from '../render/differ-ansi.js';
-import { graphemeClusterWidth, stripAnsi } from '../text/index.js';
+import { graphemeWidth, stripAnsi } from '../text/index.js';
 import { interactiveComponentCtx } from './draw-context.js';
 import type { StandardDrawInput } from './draw-input.js';
 import { drawDirection, drawLines, inlineLines, partLine, span, textLine, textParts, type DrawLine, type DrawSpan, type SlotPart } from './draw-rows.js';
@@ -31,7 +31,7 @@ function stepperRow(
   const texts = textParts(steps);
   if (texts?.length !== steps.length) return undefined;
   const rendered = stepper(texts.map((label) => ({ label })), { current, ctx });
-  const visible = graphemeClusterWidth(stripAnsi(rendered));
+  const visible = graphemeWidth(stripAnsi(rendered));
   if (visible > width) return undefined;
   const row = createSurface(width, 1);
   const parsed = parseAnsiToSurface(rendered, visible, 1);
