@@ -4,11 +4,11 @@ import type { BijouCanvasFrame } from './canvas-contract.js';
 
 function makeMockCanvas(): {
   canvas: Canvas2dElementLike;
-  drawnText: Array<{ text: string; x: number; y: number; fillStyle: string }>;
-  rects: Array<{ x: number; y: number; w: number; h: number; fillStyle: string }>;
+  drawnText: { text: string; x: number; y: number; fillStyle: string }[];
+  rects: { x: number; y: number; w: number; h: number; fillStyle: string }[];
 } {
-  const drawnText: Array<{ text: string; x: number; y: number; fillStyle: string }> = [];
-  const rects: Array<{ x: number; y: number; w: number; h: number; fillStyle: string }> = [];
+  const drawnText: { text: string; x: number; y: number; fillStyle: string }[] = [];
+  const rects: { x: number; y: number; w: number; h: number; fillStyle: string }[] = [];
 
   const ctx: Canvas2dContextLike = {
     fillStyle: '#000',
@@ -17,17 +17,27 @@ function makeMockCanvas(): {
     textBaseline: 'top',
     globalAlpha: 1,
     lineWidth: 1,
-    setTransform() {},
+    setTransform() {
+      return undefined;
+    },
     fillRect(x, y, w, h) {
       rects.push({ x, y, w, h, fillStyle: ctx.fillStyle });
     },
     fillText(text, x, y) {
       drawnText.push({ text, x, y, fillStyle: ctx.fillStyle });
     },
-    beginPath() {},
-    moveTo() {},
-    lineTo() {},
-    stroke() {},
+    beginPath() {
+      return undefined;
+    },
+    moveTo() {
+      return undefined;
+    },
+    lineTo() {
+      return undefined;
+    },
+    stroke() {
+      return undefined;
+    },
   };
 
   const canvas: Canvas2dElementLike = {

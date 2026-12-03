@@ -80,7 +80,7 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       },
       present(current: BijouCanvasFrame, target: BijouCanvasFrame, presentCtx: BijouCanvasPresentContext): void {
-        const full = presentCtx.forceFullRefresh || current.width !== target.width || current.height !== target.height;
+        const full = (presentCtx.forceFullRefresh ?? false) || current.width !== target.width || current.height !== target.height;
         const total = target.width * target.height;
         if (full) {
           ctx.globalAlpha = 1;
@@ -93,8 +93,8 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
           const off = i * CELL_STRIDE;
           const flags = target.buffer[off + 8] ?? 0;
           const alphaByte = target.buffer[off + 9] ?? 0;
-          let fg = (alphaByte & FLAG_FG_SET) !== 0 ? `rgb(${target.buffer[off + 2]},${target.buffer[off + 3]},${target.buffer[off + 4]})` : defaultFg;
-          let bg = (alphaByte & FLAG_BG_SET) !== 0 ? `rgb(${target.buffer[off + 5]},${target.buffer[off + 6]},${target.buffer[off + 7]})` : defaultBg;
+          let fg = (alphaByte & FLAG_FG_SET) !== 0 ? `rgb(${String(target.buffer[off + 2] ?? 0)},${String(target.buffer[off + 3] ?? 0)},${String(target.buffer[off + 4] ?? 0)})` : defaultFg;
+          let bg = (alphaByte & FLAG_BG_SET) !== 0 ? `rgb(${String(target.buffer[off + 5] ?? 0)},${String(target.buffer[off + 6] ?? 0)},${String(target.buffer[off + 7] ?? 0)})` : defaultBg;
           if ((flags & FLAG_INVERSE) !== 0) [fg, bg] = [bg, fg];
           const x = (i % target.width) * cellW;
           const y = Math.floor(i / target.width) * cellH;
@@ -105,7 +105,7 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
           const glyph = decodeGlyph(target.buffer, off, target.sideTable);
           if (glyph === ' ') continue;
           ctx.globalAlpha = (flags & FLAG_DIM) !== 0 ? 0.55 : 1;
-          ctx.font = `${(flags & FLAG_BOLD) !== 0 ? '700' : '400'} ${fontSize}px ${fontFamily}`;
+          ctx.font = `${(flags & FLAG_BOLD) !== 0 ? '700' : '400'} ${String(fontSize)}px ${fontFamily}`;
           ctx.fillStyle = fg;
           ctx.fillText(glyph, x, y + 2);
           if ((flags & UNDERLINE_MASK) !== 0 || (flags & FLAG_STRIKETHROUGH) !== 0) {
@@ -125,7 +125,9 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
         }
         ctx.globalAlpha = 1;
       },
-      dispose(): void {},
+      dispose(): void {
+        // Stateless 2D canvas context requires no GPU resource release.
+      },
     };
   };
 }
