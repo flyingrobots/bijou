@@ -1,4 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createTestContext } from '../adapters/test/index.js';
+import { _resetDefaultContextForTesting, setDefaultContext } from '../context.js';
+
+beforeEach(() => {
+  setDefaultContext(createTestContext());
+});
+
+afterEach(() => {
+  _resetDefaultContextForTesting();
+});
 
 import {
   defineAppShellComposition,

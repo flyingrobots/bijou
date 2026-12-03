@@ -1,9 +1,7 @@
-import type { BijouContext } from '../../ports/context.js';
 import { createSurface, type Surface } from '../../ports/surface.js';
 import type { AlertVariant } from '../components/alert.js';
 import type { BadgeVariant } from '../components/badge.js';
 import { parseAnsiToSurface } from '../render/differ-ansi.js';
-import { resolveSafeCtx } from '../resolve-ctx.js';
 import { sanitizePlainTerminalText } from '../text/index.js';
 import type { RenderSection } from './render.part01.js';
 
@@ -30,16 +28,6 @@ function stackRows(rows: readonly Surface[], width: number): Surface {
     y += row.height;
   }
   return stacked;
-}
-
-/**
- * The default context, when there is one in a visual mode. String Components
- * (`kbd`, `progressBar`) need a context and lower themselves under `pipe`, so
- * a drawn block uses them only when this returns a context.
- */
-function visualContext(): BijouContext | undefined {
-  const ctx = resolveSafeCtx();
-  return ctx !== undefined && (ctx.mode === 'interactive' || ctx.mode === 'static') ? ctx : undefined;
 }
 
 const STATUS_VARIANTS: ReadonlyMap<string, BadgeVariant> = new Map([
@@ -92,5 +80,4 @@ export {
   stackRows,
   statusVariant,
   textRow,
-  visualContext,
 };
