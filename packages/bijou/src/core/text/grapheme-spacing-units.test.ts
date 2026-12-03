@@ -74,3 +74,17 @@ describe('halfwidth katakana sound marks (flyingrobots/bijou#855)', () => {
     expect(wrapToWidth('ｶﾞｷﾞ', 2)).toEqual(['ｶﾞ', 'ｷﾞ']);
   });
 });
+
+describe('zero-width-only clusters (flyingrobots/bijou#930)', () => {
+  it('measures zero-width-only clusters as 0 cells while keeping U+00AD at 1', () => {
+    expect(graphemeClusterWidth('\u0301')).toBe(0);
+    expect(graphemeClusterWidth('\u200B')).toBe(0);
+    expect(graphemeClusterWidth('\u3099')).toBe(0);
+    expect(graphemeClusterWidth('\u00AD')).toBe(1);
+    expect(graphemeWidth('a\u200Bb')).toBe(2);
+  });
+
+  it('wraps and drops 0-width-only clusters cleanly without infinite loops', () => {
+    expect(wrapToWidth('\u200Babc\u200B', 2)).toEqual(['\u200Bab', 'c\u200B']);
+  });
+});

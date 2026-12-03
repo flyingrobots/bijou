@@ -12,8 +12,9 @@ export const CONTINUATION_CELL = '';
 export function surfaceCells(text: string): string[] {
   const cells: string[] = [];
   for (const grapheme of segmentGraphemes(text)) {
+    const width = graphemeClusterWidth(grapheme);
+    if (width === 0) continue;
     cells.push(grapheme);
-    const width = Math.max(1, graphemeClusterWidth(grapheme));
     for (let column = 1; column < width; column += 1) cells.push(CONTINUATION_CELL);
   }
   return cells;

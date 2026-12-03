@@ -38,8 +38,9 @@ one cell. The generated H ranges come from the same Unicode version as the
 wide table.
 
 Bijou keeps attached spacing marks such as Devanagari U+093F and Thai U+0E33
-inside the base cell. A cluster with no spacing base occupies at least one
-cell, such as an isolated U+0301. U+FE0F still requests two-cell emoji
+inside the base cell. A cluster made only of zero-width code points (such as
+an isolated `U+0301`, `U+200B`, or `U+3099`) measures `0` cells, except
+`U+00AD` (soft hyphen), which stays `1`. `U+FE0F` still requests two-cell emoji
 presentation.
 
 - Unicode version: 18.0.0. Supported Node.js versions ship
