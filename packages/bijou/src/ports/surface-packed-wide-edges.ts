@@ -6,20 +6,27 @@ import {
   type PackedSurfaceState,
 } from './surface-packed-state.js';
 
+export interface BlitEdgeRegion {
+  readonly dstStartX: number;
+  readonly dstStartY: number;
+  readonly srcStartX: number;
+  readonly srcStartY: number;
+  readonly copyWidth: number;
+  readonly copyHeight: number;
+}
+
 function isContinuationCell(source: Surface, x: number, y: number): boolean {
   const cell = source.get(x, y);
   return !cell.empty && cell.char === '';
 }
 
-function clearCutCell(
+function clearCellAt(
   state: PackedSurfaceState,
   source: Surface,
-  dstX: number,
-  dstY: number,
-  srcX: number,
-  srcY: number,
+  coords: readonly [number, number, number, number],
   mask: CellMask,
 ): void {
+  const [dstX, dstY, srcX, srcY] = coords;
   const index = dstY * state.width + dstX;
   applyMaskToBuffer(
     state.buffer,
@@ -34,21 +41,17 @@ function clearCutCell(
 export function repairBlittedWideGraphemeEdges(
   state: PackedSurfaceState,
   source: Surface,
-  dstStartX: number,
-  dstStartY: number,
-  srcStartX: number,
-  srcStartY: number,
-  copyWidth: number,
-  copyHeight: number,
+  region: BlitEdgeRegion,
   mask: CellMask,
 ): void {
+  const { dstStartX, dstStartY, srcStartX, srcStartY, copyWidth, copyHeight } = region;
   for (let row = 0; row < copyHeight; row++) {
     const srcY = srcStartY + row;
     const dstY = dstStartY + row;
     let leftCut = 0;
     if (srcStartX > 0) {
       while (leftCut < copyWidth && isContinuationCell(source, srcStartX + leftCut, srcY)) {
-        clearCutCell(state, source, dstStartX + leftCut, dstY, srcStartX + leftCut, srcY, mask);
+        clearCellAt(state, source, [dstStartX + leftCut, dstY, srcStartX + leftCut, srcY], mask);
         leftCut += 1;
       }
     }
@@ -56,11 +59,11 @@ export function repairBlittedWideGraphemeEdges(
     if (afterRight < source.width && isContinuationCell(source, afterRight, srcY)) {
       let col = copyWidth - 1;
       while (col >= leftCut && isContinuationCell(source, srcStartX + col, srcY)) {
-        clearCutCell(state, source, dstStartX + col, dstY, srcStartX + col, srcY, mask);
+        clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
         col -= 1;
       }
       if (col >= leftCut) {
-        clearCutCell(state, source, dstStartX + col, dstY, srcStartX + col, srcY, mask);
+        clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
       }
     }
   }

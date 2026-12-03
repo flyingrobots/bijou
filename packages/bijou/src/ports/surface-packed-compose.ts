@@ -68,12 +68,7 @@ export function blitSurface(
     repairBlittedWideGraphemeEdges(
       state,
       source,
-      destinationStartX,
-      destinationStartY,
-      adjustedSourceX,
-      adjustedSourceY,
-      copyWidth,
-      copyHeight,
+      { dstStartX: destinationStartX, dstStartY: destinationStartY, srcStartX: adjustedSourceX, srcStartY: adjustedSourceY, copyWidth, copyHeight },
       mask,
     );
     return;
@@ -97,12 +92,7 @@ export function blitSurface(
   repairBlittedWideGraphemeEdges(
     state,
     source,
-    destinationStartX,
-    destinationStartY,
-    adjustedSourceX,
-    adjustedSourceY,
-    copyWidth,
-    copyHeight,
+    { dstStartX: destinationStartX, dstStartY: destinationStartY, srcStartX: adjustedSourceX, srcStartY: adjustedSourceY, copyWidth, copyHeight },
     mask,
   );
 }
