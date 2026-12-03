@@ -1,5 +1,5 @@
+import { afterEach } from 'vitest';
 import {
-  afterEach,
   createFramedApp,
   createTestContext,
   describe,
