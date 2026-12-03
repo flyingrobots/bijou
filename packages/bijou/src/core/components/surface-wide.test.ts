@@ -100,7 +100,7 @@ describe('surface clipping and wrapping never split a wide grapheme (flyingrobot
     expect(rows.every((row) => graphemeWidth(row) <= 3)).toBe(true);
     expect(rows.join('\n')).toContain('漢');
     expect(rows.join('\n')).toContain('字');
-    expect(wrapped.get(2, 0).empty || wrapped.get(2, 0).char === ' ').toBe(true);
+    expect(wrapped.get(2, 0).empty === true || wrapped.get(2, 0).char === ' ').toBe(true);
   });
 
   it('tableSurface and boxSurface keep every row equal to the Surface width when truncating or wrapping wide text', () => {

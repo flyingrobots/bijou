@@ -48,7 +48,9 @@ export function wrapSurfaceToWidth(surface: Surface, width: number): Surface {
         const nextCell = cells[end];
         if (nextCell != null && !nextCell.empty && nextCell.char === '') {
           let lead = end - 1;
-          while (lead > offset && !cells[lead]!.empty && cells[lead]!.char === '') {
+          while (lead > offset) {
+            const prev = cells[lead];
+            if (prev == null || prev.empty || prev.char !== '') break;
             lead -= 1;
           }
           if (lead > offset) end = lead;
