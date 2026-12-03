@@ -122,7 +122,7 @@ jobs:
     environment: npm
     strategy:
       matrix:
-        package: [bijou, bijou-node, bijou-tui, bijou-tui-app, create-bijou-tui-app, bijou-i18n, bijou-i18n-tools, bijou-i18n-tools-node, bijou-i18n-tools-xlsx, bijou-mcp]
+        package: [bijou, bijou-node, bijou-tui, bijou-tui-app, bijou-web, create-bijou-tui-app, bijou-i18n, bijou-i18n-tools, bijou-i18n-tools-node, bijou-i18n-tools-xlsx, bijou-mcp]
     steps:
       - uses: actions/checkout@v6
         with:
