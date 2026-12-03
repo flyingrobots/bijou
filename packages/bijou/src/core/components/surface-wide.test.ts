@@ -93,7 +93,7 @@ describe('surface clipping and wrapping never split a wide grapheme (flyingrobot
   });
 
   it('wrapSurfaceToWidth moves a wide grapheme intact to the next row instead of splitting it', () => {
-    const wrapped = wrapSurfaceToWidth(createTextSurface('a漢字b'), 3);
+    const wrapped = wrapSurfaceToWidth(createTextSurface('ab漢字'), 3);
     const rows = plainRows(wrapped);
 
     expect(wrapped.width).toBe(3);
