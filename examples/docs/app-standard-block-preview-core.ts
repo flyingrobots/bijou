@@ -15,7 +15,7 @@ export function standardBlockCorePreviewSlots(
       return {
         navigation: dogfoodText(localization, 'blocks.preview.appShell.navigation', 'Guides / Components / Blocks'),
         content: blockRenderNode(readerSurfaceBlock, {
-          config: { width: 58, sectionHeight: 4 },
+          config: { width: 26, sectionHeight: 4 },
           slots: {
             content: dogfoodText(
               localization,
@@ -25,7 +25,7 @@ export function standardBlockCorePreviewSlots(
           },
         }),
         inspector: blockRenderNode(inspectorPanelBlock, {
-          config: { width: 58, sectionHeight: 4 },
+          config: { width: 25, sectionHeight: 4 },
           slots: {
             selection: dogfoodText(localization, 'blocks.preview.inspectorPanel.selection', 'ReaderSurface'),
             details: ['schema-bound', 'provider-ready', 'command-aware'],
