@@ -57,7 +57,10 @@ describe('DX-031 DOGFOOD Blocks page live previews are drawn (flyingrobots/bijou
   );
 
   it('draws CounterDemoBlock without framed slot boxes', () => {
-    const surface = counterDemoBlockSurface(counterDemoBlockConfig(theme, localization));
+    const ctx = createTestContext({ mode: 'interactive' });
+    const surface = counterDemoBlockSurface(
+      counterDemoBlockConfig({ counter: 0, previousCounter: 0, animationTimeMs: 0 }, ctx, 60, localization),
+    );
     const frame = exampleCardFrame(surface);
     expect(framedSlotTitles(counterDemoBlock, frame), 'CounterDemoBlock').toEqual([]);
   });
