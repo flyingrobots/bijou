@@ -5,7 +5,7 @@ import type { CellTextStyle } from '../components/surface-text-style.js';
 import { sanitizePlainTerminalText } from '../text/grapheme.js';
 import { wrapToWidth } from '../text/wrap.js';
 import { createSurface, type Surface } from '../../ports/surface.js';
-import { capSlotHeight } from './draw-slot.js';
+import { capSlotHeight } from './draw-slot-cap.js';
 
 /** The columns a region separator takes: a space, a rule and a space. */
 const SEPARATOR_WIDTH = 3;
