@@ -3,6 +3,7 @@ import { createTestContext } from '../../adapters/test/index.js';
 import { createTextSurface } from '../components/surface-text.js';
 import { stripAnsi } from '../text/grapheme.js';
 import { surfaceToString } from '../render/differ.js';
+import { isSurfaceOutput } from '../standard-blocks.test-support.part01.js';
 import {
   activityStreamBlock,
   explainabilityWalkthroughBlock,
@@ -18,12 +19,15 @@ function renderLines(
   sectionHeight?: number,
 ): string[] {
   const ctx = createTestContext({ mode: 'interactive' });
-  const surface = block.render({
+  const result = block.render({
     mode: 'interactive',
     slots,
     config: sectionHeight === undefined ? { width: 50 } : { width: 50, sectionHeight },
   });
-  return stripAnsi(surfaceToString(surface, ctx.style)).split('\n');
+  if (!isSurfaceOutput(result)) {
+    throw new Error('expected Surface output');
+  }
+  return stripAnsi(surfaceToString(result.output, ctx.style)).split('\n');
 }
 
 describe('standard block drawers honour config.sectionHeight (flyingrobots/bijou#952)', () => {
