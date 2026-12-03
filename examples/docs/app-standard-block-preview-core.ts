@@ -31,7 +31,7 @@ export function standardBlockCorePreviewSlots(
             details: ['schema-bound', 'provider-ready', 'command-aware'],
           },
         }),
-        status: dogfoodText(localization, 'blocks.preview.inlineStatus.status', 'ready'),
+        status: 'ready',
         overlays: [],
       };
     case 'ReaderSurface':

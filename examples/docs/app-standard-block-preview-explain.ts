@@ -45,14 +45,14 @@ export function standardBlockExplainPreviewSlots(
       return {
         label: dogfoodText(localization, 'blocks.preview.linkDestination.label', 'DOGFOOD.md'),
         destination: dogfoodText(localization, 'blocks.preview.linkDestination.destination', 'docs/DOGFOOD.md'),
-        kind: dogfoodText(localization, 'blocks.preview.linkDestination.kind', 'docs'),
-        status: dogfoodText(localization, 'blocks.preview.linkDestination.status', 'available'),
+        kind: 'docs',
+        status: 'available',
       };
     case 'DividerBlock':
       return {
         label: dogfoodText(localization, 'blocks.preview.divider.label', 'Release Evidence'),
-        style: dogfoodText(localization, 'blocks.preview.divider.style', 'rule'),
-        density: dogfoodText(localization, 'blocks.preview.divider.density', 'compact'),
+        style: 'rule',
+        density: 'compact',
       };
     case 'TextEntryBlock':
       return {
