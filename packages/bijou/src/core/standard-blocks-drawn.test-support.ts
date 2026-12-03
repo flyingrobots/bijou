@@ -47,7 +47,7 @@ function hasGenericOuterFrame(blockName: string, frame: DrawnFrame): boolean {
  * "DividerBlock ─ Style", is never reported. An empty result is the oracle for
  * "this block draws itself".
  */
-function framedSlotTitles(block: BlockDefinition, frame: DrawnFrame): readonly string[] {
+function framedSlotTitles(block: Pick<BlockDefinition, 'metadata'>, frame: DrawnFrame): readonly string[] {
   if (!hasGenericOuterFrame(block.metadata.blockName, frame)) return [];
   return block.metadata.slots
     .filter((slot) => [slot.label, slot.id].some((name) => {

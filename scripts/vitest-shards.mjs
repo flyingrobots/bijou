@@ -20,6 +20,22 @@ export function chunkFiles(files, size) {
   return chunks;
 }
 
+export function runChunkGroups(groups, runChunk) {
+  const total = groups.reduce((sum, group) => sum + group.chunks.length, 0);
+  let done = 0;
+  let failureStatus = 0;
+  for (const group of groups) {
+    for (const files of group.chunks) {
+      done += 1;
+      const status = runChunk({ group, files, index: done, total });
+      if (status !== 0 && failureStatus === 0) {
+        failureStatus = status;
+      }
+    }
+  }
+  return failureStatus;
+}
+
 /**
  * Deal the files into `count` shards of similar total weight: heaviest file first, each to the
  * shard that is lightest so far (ties to the lower shard). A file with no measured weight counts

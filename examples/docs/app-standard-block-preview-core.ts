@@ -4,7 +4,10 @@ import {
   readerSurfaceBlock,
 } from '../../packages/bijou/src/index.js';
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockCorePreviewSlots(
   blockName: string,
@@ -15,7 +18,7 @@ export function standardBlockCorePreviewSlots(
       return {
         navigation: dogfoodText(localization, 'blocks.preview.appShell.navigation', 'Guides / Components / Blocks'),
         content: blockRenderNode(readerSurfaceBlock, {
-          config: { width: 58, sectionHeight: 4 },
+          config: { width: 26, sectionHeight: 4 },
           slots: {
             content: dogfoodText(
               localization,
@@ -25,13 +28,13 @@ export function standardBlockCorePreviewSlots(
           },
         }),
         inspector: blockRenderNode(inspectorPanelBlock, {
-          config: { width: 58, sectionHeight: 4 },
+          config: { width: 25, sectionHeight: 4 },
           slots: {
             selection: dogfoodText(localization, 'blocks.preview.inspectorPanel.selection', 'ReaderSurface'),
             details: ['schema-bound', 'provider-ready', 'command-aware'],
           },
         }),
-        status: dogfoodText(localization, 'blocks.preview.inlineStatus.status', 'ready'),
+        status: standardBlockToken('ready'),
         overlays: [],
       };
     case 'ReaderSurface':
