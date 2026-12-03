@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createTestContext } from '../../adapters/test/index.js';
 import { graphemeWidth, stripAnsi } from '../text/grapheme.js';
 import { surfaceToString } from '../render/differ.js';
+import { createSurface } from '../../ports/surface.js';
 import { boxSurface } from './box-v3.js';
 import { separatorSurface } from './separator-v3.js';
 import { clipSurfaceCells, createSegmentSurface, createTextSurface, segmentSurfaceText } from './surface-text.js';
+import { wrapSurfaceToWidth } from './surface-text-layout.js';
+import { tableSurface } from './table-v3.js';
 
 function plainRows(surface: Parameters<typeof surfaceToString>[0]): string[] {
   const ctx = createTestContext({ mode: 'interactive' });
@@ -74,5 +77,59 @@ describe('surface text places wide graphemes in two cells (flyingrobots/bijou#85
     expect(clipSurfaceCells(cells, 0, -1)).toEqual([]);
     expect(clipSurfaceCells(cells, 2, 1)).toEqual([]);
     expect(clipSurfaceCells(cells, -3, 1)).toEqual(['a']);
+  });
+});
+
+describe('surface clipping and wrapping never split a wide grapheme (flyingrobots/bijou#959)', () => {
+  it('blitSurface turns a cut lead or continuation at either edge into a space', () => {
+    const source = createTextSurface('a漢b');
+    const leftClip = createSurface(2, 1);
+    leftClip.blit(source, 0, 0, 2, 0, 2, 1);
+    expect([0, 1].map((x) => leftClip.get(x, 0).char)).toEqual([' ', 'b']);
+
+    const rightClip = createSurface(2, 1);
+    rightClip.blit(source, 0, 0, 0, 0, 2, 1);
+    expect([0, 1].map((x) => rightClip.get(x, 0).char)).toEqual(['a', ' ']);
+  });
+
+  it('wrapSurfaceToWidth moves a wide grapheme intact to the next row instead of splitting it', () => {
+    const wrapped = wrapSurfaceToWidth(createTextSurface('ab漢字'), 3);
+    const rows = plainRows(wrapped);
+
+    expect(wrapped.width).toBe(3);
+    expect(rows.every((row) => graphemeWidth(row) <= 3)).toBe(true);
+    expect(rows.join('\n')).toContain('漢');
+    expect(rows.join('\n')).toContain('字');
+    expect(wrapped.get(2, 0).empty === true || wrapped.get(2, 0).char === ' ').toBe(true);
+  });
+
+  it('tableSurface and boxSurface keep every row equal to the Surface width when truncating or wrapping wide text', () => {
+    const ctx = createTestContext({ mode: 'interactive' });
+
+    const truncatedTable = tableSurface({
+      columns: [{ header: 'h', width: 3 }],
+      rows: [['漢字']],
+      overflow: 'truncate',
+      ctx,
+    });
+    for (const row of plainRows(truncatedTable)) {
+      expect(graphemeWidth(row)).toBe(truncatedTable.width);
+    }
+
+    const wrappedTable = tableSurface({
+      columns: [{ header: 'h', width: 3 }],
+      rows: [['漢字']],
+      overflow: 'wrap',
+      wrap: 'grapheme',
+      ctx,
+    });
+    for (const row of plainRows(wrappedTable)) {
+      expect(graphemeWidth(row)).toBe(wrappedTable.width);
+    }
+
+    const boxed = boxSurface(createTextSurface('漢字'), { width: 5, overflow: 'truncate', ctx });
+    for (const row of plainRows(boxed)) {
+      expect(graphemeWidth(row)).toBe(boxed.width);
+    }
   });
 });
