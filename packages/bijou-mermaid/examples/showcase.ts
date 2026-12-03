@@ -1,4 +1,5 @@
 import {
+  boxSurface,
   createSurface,
   graphemeWidth,
   parseAnsiToSurface,
@@ -24,12 +25,14 @@ const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessib
 interface ShowcaseModel {
   index: number;
   modeIndex: number;
+  showCode: boolean;
 }
 
 type ShowcaseMsg =
   | { type: 'step'; delta: number }
   | { type: 'mode'; index: number }
-  | { type: 'jump'; index: number };
+  | { type: 'jump'; index: number }
+  | { type: 'toggle-code' };
 
 const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('right', 'Next diagram', { type: 'step', delta: 1 })
@@ -39,6 +42,7 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('left', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('h', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('p', 'Previous diagram', { type: 'step', delta: -1 })
+  .bind('c', 'Toggle code block', { type: 'toggle-code' })
   .bind('1', 'Interactive mode', { type: 'mode', index: 0 })
   .bind('2', 'Static mode', { type: 'mode', index: 1 })
   .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
@@ -67,10 +71,20 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
   return screen;
 }
 
+function renderCodePane(model: ShowcaseModel, width: number) {
+  const entry = DEMOS[model.index]!;
+  const mode = MODES[model.modeIndex] ?? 'interactive';
+  const themedCtx: BijouContext = { ...activeCtx, mode };
+  return boxSurface(`Mermaid Source (${entry.name})\n\n${entry.source}`, {
+    width: Math.max(20, width),
+    ctx: themedCtx,
+  });
+}
+
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   id: 'mermaid',
   title: 'Mermaid',
-  init: () => [{ index: 0, modeIndex: 0 }, []],
+  init: () => [{ index: 0, modeIndex: 0, showCode: true }, []],
   keyMap,
   searchTitle: 'Diagrams',
   searchItems: () =>
@@ -81,19 +95,28 @@ const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
     })),
   update(msg, model) {
     if (!('type' in msg)) return [model, []];
-    if (msg.type === 'step') {
-      return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length }, []];
-    }
+    if (msg.type === 'step') return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length }, []];
     if (msg.type === 'mode') return [{ ...model, modeIndex: msg.index }, []];
     if (msg.type === 'jump') return [{ ...model, index: msg.index }, []];
+    if (msg.type === 'toggle-code') return [{ ...model, showCode: !model.showCode }, []];
     return [model, []];
   },
-  layout: (model) =>
-    ({
-      kind: 'pane',
-      paneId: 'mermaid-slide',
-      render: (w, h) => renderSlide(model, w, h),
-    }) satisfies FrameLayoutNode,
+  layout(model): FrameLayoutNode {
+    const diagramPane: FrameLayoutNode = { kind: 'pane', paneId: 'mermaid-slide', render: (w, h) => renderSlide(model, w, h) };
+    if (!model.showCode) return diagramPane;
+    return {
+      kind: 'grid',
+      gridId: 'mermaid-grid',
+      columns: ['3fr', '2fr'],
+      rows: ['1fr'],
+      areas: ['diagram code'],
+      gap: 1,
+      cells: {
+        diagram: diagramPane,
+        code: { kind: 'pane', paneId: 'mermaid-code', render: (w) => renderCodePane(model, w) },
+      },
+    };
+  },
 };
 
 const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
@@ -103,11 +126,9 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   initialRows: baseCtx.runtime.rows,
   keyPriority: 'page-first',
   enableCommandPalette: true,
-  helpLineSource: () => '←/→ or h/l: slide • 1-4: mode • /: search • F2: settings/theme • q/Esc: quit',
+  helpLineSource: () => '←/→: slide • c: toggle code • 1-4: mode • /: search • F2: settings/theme • q/Esc: quit',
   shellThemes: DOGFOOD_SHELL_THEMES,
-  onShellThemeChange: ({ ctx }) => {
-    activeCtx = ctx;
-  },
+  onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
   pages: [page],
 });
 
