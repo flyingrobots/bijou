@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createTestContext } from '../../adapters/test/index.js';
 import { createTextSurface } from '../components/surface-text.js';
-import { stripAnsi } from '../text/grapheme.js';
-import { surfaceToString } from '../render/differ.js';
-import { isSurfaceOutput } from '../standard-blocks.test-support.part01.js';
+import { isSurfaceOutput, surfaceText } from '../standard-blocks.test-support.part01.js';
 import {
   activityStreamBlock,
   explainabilityWalkthroughBlock,
@@ -18,7 +15,6 @@ function renderLines(
   slots: Record<string, unknown>,
   sectionHeight?: number,
 ): string[] {
-  const ctx = createTestContext({ mode: 'interactive' });
   const result = block.render({
     mode: 'interactive',
     slots,
@@ -27,7 +23,7 @@ function renderLines(
   if (!isSurfaceOutput(result)) {
     throw new Error('expected Surface output');
   }
-  return stripAnsi(surfaceToString(result.output, ctx.style)).split('\n');
+  return surfaceText(result.output).split('\n');
 }
 
 describe('standard block drawers honour config.sectionHeight (flyingrobots/bijou#952)', () => {
