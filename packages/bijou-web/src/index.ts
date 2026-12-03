@@ -31,6 +31,8 @@ export type { WebUnsupportedCapability } from './errors.js';
 export { createWebInteractiveContext } from './context-interactive.js';
 export type { CreateWebInteractiveContextOptions, WebInteractiveContext } from './context-interactive.js';
 export { mountBijouCanvas } from './canvas-mount.js';
+export { createCanvas2dPresenter } from './canvas2d-presenter.js';
+export type { Canvas2dContextLike, Canvas2dElementLike, Canvas2dPresenterOptions } from './canvas2d-presenter.js';
 export type { BijouCanvasAbortSignal, BijouCanvasApp, MountBijouCanvasOptions, MountedBijouCanvas } from './canvas-options.js';
 export { BIJOU_CANVAS_LADDER } from './canvas-contract.js';
 export type {
