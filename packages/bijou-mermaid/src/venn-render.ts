@@ -1,20 +1,15 @@
-import type { StylePort, Surface } from '@flyingrobots/bijou';
-import { preprocess, encodeEntities } from './vendor/pele/preprocess.js';
+import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
 import { VennDb } from './vendor/pele/diagrams/venn/db.js';
-import { parseVenn } from './vendor/pele/diagrams/venn/parser.js';
 import { findSpot, layoutCircles } from './vendor/pele/diagrams/venn/layout.js';
-import {
-  BrailleCanvas,
-  formatSurface,
-  makeSurface,
-  writeSurfaceText,
-} from './surface-utils.js';
+import { parseVenn } from './vendor/pele/diagrams/venn/parser.js';
+import { BrailleCanvas } from './braille.js';
+import { makeSurface, writeSurfaceText } from './surface-draw.js';
+import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
-export interface VennTerminalOptions {
+export interface VennTerminalOptions extends BijouRenderOptions {
   width?: number;
   height?: number;
-  style?: StylePort;
-  palette?: string[];
 }
 
 export interface VennTerminalResult {
@@ -24,28 +19,14 @@ export interface VennTerminalResult {
   height: number;
 }
 
-const DEFAULT_PALETTE = [
-  '#61afef',
-  '#e06c75',
-  '#98c379',
-  '#e5c07b',
-  '#c678dd',
-  '#56b6c2',
-];
-
-export function renderVennToSurface(
-  source: string,
-  options: VennTerminalOptions = {},
-): VennTerminalResult {
+export function renderVennToSurface(source: string, options: VennTerminalOptions = {}): VennTerminalResult {
   const pre = preprocess(source);
-  const encoded = encodeEntities(pre.text) + '\n';
   const db = new VennDb();
   if (pre.title) db.title = pre.title;
-  parseVenn(encoded, db);
+  parseVenn(encodeEntities(pre.text) + '\n', db);
 
-  const model = db;
-  const palette = options.palette ?? DEFAULT_PALETTE;
-  const circles = layoutCircles(model.subsets);
+  const pal = resolveMermaidPalette(options.ctx);
+  const circles = layoutCircles(db.subsets);
   const index = new Map<string, number>();
   circles.forEach((c, i) => index.set(c.id, i));
 
@@ -66,72 +47,40 @@ export function renderVennToSurface(
     maxY = 1;
   }
 
-  const titleOffset = model.title ? 2 : 0;
+  const titleOffset = db.title ? 2 : 0;
   const cellW = options.width ?? 64;
   const cellH = options.height ?? 24;
   const surface = makeSurface(cellW, cellH + titleOffset);
-
-  if (model.title) {
-    writeSurfaceText(
-      surface,
-      Math.max(0, Math.floor((cellW - model.title.length) / 2)),
-      0,
-      model.title,
-      '#e5c07b',
-      undefined,
-      ['bold'],
-    );
+  if (db.title) {
+    writeSurfaceText(surface, Math.max(0, Math.floor((cellW - graphemeWidth(db.title)) / 2)), 0, db.title, pal.title, undefined, ['bold']);
   }
 
   const braille = new BrailleCanvas(cellW, cellH);
-  const padPx = 4;
   const spanX = Math.max(1e-6, maxX - minX);
   const spanY = Math.max(1e-6, maxY - minY);
-  const scale = Math.min(
-    (braille.pxW - padPx * 2) / spanX,
-    (braille.pxH - padPx * 2) / spanY,
-  );
+  const scale = Math.min((braille.pxW - 8) / spanX, (braille.pxH - 8) / spanY);
   const ox = (braille.pxW - spanX * scale) / 2 - minX * scale;
   const oy = (braille.pxH - spanY * scale) / 2 - minY * scale;
 
-  for (let i = 0; i < circles.length; i++) {
-    const c = circles[i]!;
-    const color = palette[i % palette.length];
-    braille.circleOutline(c.x * scale + ox, c.y * scale + oy, c.r * scale, color);
-  }
-
+  circles.forEach((c, i) => {
+    braille.circleOutline(c.x * scale + ox, c.y * scale + oy, c.r * scale, pal.series[i % pal.series.length]);
+  });
   braille.paintTo(surface, 0, titleOffset);
 
-  // Place labels at Pele's computed interior Spots.
-  for (const subset of model.subsets) {
+  for (const subset of db.subsets) {
     const label = subset.label || (subset.sets.length === 1 ? subset.sets[0]! : '');
     if (!label) continue;
-    const inside: number[] = [];
-    for (const id of subset.sets) {
-      const idx = index.get(id);
-      if (idx !== undefined) inside.push(idx);
-    }
+    const inside = subset.sets.map((id) => index.get(id)).filter((v): v is number => v !== undefined);
     if (inside.length === 0) continue;
     const insideSet = new Set(inside);
-    const outside: number[] = [];
-    for (let i = 0; i < circles.length; i++) {
-      if (!insideSet.has(i)) outside.push(i);
-    }
+    const outside = circles.map((_, i) => i).filter((i) => !insideSet.has(i));
     const spot = findSpot(circles, inside, outside);
     if (spot.margin <= 0) continue;
-
-    const col = Math.round((spot.x * scale + ox) / 2 - label.length / 2);
+    const col = Math.round((spot.x * scale + ox) / 2 - graphemeWidth(label) / 2);
     const row = Math.round((spot.y * scale + oy) / 4) + titleOffset;
-    const color = inside.length === 1
-      ? palette[inside[0]! % palette.length]
-      : '#ffffff';
+    const color = inside.length === 1 ? pal.series[inside[0]! % pal.series.length] : pal.fg;
     writeSurfaceText(surface, col, row, label, color, undefined, ['bold']);
   }
 
-  return {
-    surface,
-    text: formatSurface(surface, options.style),
-    width: surface.width,
-    height: surface.height,
-  };
+  return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }

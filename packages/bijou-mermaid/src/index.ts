@@ -13,49 +13,56 @@ export { renderRadarToSurface, type RadarTerminalOptions, type RadarTerminalResu
 export {
   renderPieToSurface,
   renderQuadrantToSurface,
-  renderXyChartToSurface,
-  renderTreemapToSurface,
-  renderSankeyToSurface,
-  renderWardleyToSurface,
-  renderCynefinToSurface,
   type ChartTerminalOptions,
   type ChartTerminalResult,
-} from './charts-render.js';
+} from './chart-pie-quadrant.js';
+export { renderXyChartToSurface, renderTreemapToSurface } from './chart-xy-treemap.js';
+export { renderSankeyToSurface } from './sankey-render.js';
+export { renderWardleyToSurface, renderCynefinToSurface } from './wardley-cynefin-render.js';
 export {
   renderSequenceToSurface,
   renderGanttToSurface,
+  type LaneTerminalOptions,
+  type LaneTerminalResult,
+} from './seq-gantt-render.js';
+export {
   renderTimelineToSurface,
   renderJourneyToSurface,
   renderGitGraphToSurface,
-  type LaneTerminalOptions,
-  type LaneTerminalResult,
-} from './sequence-lane-render.js';
+} from './timeline-journey-git-render.js';
 export {
   renderMindmapToSurface,
   renderTreeViewToSurface,
   renderKanbanToSurface,
+  type TreeBoardOptions,
+  type TreeBoardResult,
+} from './tree-kanban-render.js';
+export {
   renderPacketToSurface,
   renderRailroadToSurface,
   renderIshikawaToSurface,
   renderInfoToSurface,
-  type TreeBoardOptions,
-  type TreeBoardResult,
-} from './tree-board-render.js';
+} from './packet-railroad-ishikawa-render.js';
+export {
+  renderGenericGraphToSurface,
+  type GraphTerminalOptions,
+  type GraphTerminalResult,
+} from './generic-graph-render.js';
 export {
   renderStateToSurface,
   renderClassToSurface,
   renderBlockToSurface,
   renderArchitectureToSurface,
   renderC4ToSurface,
+} from './graph-adapters-a.js';
+export {
   renderRequirementToSurface,
   renderAgentflowToSurface,
   renderUsecaseToSurface,
   renderEventModelingToSurface,
   renderSwimlaneToSurface,
-  renderGenericGraphToSurface,
-  type GraphTerminalOptions,
-  type GraphTerminalResult,
-} from './graph-render.js';
+} from './graph-adapters-b.js';
+export { resolveMermaidPalette, formatSurfaceForOptions, type BijouRenderOptions, type MermaidPalette } from './theme.js';
 export { FlowDb } from './vendor/pele/diagrams/flowchart/db.js';
 export { buildFlowGraph } from './vendor/pele/diagrams/flowchart/graph.js';
 export { compoundLayout, cnode, direction, shiftLayout } from './vendor/pele/layout/compound.js';

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { createTestContext } from '@flyingrobots/bijou/adapters/test';
+import {
+  renderAgentflowToSurface,
+  renderErToSurface,
+  renderMermaid,
+  renderRadarToSurface,
+  renderSankeyToSurface,
+  renderVennToSurface,
+  resolveMermaidPalette,
+  terminalMeasurer,
+} from './index.js';
+
+describe('@flyingrobots/bijou-mermaid', () => {
+  it('measures wide and emoji graphemes using Bijou graphemeWidth', () => {
+    expect(terminalMeasurer.width('abc', 1, 0)).toBe(3);
+    expect(terminalMeasurer.width('日本語', 1, 0)).toBe(6);
+  });
+
+  it('resolves palette tokens from BijouContext', () => {
+    const ctx = createTestContext({ mode: 'interactive' });
+    const pal = resolveMermaidPalette(ctx);
+    expect(pal.accent).toBe(ctx.semantic('accent').hex);
+    expect(pal.border).toBe(ctx.border('primary').hex);
+    expect(pal.series.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('respects Bijou pipe mode lowering by stripping ANSI codes', () => {
+    const pipeCtx = createTestContext({ mode: 'pipe' });
+    const out = renderMermaid('flowchart LR\n  A[Start] --> B[End]', { ctx: pipeCtx });
+    expect(out).toContain('Start');
+    expect(out).toContain('End');
+    expect(/\x1b/.test(out)).toBe(false);
+  });
+
+  it('renders ER, Venn, Radar, Sankey, and Agentflow cleanly', () => {
+    const ctx = createTestContext({ mode: 'pipe' });
+    const er = renderErToSurface('erDiagram\n  USER ||--o{ ORDER : places\n  USER {\n    uuid id PK\n  }', { ctx });
+    expect(er.text).toContain('USER');
+    expect(er.text).toContain('PK');
+
+    const venn = renderVennToSurface('venn-beta\n  set A["Alpha"]:10\n  set B["Beta"]:10\n  union A,B["Both"]:3', { ctx });
+    expect(venn.text).toContain('Alpha');
+    expect(venn.text).toContain('Both');
+
+    const radar = renderRadarToSurface('radar-beta\n  axis a, b, c\n  curve x{10, 20, 30}', { ctx });
+    expect(radar.text).toContain('■ x');
+
+    const sankey = renderSankeyToSurface('sankey-beta\nA,B,30\nA,C,10', { ctx });
+    expect(sankey.text).toContain('▌A');
+
+    const agent = renderAgentflowToSurface('agentflow-beta LR\n  U[User] --> A(Planner)\n  A --> T[Tool]\n  T --> A', { ctx });
+    expect(agent.text).toContain('Planner');
+  });
+});

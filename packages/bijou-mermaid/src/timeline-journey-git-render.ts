@@ -1,0 +1,122 @@
+import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
+import { buildGit } from './vendor/pele/diagrams/git/db.js';
+import { parseGit } from './vendor/pele/diagrams/git/parser.js';
+import { JourneyDb } from './vendor/pele/diagrams/journey/db.js';
+import { parseJourney } from './vendor/pele/diagrams/journey/parser.js';
+import { TimelineDb } from './vendor/pele/diagrams/timeline/db.js';
+import { parseTimeline } from './vendor/pele/diagrams/timeline/parser.js';
+import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
+import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
+import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+
+export function renderTimelineToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
+  const pre = preprocess(source);
+  const db = new TimelineDb();
+  if (pre.title) db.title = pre.title;
+  parseTimeline(encodeEntities(pre.text) + '\n', db);
+  const pal = resolveMermaidPalette(options.ctx);
+
+  const periods = db.periods;
+  const titleOffset = db.title ? 2 : 0;
+  const colW = 18;
+  const width = Math.max(40, periods.length * colW + 2);
+  const maxEvents = periods.reduce((m, p) => Math.max(m, p.events.length), 1);
+  const height = titleOffset + 5 + maxEvents * 3;
+  const surface = makeSurface(width, height);
+  if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
+
+  const spineY = titleOffset + 2;
+  for (let c = 1; c < width - 1; c++) surface.set(c, spineY, { char: '─', fg: pal.border });
+  periods.forEach((p, i) => {
+    const cx = 1 + i * colW;
+    const color = pal.series[i % pal.series.length]!;
+    writeSurfaceText(surface, cx, titleOffset, p.text.slice(0, colW - 2), color, undefined, ['bold']);
+    surface.set(cx + 2, spineY, { char: '●', fg: color, modifiers: ['bold'] });
+    p.events.forEach((ev, ei) => {
+      const ey = spineY + 2 + ei * 3;
+      drawSurfaceBox(surface, cx, ey, colW - 2, 3, { fg: color, rounded: true });
+      writeSurfaceText(surface, cx + 1, ey + 1, ev.slice(0, colW - 4), pal.fg);
+    });
+  });
+
+  return { surface, text: formatSurfaceForOptions(surface, options), width, height };
+}
+
+export function renderJourneyToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
+  const pre = preprocess(source);
+  const db = new JourneyDb();
+  if (pre.title) db.title = pre.title;
+  parseJourney(encodeEntities(pre.text) + '\n', db);
+  const pal = resolveMermaidPalette(options.ctx);
+
+  const tasks = db.tasks;
+  const titleOffset = db.title ? 2 : 0;
+  const width = options.width ?? 68;
+  const height = titleOffset + tasks.length * 2 + 2;
+  const surface = makeSurface(width, height);
+  if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
+
+  tasks.forEach((t, i) => {
+    const r = titleOffset + i * 2;
+    const color = t.score >= 4 ? pal.edge : t.score >= 3 ? pal.title : pal.series[1]!;
+    writeSurfaceText(surface, 1, r, `${t.section}: `.slice(0, 14), pal.muted);
+    writeSurfaceText(surface, 16, r, t.task.slice(0, 26), pal.fg);
+    const bar = '★'.repeat(Math.max(0, Math.min(5, t.score))) + '☆'.repeat(Math.max(0, 5 - t.score));
+    writeSurfaceText(surface, 44, r, bar, color, undefined, ['bold']);
+  });
+
+  return { surface, text: formatSurfaceForOptions(surface, options), width, height };
+}
+
+export function renderGitGraphToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
+  const pre = preprocess(source);
+  const db = buildGit(parseGit(encodeEntities(pre.text) + '\n'), pre.config, pre.title);
+  const pal = resolveMermaidPalette(options.ctx);
+
+  const commits = [...db.commits.values()].sort((a, b) => a.seq - b.seq);
+  const lanes = db.lanes;
+  const titleOffset = db.title ? 2 : 0;
+  const laneStep = 4;
+  const colStep = 6;
+  const leftPad = 14;
+  const width = Math.max(48, leftPad + commits.length * colStep + 4);
+  const height = titleOffset + Math.max(1, lanes.length) * laneStep + 2;
+  const surface = makeSurface(width, height);
+  if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
+
+  const laneY = new Map<string, number>();
+  lanes.forEach((name, i) => {
+    const y = titleOffset + 1 + i * laneStep;
+    laneY.set(name, y);
+    writeSurfaceText(surface, 1, y, name.slice(0, leftPad - 2), pal.series[i % pal.series.length], undefined, ['bold']);
+  });
+
+  const commitPos = new Map<string, [number, number]>();
+  commits.forEach((c, i) => commitPos.set(c.id, [leftPad + i * colStep + 2, laneY.get(c.branch) ?? titleOffset + 1]));
+
+  for (const c of commits) {
+    const [x2, y2] = commitPos.get(c.id)!;
+    const color = pal.series[Math.max(0, lanes.indexOf(c.branch)) % pal.series.length]!;
+    for (const pid of c.parents) {
+      const p = commitPos.get(pid);
+      if (!p) continue;
+      const [x1, y1] = p;
+      for (let x = x1 + 1; x < x2; x++) surface.set(x, y1 === y2 ? y1 : y2, { char: '─', fg: color });
+      if (y1 !== y2) {
+        const step = y2 > y1 ? 1 : -1;
+        for (let y = y1; y !== y2; y += step) surface.set(x1, y, { char: '│', fg: color });
+        surface.set(x1, y2, { char: y2 > y1 ? '└' : '┌', fg: color });
+      }
+    }
+  }
+
+  for (const c of commits) {
+    const [x, y] = commitPos.get(c.id)!;
+    const color = pal.series[Math.max(0, lanes.indexOf(c.branch)) % pal.series.length]!;
+    surface.set(x, y, { char: c.parents.length > 1 ? '◎' : '●', fg: color, modifiers: ['bold'] });
+    writeSurfaceText(surface, x - 1, y + 1, c.id.slice(0, 5), pal.muted);
+    if (c.tags.length > 0) writeSurfaceText(surface, x - 1, y - 1, `[${c.tags[0]}]`, pal.title);
+  }
+
+  return { surface, text: formatSurfaceForOptions(surface, options), width, height };
+}
