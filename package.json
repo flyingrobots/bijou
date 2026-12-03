@@ -16,6 +16,7 @@
     "test:run": "node scripts/docker-seal/dispatch.mjs --build -- node scripts/run-vitest.mjs",
     "hello": "node --import tsx examples/hello/hello.ts",
     "mermaid": "node --import tsx packages/bijou-mermaid/examples/demo.ts",
+    "mermaid:app": "node --import tsx packages/bijou-mermaid/examples/showcase.ts",
     "markdown-font": "node --import tsx examples/markdown-font/main.ts",
     "counter": "node --import tsx examples/counter/main.ts",
     "fun": "node --import tsx examples/fun/main.ts",
