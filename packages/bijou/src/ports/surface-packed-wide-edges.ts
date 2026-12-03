@@ -38,6 +38,41 @@ function clearCellAt(
   markCellDirty(state, index);
 }
 
+function repairLeftRowEdge(
+  state: PackedSurfaceState,
+  source: Surface,
+  rowRegion: readonly [number, number, number, number, number],
+  mask: CellMask,
+): number {
+  const [dstStartX, dstY, srcStartX, srcY, copyWidth] = rowRegion;
+  if (srcStartX <= 0) return 0;
+  let leftCut = 0;
+  while (leftCut < copyWidth && isContinuationCell(source, srcStartX + leftCut, srcY)) {
+    clearCellAt(state, source, [dstStartX + leftCut, dstY, srcStartX + leftCut, srcY], mask);
+    leftCut += 1;
+  }
+  return leftCut;
+}
+
+function repairRightRowEdge(
+  state: PackedSurfaceState,
+  source: Surface,
+  rowRegion: readonly [number, number, number, number, number, number],
+  mask: CellMask,
+): void {
+  const [dstStartX, dstY, srcStartX, srcY, copyWidth, leftCut] = rowRegion;
+  const afterRight = srcStartX + copyWidth;
+  if (afterRight >= source.width || !isContinuationCell(source, afterRight, srcY)) return;
+  let col = copyWidth - 1;
+  while (col >= leftCut && isContinuationCell(source, srcStartX + col, srcY)) {
+    clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
+    col -= 1;
+  }
+  if (col >= leftCut) {
+    clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
+  }
+}
+
 export function repairBlittedWideGraphemeEdges(
   state: PackedSurfaceState,
   source: Surface,
@@ -48,23 +83,7 @@ export function repairBlittedWideGraphemeEdges(
   for (let row = 0; row < copyHeight; row++) {
     const srcY = srcStartY + row;
     const dstY = dstStartY + row;
-    let leftCut = 0;
-    if (srcStartX > 0) {
-      while (leftCut < copyWidth && isContinuationCell(source, srcStartX + leftCut, srcY)) {
-        clearCellAt(state, source, [dstStartX + leftCut, dstY, srcStartX + leftCut, srcY], mask);
-        leftCut += 1;
-      }
-    }
-    const afterRight = srcStartX + copyWidth;
-    if (afterRight < source.width && isContinuationCell(source, afterRight, srcY)) {
-      let col = copyWidth - 1;
-      while (col >= leftCut && isContinuationCell(source, srcStartX + col, srcY)) {
-        clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
-        col -= 1;
-      }
-      if (col >= leftCut) {
-        clearCellAt(state, source, [dstStartX + col, dstY, srcStartX + col, srcY], mask);
-      }
-    }
+    const leftCut = repairLeftRowEdge(state, source, [dstStartX, dstY, srcStartX, srcY, copyWidth], mask);
+    repairRightRowEdge(state, source, [dstStartX, dstY, srcStartX, srcY, copyWidth, leftCut], mask);
   }
 }
