@@ -14,21 +14,22 @@ import { QUIT } from './types.js';
 
 function trackQuits<M, Msg>(app: ReturnType<typeof createFramedApp<M, Msg>>) {
   let quits = 0;
+  const update: typeof app.update = (msg, model) => {
+    const [next, cmds] = app.update(msg, model);
+    return [
+      next,
+      cmds.map((cmd) => async (emit, caps) => {
+        const out = await cmd(emit, caps);
+        if (out === QUIT) quits += 1;
+        return out;
+      }),
+    ];
+  };
   return {
     quits: () => quits,
     app: {
       ...app,
-      update: (msg: Parameters<typeof app.update>[0], model: Parameters<typeof app.update>[1]) => {
-        const [next, cmds] = app.update(msg, model);
-        return [
-          next,
-          cmds.map((cmd) => async (emit: Parameters<typeof cmd>[0], caps: Parameters<typeof cmd>[1]) => {
-            const out = await cmd(emit, caps);
-            if (out === QUIT) quits += 1;
-            return out;
-          }),
-        ] as ReturnType<typeof app.update>;
-      },
+      update,
     },
   };
 }
