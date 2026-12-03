@@ -92,12 +92,12 @@ describe('DF-023 publish repo, package, and release guides in DOGFOOD', () => {
     const whatsNew = await runScript(app, [
       { msg: { type: 'docs', msg: { type: 'select-guide', guideId: `release-whats-new-${versionSlug}` } } },
     ], { ctx });
-    expect(frameText(must(whatsNew.frames.at(-1)))).toContain(`New in Bijou ${BIJOU_VERSION}`);
+    expect(frameText(must(whatsNew.frames.at(-1)))).toContain(`New in Bijou ${BIJOU_RELEASE_LINE}`);
 
     const migration = await runScript(app, [
       { msg: { type: 'docs', msg: { type: 'select-guide', guideId: `release-migration-${versionSlug}` } } },
     ], { ctx });
-    expect(frameText(must(migration.frames.at(-1)))).toContain(`Migrating to Bijou ${BIJOU_VERSION}`);
+    expect(frameText(must(migration.frames.at(-1)))).toContain(`Migrating to Bijou ${BIJOU_RELEASE_LINE}`);
   });
 
   it('keeps the release-story proof chain in the main reader flow', async () => {
