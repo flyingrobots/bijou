@@ -1,8 +1,11 @@
-import { describe, expect, explorationListBlock, hierarchyBlock, it } from './standard-blocks.test-support.js';
+import { describe, expect, explorationListBlock, hierarchyBlock, it   useDefaultTestContext,
+} from './standard-blocks.test-support.js';
 import { createTextSurface } from './components/surface-text.js';
 import { dataSlots, drawBlock, markedRows } from './standard-blocks-data-drawn.test-support.js';
 
 const AMBIGUOUS = ['Not Done', 'Done later'];
+
+useDefaultTestContext();
 
 describe('data block drawings show a selection that marks no entry (flyingrobots/bijou#940)', () => {
   it('shows a HierarchyBlock selection that names no node as its own row', () => {

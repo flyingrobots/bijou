@@ -2,13 +2,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestContext } from '../adapters/test/index.js';
 import { _resetDefaultContextForTesting, setDefaultContext } from '../context.js';
 
-beforeEach(() => {
-  setDefaultContext(createTestContext());
-});
+export function useDefaultTestContext(): void {
+  beforeEach(() => {
+    setDefaultContext(createTestContext());
+  });
 
-afterEach(() => {
-  _resetDefaultContextForTesting();
-});
+  afterEach(() => {
+    _resetDefaultContextForTesting();
+  });
+}
 
 import {
   defineAppShellComposition,
@@ -115,6 +117,7 @@ export {
   temporalDependencyBlock,
   textEntryBlock,
   transientOverlayBlock,
+  useDefaultTestContext,
   validateBlockMetadata,
   validateBlockPackageManifest,
 };

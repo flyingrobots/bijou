@@ -1,6 +1,7 @@
 import {
   denseComparisonBlock, describe, expect, explorationListBlock, hierarchyBlock, it,
   modeAwarePrimitiveBlock, temporalDependencyBlock,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { blockRenderNode, renderBlockTree } from './block-tree-render.js';
 import { createTextSurface } from './components/surface-text.js';
@@ -50,6 +51,8 @@ const BLOCKS = [
   ['TemporalDependencyBlock', temporalDependencyBlock],
   ['ModeAwarePrimitiveBlock', modeAwarePrimitiveBlock],
 ] as const;
+
+useDefaultTestContext();
 
 describe('data block drawings keep Surface slot values (flyingrobots/bijou#940, R1)', () => {
   it.each([

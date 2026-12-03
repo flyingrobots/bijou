@@ -1,5 +1,6 @@
 import { createTextSurface } from './components/surface-text.js';
-import { describe, expect, findCell, isSurfaceOutput, it, progressiveDisclosureBlock } from './standard-blocks.test-support.js';
+import { describe, expect, findCell, isSurfaceOutput, it, progressiveDisclosureBlock   useDefaultTestContext,
+} from './standard-blocks.test-support.js';
 import { drawnFrame } from './standard-blocks-drawn.test-support.js';
 import { DISCLOSURE, NAVIGATION_CASES, drawFrame, type Slots } from './standard-blocks-navigation.test-support.js';
 
@@ -91,6 +92,8 @@ describe.each(NAVIGATION_CASES)('$block.metadata.blockName repair contract (flyi
     }
   });
 });
+
+useDefaultTestContext();
 
 describe('ProgressiveDisclosure repair contract details (flyingrobots/bijou#938)', () => {
   it('R2: wraps long open details at width 30 instead of cutting them', () => {

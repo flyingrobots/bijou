@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   CHOICE_NAVIGATION_BLOCKS,
@@ -14,6 +15,8 @@ import {
   singleChoiceSchemaBlock,
   slotsFor,
 } from './dogfood-choice-navigation-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-046 to DF-052 DOGFOOD choice and navigation Blocks', () => {
   it('rejects choice/navigation schema accessors without invoking them', () => {

@@ -2,6 +2,7 @@ import { createTextSurface } from './components/surface-text.js';
 import { parseAnsiToSurface } from './render/differ-ansi.js';
 import {
   blockRenderNode, describe, expect, findCell, isSurfaceOutput, it, renderBlockTree,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { STATUS_CASES, comparableRows, drawStatus } from './standard-blocks-status.test-support.js';
 
@@ -79,6 +80,8 @@ describe.each(STATUS_CASES)('$block.metadata.blockName repairs (flyingrobots/bij
     expect(words(`(missing required ${slotId})`).filter((word) => !joinedRows(frame.rows).includes(word))).toEqual([]);
   });
 });
+
+useDefaultTestContext();
 
 describe('status drawing wrapping details (flyingrobots/bijou#936 review)', () => {
   const inline = STATUS_CASES[0];
