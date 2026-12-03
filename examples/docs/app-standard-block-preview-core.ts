@@ -4,7 +4,10 @@ import {
   readerSurfaceBlock,
 } from '../../packages/bijou/src/index.js';
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockCorePreviewSlots(
   blockName: string,
@@ -31,7 +34,7 @@ export function standardBlockCorePreviewSlots(
             details: ['schema-bound', 'provider-ready', 'command-aware'],
           },
         }),
-        status: 'ready',
+        status: standardBlockToken('ready'),
         overlays: [],
       };
     case 'ReaderSurface':

@@ -1,5 +1,8 @@
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockExplainPreviewSlots(
   blockName: string,
@@ -45,14 +48,14 @@ export function standardBlockExplainPreviewSlots(
       return {
         label: dogfoodText(localization, 'blocks.preview.linkDestination.label', 'DOGFOOD.md'),
         destination: dogfoodText(localization, 'blocks.preview.linkDestination.destination', 'docs/DOGFOOD.md'),
-        kind: 'docs',
-        status: 'available',
+        kind: standardBlockToken('docs'),
+        status: standardBlockToken('available'),
       };
     case 'DividerBlock':
       return {
         label: dogfoodText(localization, 'blocks.preview.divider.label', 'Release Evidence'),
-        style: 'rule',
-        density: 'compact',
+        style: standardBlockToken('rule'),
+        density: standardBlockToken('compact'),
       };
     case 'TextEntryBlock':
       return {
