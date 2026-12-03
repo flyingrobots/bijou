@@ -2,7 +2,7 @@ import { alertSurface } from '../components/alert-v3.js';
 import type { Surface } from '../../ports/surface.js';
 import { sanitizePlainTerminalText } from '../text/index.js';
 import type { StandardDrawInput } from './draw-input.js';
-import { findSection, pieceSurface, prefixedSurface, sectionPiece, type SlotPiece } from './draw-slot.js';
+import { capSlotHeight, findSection, pieceSurface, prefixedSurface, sectionPiece, type SlotPiece } from './draw-slot.js';
 import { emphasisStyle, linesSurface, mutedStyle, stackBlocks } from './draw-text.js';
 
 const CODE_INDENT = '  ';
@@ -28,13 +28,14 @@ function codeSurface(code: SlotPiece, width: number): Surface {
  */
 export function drawFormattedDocument(input: StandardDrawInput): Surface {
   const width = input.bounds.width;
+  const maxH = input.bounds.sectionHeight;
   const blocks = [
-    pieceSurface(sectionPiece(findSection(input.sections, 'heading')), width, emphasisStyle('primary')),
-    pieceSurface(sectionPiece(findSection(input.sections, 'body')), width),
+    capSlotHeight(pieceSurface(sectionPiece(findSection(input.sections, 'heading')), width, emphasisStyle('primary')), maxH),
+    capSlotHeight(pieceSurface(sectionPiece(findSection(input.sections, 'body')), width), maxH),
   ];
   const callout = findSection(input.sections, 'callout');
-  if (callout !== undefined) blocks.push(calloutSurface(callout.visualContent, width));
+  if (callout !== undefined) blocks.push(capSlotHeight(calloutSurface(callout.visualContent, width), maxH));
   const code = findSection(input.sections, 'code');
-  if (code !== undefined) blocks.push(codeSurface(code.visualContent, width));
+  if (code !== undefined) blocks.push(capSlotHeight(codeSurface(code.visualContent, width), maxH));
   return stackBlocks(blocks, width);
 }
