@@ -33,6 +33,13 @@ export function stripUnsafeControlChars(text: string): string {
 // ---------------------------------------------------------------------------
 
 const GRAPHEME_EXTEND_RE = /^\p{Grapheme_Extend}$/u;
+const SPACING_MARK_RE = /^\p{Mc}$/u;
+
+function isSpacingMarkExtender(ch: string, cp: number): boolean {
+  // General_Category=Mc plus Thai/Lao SARA AM (U+0E33, U+0EB3), which are Lo
+  // with Grapheme_Cluster_Break=SpacingMark and advance one cell in terminals.
+  return SPACING_MARK_RE.test(ch) || cp === 0x0e33 || cp === 0x0eb3;
+}
 
 /**
  * Compute the terminal display width of a single grapheme cluster.
@@ -66,13 +73,19 @@ export function measureGraphemeCluster(
 ): number {
   let baseWidth = 1;
   let hasEmojiPresentation = false;
-  let spacingExtenders = 0;
+  let hasZwj = false;
+  let halfwidthExtenders = 0;
+  let spacingMarkExtenders = 0;
   let isFirst = true;
   for (const ch of grapheme) {
     const cp = ch.codePointAt(0);
     if (cp === undefined) continue;
     if (!isFirst && isHalfwidthChar(cp) && GRAPHEME_EXTEND_RE.test(ch)) {
-      spacingExtenders++;
+      halfwidthExtenders++;
+      continue;
+    }
+    if (!isFirst && isSpacingMarkExtender(ch, cp)) {
+      spacingMarkExtenders++;
       continue;
     }
     isFirst = false;
@@ -82,8 +95,11 @@ export function measureGraphemeCluster(
       continue;
     }
     // Skip zero-width joiners and other variation selectors
+    if (cp === 0x200d) {
+      hasZwj = true;
+      continue;
+    }
     if (
-      cp === 0x200d ||
       (cp >= 0xfe00 && cp <= 0xfe0e) ||
       (cp >= 0xe0100 && cp <= 0xe01ef)
     ) {
@@ -94,5 +110,5 @@ export function measureGraphemeCluster(
   // Emoji presentation (U+FE0F) makes any base character 2-wide.
   // This handles Dingbats (✂️ ✈️) and other text chars presented as emoji.
   if (hasEmojiPresentation) baseWidth = 2;
-  return baseWidth + spacingExtenders;
+  return baseWidth + halfwidthExtenders + (hasZwj ? 0 : spacingMarkExtenders);
 }
