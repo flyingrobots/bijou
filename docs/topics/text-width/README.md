@@ -42,8 +42,9 @@ Bijou counts each attached spacing mark after the base as one cell:
 as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (classed `Lo` with
 `Grapheme_Cluster_Break=SpacingMark`, which terminals draw in their own cell).
 Spacing marks inside an emoji ZWJ sequence do not push the cluster past 2
-cells. A cluster with no spacing base occupies at least one cell, such as an
-isolated `U+0301`. `U+FE0F` still requests two-cell emoji presentation.
+cells. A cluster made only of zero-width code points (such as an isolated
+`U+0301`, `U+200B`, or `U+3099`) measures `0` cells, except `U+00AD` (soft
+hyphen), which stays `1`. `U+FE0F` still requests two-cell emoji presentation.
 
 - Unicode version: 18.0.0. Supported Node.js versions ship
   different `Intl.Segmenter` data (ICU 76.1, Unicode 16.0, in Node 20.19 and

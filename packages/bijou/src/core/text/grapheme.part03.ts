@@ -33,6 +33,12 @@ export function stripUnsafeControlChars(text: string): string {
 // ---------------------------------------------------------------------------
 
 const GRAPHEME_EXTEND_RE = /^\p{Grapheme_Extend}$/u;
+const ZERO_WIDTH_CODE_POINT_RE = /^[\p{Grapheme_Extend}\p{Cf}]$/u;
+
+function isZeroWidthCodePoint(ch: string, cp: number): boolean {
+  return cp !== 0x00ad && !isHalfwidthChar(cp) && ZERO_WIDTH_CODE_POINT_RE.test(ch);
+}
+
 const SPACING_MARK_RE = /^\p{Mc}$/u;
 
 function isSpacingMarkExtender(ch: string, cp: number): boolean {
@@ -72,6 +78,7 @@ export function measureGraphemeCluster(
   isWide: (cp: number) => boolean,
 ): number {
   let baseWidth = 1;
+  let hasSpacingBase = false;
   let hasEmojiPresentation = false;
   let hasZwj = false;
   let halfwidthExtenders = 0;
@@ -105,10 +112,15 @@ export function measureGraphemeCluster(
     ) {
       continue;
     }
+    if (!isZeroWidthCodePoint(ch, cp)) {
+      hasSpacingBase = true;
+    }
     if (isWide(cp) && !GRAPHEME_EXTEND_RE.test(ch)) baseWidth = 2;
   }
   // Emoji presentation (U+FE0F) makes any base character 2-wide.
   // This handles Dingbats (✂️ ✈️) and other text chars presented as emoji.
   if (hasEmojiPresentation) baseWidth = 2;
-  return baseWidth + halfwidthExtenders + (hasZwj ? 0 : spacingMarkExtenders);
+  const spacingExtenders = halfwidthExtenders + (hasZwj ? 0 : spacingMarkExtenders);
+  if (!hasSpacingBase && !hasEmojiPresentation && spacingExtenders === 0) return 0;
+  return baseWidth + spacingExtenders;
 }
