@@ -8,6 +8,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- Every entry on the DOGFOOD Blocks page renders its live `interactive` block drawing instead of framed slot boxes, and the `AppShell` preview sizes its nested `ReaderSurface` and `InspectorPanel` to fit inside the shell's regions without clipping (flyingrobots/bijou#942).
+
 - DOGFOOD, BlockLab, Storybook, and other terminal examples resolve workspace packages from the current checkout. They can launch after `npm ci` even when package build output is absent or stale.
 
 - The key parser reads arrow, `Home` and `End` keys sent with modifiers in the
