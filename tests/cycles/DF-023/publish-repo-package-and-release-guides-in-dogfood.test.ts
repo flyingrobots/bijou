@@ -1,5 +1,3 @@
-import { readDocumentationFile as readFileSync } from '../../../scripts/documentation-corpus.js';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createTestContext } from '../../../packages/bijou/src/adapters/test/index.js';
 import { runScript } from '../../../packages/bijou-tui/src/driver.js';
@@ -7,9 +5,6 @@ import { createDocsApp } from '../../../examples/docs/app.js';
 import { existsRepoPath, readRepoFile } from '../repo.js';
 import { must } from '@flyingrobots/bijou/adapters/test';
 import { BIJOU_RELEASE_LINE } from '../../../examples/docs/app-release-line.js';
-
-const PACKAGE_JSON = readFileSync(resolve(import.meta.dirname, '..', '..', '..', 'packages', 'bijou', 'package.json'), 'utf8');
-const BIJOU_VERSION = must(/"version":\s*"([^"]+)"/u.exec(PACKAGE_JSON)?.[1], 'bijou package version');
 
 function frameText(frame: { width: number; height: number; get(x: number, y: number): { char?: string } }) {
   let text = '';
@@ -92,12 +87,12 @@ describe('DF-023 publish repo, package, and release guides in DOGFOOD', () => {
     const whatsNew = await runScript(app, [
       { msg: { type: 'docs', msg: { type: 'select-guide', guideId: `release-whats-new-${versionSlug}` } } },
     ], { ctx });
-    expect(frameText(must(whatsNew.frames.at(-1)))).toContain(`New in Bijou ${BIJOU_VERSION}`);
+    expect(frameText(must(whatsNew.frames.at(-1)))).toContain(`New in Bijou ${BIJOU_RELEASE_LINE}`);
 
     const migration = await runScript(app, [
       { msg: { type: 'docs', msg: { type: 'select-guide', guideId: `release-migration-${versionSlug}` } } },
     ], { ctx });
-    expect(frameText(must(migration.frames.at(-1)))).toContain(`Migrating to Bijou ${BIJOU_VERSION}`);
+    expect(frameText(must(migration.frames.at(-1)))).toContain(`Migrating to Bijou ${BIJOU_RELEASE_LINE}`);
   });
 
   it('keeps the release-story proof chain in the main reader flow', async () => {
