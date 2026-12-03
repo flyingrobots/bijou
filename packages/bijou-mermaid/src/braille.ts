@@ -73,9 +73,12 @@ export class BrailleCanvas {
       for (let c = 0; c < this.cellW; c++) {
         const d = this.dots[r * this.cellW + c]!;
         if (d !== 0) {
+          const prev = surface.get(ox + c, oy + r);
+          const bg = prev.char === '█' ? prev.fg : prev.bg;
           surface.set(ox + c, oy + r, {
             char: String.fromCharCode(0x2800 + d),
             fg: this.colors[r * this.cellW + c],
+            bg,
           });
         }
       }
