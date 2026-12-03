@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ciWorkflowPolicyFromYaml } from './ci-workflow-policy.js';
-import { chunkFiles, isIncludedTestFile, parseShard } from './vitest-shards.mjs';
+import { chunkFiles, isIncludedTestFile, parseShard, runChunkGroups } from './vitest-shards.mjs';
 
 // flyingrobots/bijou#907. The full suite ran its chunks one after another on
 // one runner. A shard is a share of the suite's files, so several runners can
@@ -60,5 +60,25 @@ describe('the CI workflow runs every shard', () => {
     const wrong = workflow.replace(/\$\{\{ matrix\.shard \}\}\/\d+ npm run test:run/u, '${{ matrix.shard }}/99 npm run test:run');
     expect(wrong).not.toBe(workflow);
     expect(() => ciWorkflowPolicyFromYaml(wrong)).toThrow('Full test suite shards must be 1 to');
+  });
+
+  it('runs every chunk even when an earlier chunk fails', () => {
+    const seen = [];
+    const status = runChunkGroups([
+      { label: 'shared modules', flags: ['--no-isolate'], chunks: [['a.test.ts'], ['b.test.ts']] },
+      { label: 'isolated', flags: [], chunks: [['c.test.ts']] },
+    ], ({ files, index, total }) => {
+      seen.push({ files, index, total });
+      if (index === 1) return 1;
+      if (index === 3) return 2;
+      return 0;
+    });
+
+    expect(status).toBe(1);
+    expect(seen).toEqual([
+      { files: ['a.test.ts'], index: 1, total: 3 },
+      { files: ['b.test.ts'], index: 2, total: 3 },
+      { files: ['c.test.ts'], index: 3, total: 3 },
+    ]);
   });
 });
