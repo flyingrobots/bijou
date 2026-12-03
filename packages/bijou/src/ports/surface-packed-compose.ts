@@ -11,6 +11,7 @@ import {
   markCellDirty,
   type PackedSurfaceState,
 } from './surface-packed-state.js';
+import { repairBlittedWideGraphemeEdges } from './surface-packed-wide-edges.js';
 
 export function blitSurface(
   state: PackedSurfaceState,
@@ -64,6 +65,17 @@ export function blitSurface(
       copyWidth,
       copyHeight,
     );
+    repairBlittedWideGraphemeEdges(
+      state,
+      source,
+      destinationStartX,
+      destinationStartY,
+      adjustedSourceX,
+      adjustedSourceY,
+      copyWidth,
+      copyHeight,
+      mask,
+    );
     return;
   }
   for (let row = 0; row < copyHeight; row++) {
@@ -82,6 +94,17 @@ export function blitSurface(
       markCellDirty(state, index);
     }
   }
+  repairBlittedWideGraphemeEdges(
+    state,
+    source,
+    destinationStartX,
+    destinationStartY,
+    adjustedSourceX,
+    adjustedSourceY,
+    copyWidth,
+    copyHeight,
+    mask,
+  );
 }
 
 export function transformSurface(
