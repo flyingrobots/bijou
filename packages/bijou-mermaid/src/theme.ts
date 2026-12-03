@@ -49,7 +49,7 @@ export function resolveMermaidPalette(ctx?: BijouContext): MermaidPalette {
     accent,
     title: warning,
     cluster: info,
-    series: [accent, error, success, warning, info, primary],
+    series: [accent, success, info, warning, error, primary],
   };
 }
 
