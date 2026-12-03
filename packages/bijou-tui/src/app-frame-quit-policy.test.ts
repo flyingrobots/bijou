@@ -90,13 +90,11 @@ describe('createFramedApp quit policy context resolution (flyingrobots/bijou#917
     expect(opened.model.quitConfirmOpen).toBe(true);
     expect(tracked1.quits()).toBe(0);
 
-    const tracked2 = trackQuits(createFramedApp({
-      pages: [makePage('home', 'Home', 'main')],
-    }));
-    const cancelled = await runScript(tracked2.app, [{ key: 'q' }, { key: 'escape' }], {
-      ctx: createTestContext({ mode: 'interactive' }),
-    });
-    expect(cancelled.model.quitConfirmOpen).toBe(false);
-    expect(tracked2.quits()).toBe(0);
+    const [cancelled] = tracked1.app.update(
+      { type: 'key', key: 'escape', ctrl: false, alt: false, shift: false },
+      opened.model,
+    );
+    expect(cancelled.quitConfirmOpen).toBe(false);
+    expect(tracked1.quits()).toBe(0);
   });
 });
