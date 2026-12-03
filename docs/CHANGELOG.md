@@ -85,6 +85,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - `isWideChar()` and every width built on it (`graphemeClusterWidth()`,
   `graphemeWidth()`, wrapping, truncation and table widths) follow UAX #11
   East_Asian_Width from the Unicode Character Database 18.0.0: W and F are two
@@ -719,6 +721,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - The DOGFOOD docs SVG path parser (`examples/docs/svg-path.ts`) is total and
   no longer loops forever on a number after `Z` (for example
   `M0 0 L1 0 L1 1 Z 2 2`). Malformed input now throws
@@ -990,6 +994,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - New GitHub issues use issue-dag/2 card templates (feature, bug, decision,
   investigation, research, spike): the first block is the Taskalisk
   frontmatter (`.dag`, `.id`, `.kind`, `.type`, `.blocked_by`,
@@ -1147,6 +1153,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - **Sapphire Theme Lab interaction pass** — DOGFOOD now opens Theme Lab with
   its full shell-theme picker and a live component specimen above the fold,
   applies draft colours to the preview, marks edits across every editable
@@ -1275,6 +1283,8 @@ separate gates. The historical `8.0.0-rc.1` entry below is preserved.
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - Cleared the final twelve Code Dojo file/context exceptions through focused
   module extraction, preserving public entrypoints, and tightened the aggregate
   standards-debt ceiling from twelve to zero.
@@ -1341,6 +1351,8 @@ consolidate them.
 ### Changed
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 - **BREAKING: `NO_COLOR` no longer changes the detected output mode** —
   [`DX-052`](book/bijou-designs.pdf#page=928) removes the
@@ -4044,6 +4056,8 @@ boundary.
 ### Changed
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 #### Core (`@flyingrobots/bijou`)
 

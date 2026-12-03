@@ -74,7 +74,6 @@ describe('halfwidth katakana sound marks (flyingrobots/bijou#855)', () => {
     expect(wrapToWidth('ｶﾞｷﾞ', 2)).toEqual(['ｶﾞ', 'ｷﾞ']);
   });
 });
-
 describe('zero-width-only clusters (flyingrobots/bijou#930)', () => {
   it('measures zero-width-only clusters as 0 cells while keeping U+00AD at 1', () => {
     expect(graphemeClusterWidth('\u0301')).toBe(0);
@@ -86,5 +85,29 @@ describe('zero-width-only clusters (flyingrobots/bijou#930)', () => {
 
   it('wraps and drops 0-width-only clusters cleanly without infinite loops', () => {
     expect(wrapToWidth('\u200Babc\u200B', 2)).toEqual(['\u200Bab', 'c\u200B']);
+  });
+});
+
+describe('Mc spacing marks and Thai SARA AM (flyingrobots/bijou#929)', () => {
+  it('counts Devanagari and Bengali Mc vowel signs as one cell', () => {
+    expect(segmentGraphemes('कि')).toEqual(['कि']);
+    expect(graphemeClusterWidth('कि')).toBe(2);
+    expect(segmentGraphemes('কি')).toEqual(['কি']);
+    expect(graphemeClusterWidth('কি')).toBe(2);
+  });
+
+  it('counts Thai SARA AM (U+0E33) as one cell', () => {
+    expect(segmentGraphemes('กำ')).toEqual(['กำ']);
+    expect(graphemeClusterWidth('กำ')).toBe(2);
+  });
+
+  it('counts multiple spacing marks and spacing marks after a wide base', () => {
+    expect(graphemeClusterWidth('क\u093F\u093E')).toBe(3);
+    expect(graphemeClusterWidth('漢\u093F')).toBe(3);
+  });
+
+  it('does not count nonspacing Mn marks or inflate emoji ZWJ sequences', () => {
+    expect(graphemeClusterWidth('e\u0301')).toBe(1);
+    expect(graphemeClusterWidth('🧑\u200D\u093F\u{1F4BB}')).toBe(2);
   });
 });
