@@ -71,14 +71,22 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
   return screen;
 }
 
-function renderCodePane(model: ShowcaseModel, width: number) {
+function renderCodePane(model: ShowcaseModel, width: number, height: number) {
   const entry = DEMOS[model.index]!;
   const mode = MODES[model.modeIndex] ?? 'interactive';
   const themedCtx: BijouContext = { ...activeCtx, mode };
-  return boxSurface(`Mermaid Source (${entry.name})\n\n${entry.source}`, {
-    width: Math.max(20, width),
-    ctx: themedCtx,
-  });
+  const w = Math.max(20, width);
+  const srcBox = boxSurface(`Mermaid Source (${entry.name})\n\n${entry.source}`, { width: w, ctx: themedCtx });
+  const tsCode = [
+    `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';`,
+    '',
+    `const { surface, text } = ${entry.apiName}(source, { ctx });`,
+  ].join('\n');
+  const tsBox = boxSurface(`TypeScript (${entry.apiName})\n\n${tsCode}`, { width: w, ctx: themedCtx });
+  const out = createSurface(w, Math.max(height, srcBox.height + tsBox.height + 1));
+  out.blit(srcBox, 0, 0);
+  out.blit(tsBox, 0, srcBox.height + 1);
+  return out;
 }
 
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
@@ -113,7 +121,7 @@ const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
       gap: 1,
       cells: {
         diagram: diagramPane,
-        code: { kind: 'pane', paneId: 'mermaid-code', render: (w) => renderCodePane(model, w) },
+        code: { kind: 'pane', paneId: 'mermaid-code', render: (w, h) => renderCodePane(model, w, h) },
       },
     };
   },
