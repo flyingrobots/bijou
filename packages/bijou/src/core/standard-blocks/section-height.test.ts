@@ -23,7 +23,10 @@ function renderLines(
   if (!isSurfaceOutput(result)) {
     throw new Error('expected Surface output');
   }
-  return surfaceText(result.output).split('\n');
+  return surfaceText(result.output)
+    .split('\n')
+    .slice(0, result.output.height)
+    .map((line) => line.trimEnd());
 }
 
 describe('standard block drawers honour config.sectionHeight (flyingrobots/bijou#952)', () => {
