@@ -1,5 +1,6 @@
 import { createTextSurface } from './components/surface-text.js';
-import { describe, expect, findCell, isSurfaceOutput, it, progressiveDisclosureBlock   useDefaultTestContext,
+import {
+  describe, expect, findCell, isSurfaceOutput, it, progressiveDisclosureBlock, useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { drawnFrame } from './standard-blocks-drawn.test-support.js';
 import { DISCLOSURE, NAVIGATION_CASES, drawFrame, type Slots } from './standard-blocks-navigation.test-support.js';

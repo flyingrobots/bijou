@@ -1,7 +1,8 @@
 import { afterEach } from 'vitest';
 import { setDefaultContext, _resetDefaultContextForTesting } from '../context.js';
 import { createTestContext } from '../adapters/test/index.js';
-import { describe, expect, inFlowStatusBlock, it, progressIndicatorBlock, shortcutCueBlock   useDefaultTestContext,
+import {
+  describe, expect, inFlowStatusBlock, it, progressIndicatorBlock, shortcutCueBlock, useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import {

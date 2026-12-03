@@ -1,4 +1,5 @@
-import { describe, expect, explorationListBlock, hierarchyBlock, it   useDefaultTestContext,
+import {
+  describe, expect, explorationListBlock, hierarchyBlock, it, useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { createTextSurface } from './components/surface-text.js';
 import { dataSlots, drawBlock, markedRows } from './standard-blocks-data-drawn.test-support.js';

@@ -1,5 +1,4 @@
-import { describe, expect, it   useDefaultTestContext,
-} from './standard-blocks.test-support.js';
+import { describe, expect, it, useDefaultTestContext } from './standard-blocks.test-support.js';
 import { drawnFrame, framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import { CHOICE_DRAW_SPECS, cellModifiers, drawBlock, drawResult } from './standard-blocks-choice-drawn.test-support.js';
 import {
