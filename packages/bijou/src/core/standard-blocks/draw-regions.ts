@@ -5,6 +5,7 @@ import type { CellTextStyle } from '../components/surface-text-style.js';
 import { sanitizePlainTerminalText } from '../text/grapheme.js';
 import { wrapToWidth } from '../text/wrap.js';
 import { createSurface, type Surface } from '../../ports/surface.js';
+import { capSlotHeight } from './draw-slot.js';
 
 /** The columns a region separator takes: a space, a rule and a space. */
 const SEPARATOR_WIDTH = 3;
@@ -22,10 +23,9 @@ function regionSurface(content: RegionContent, width: number, height?: number, s
   const source = typeof content === 'string'
     ? createTextSurface(wrapText(content, safeWidth), style)
     : content;
-  const rows = height === undefined ? source.height : Math.min(source.height, height);
-  const region = createSurface(safeWidth, Math.max(1, rows));
-  region.blit(source, 0, 0);
-  return region;
+  const widthFitted = createSurface(safeWidth, Math.max(1, source.height));
+  widthFitted.blit(source, 0, 0);
+  return capSlotHeight(widthFitted, height);
 }
 
 function wrapText(text: string, width: number): string {

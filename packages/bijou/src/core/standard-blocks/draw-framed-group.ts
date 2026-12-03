@@ -2,7 +2,7 @@ import { boxSurface } from '../components/box-v3.js';
 import type { Surface } from '../../ports/surface.js';
 import { ownSlotValue } from './render.part03.js';
 import type { StandardDrawInput } from './draw-input.js';
-import { findSection, labelledSurfaces, listPieces, pieceSurface, prefixedSurface, sectionPiece } from './draw-slot.js';
+import { capSlotHeight, findSection, labelledSurfaces, listPieces, pieceSurface, prefixedSurface, sectionPiece } from './draw-slot.js';
 import { emphasisStyle, stackBlocks, wrappedLines } from './draw-text.js';
 
 const SELECTED_MARKER = ' › ';
@@ -45,7 +45,8 @@ export function drawFramedGroup(input: StandardDrawInput): Surface {
     .map((item) => prefixedSurface(item === selected ? SELECTED_MARKER : ITEM_INDENT, item, innerWidth));
   const mode = labelledSurfaces(input.sections, ['mode'], innerWidth - ITEM_INDENT.length)
     .map((row) => prefixedSurface(ITEM_INDENT, row, innerWidth));
-  return boxSurface(stackBlocks([...title.inside, ...items, ...mode], innerWidth, 0), {
+  const itemsSurface = capSlotHeight(stackBlocks(items, innerWidth, 0), input.bounds.sectionHeight);
+  return boxSurface(stackBlocks([...title.inside, itemsSurface, ...mode], innerWidth, 0), {
     title: title.border,
     width,
   });

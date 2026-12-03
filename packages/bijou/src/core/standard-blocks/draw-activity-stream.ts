@@ -1,5 +1,6 @@
 import { createSurface, type Surface } from '../../ports/surface.js';
 import type { StandardDrawInput } from './draw-input.js';
+import { capSlotHeight } from './draw-slot.js';
 import { clipSurface, flow, sectionAtoms, textAtoms } from './draw-status-flow.js';
 import { findSection, hasSlot, stackRows, textRow } from './draw-status-shared.js';
 import { isSurfaceSlotValue } from './render.part02.js';
@@ -37,13 +38,14 @@ function drawActivityStream(input: StandardDrawInput): Surface {
     : [{ text: undefined, atoms: sectionAtoms(findSection(input.sections, 'events'), inner) }];
   const selected = findSection(input.sections, 'selected');
   const selectedText = hasSlot(selected) ? selected.content : undefined;
-  return stackRows(rows.map((row) => {
+  const rowsSurface = stackRows(rows.map((row) => {
     const body = flow(row.atoms, inner);
     const entry = createSurface(width, body.height);
     if (selectedText !== undefined && row.text === selectedText) entry.blit(textRow(SELECTED_MARK, 1), 0, 0);
     entry.blit(body, MARK_COLUMNS, 0);
     return entry;
   }), width);
+  return capSlotHeight(rowsSurface, input.bounds.sectionHeight);
 }
 
 export { drawActivityStream };
