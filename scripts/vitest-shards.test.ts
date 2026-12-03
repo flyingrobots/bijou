@@ -63,7 +63,7 @@ describe('the CI workflow runs every shard', () => {
   });
 
   it('runs every chunk even when an earlier chunk fails', () => {
-    const seen = [];
+    const seen: { files: readonly string[]; index: number; total: number }[] = [];
     const status = runChunkGroups([
       { label: 'shared modules', flags: ['--no-isolate'], chunks: [['a.test.ts'], ['b.test.ts']] },
       { label: 'isolated', flags: [], chunks: [['c.test.ts']] },
