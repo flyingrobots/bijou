@@ -4,6 +4,24 @@ export interface VitestShard {
 }
 
 export function parseShard(raw: string | undefined): VitestShard | undefined;
+export interface VitestChunkGroup {
+  readonly label: string;
+  readonly flags: readonly string[];
+  readonly chunks: readonly (readonly string[])[];
+}
+
+export interface VitestChunkContext {
+  readonly group: VitestChunkGroup;
+  readonly files: readonly string[];
+  readonly index: number;
+  readonly total: number;
+}
+
+export function runChunkGroups(
+  groups: readonly VitestChunkGroup[],
+  runChunk: (context: VitestChunkContext) => number,
+): number;
+
 export function chunkFiles(files: readonly string[], size: number): string[][];
 export function isIncludedTestFile(path: string): boolean;
 
