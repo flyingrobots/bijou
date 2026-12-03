@@ -1,4 +1,4 @@
-import type { BijouContext } from '@flyingrobots/bijou';
+import type { BijouContext, Surface } from '@flyingrobots/bijou';
 import {
   renderCynefinToSurface,
   renderErToSurface,
@@ -23,14 +23,21 @@ export interface DemoEntry {
   source: string;
   apiName: string;
   run: (ctx: BijouContext) => string;
+  surface: (ctx: BijouContext) => Surface;
 }
 
 export const makeDemo = (
   name: string,
   source: string,
-  fn: (src: string, opts: { ctx: BijouContext }) => { text: string },
+  fn: (src: string, opts: { ctx: BijouContext }) => { text: string; surface: Surface },
   apiName = fn.name,
-): DemoEntry => ({ name, source, apiName, run: (ctx) => fn(source, { ctx }).text });
+): DemoEntry => ({
+  name,
+  source,
+  apiName,
+  run: (ctx) => fn(source, { ctx }).text,
+  surface: (ctx) => fn(source, { ctx }).surface,
+});
 
 export const DEMOS_A: DemoEntry[] = [
   makeDemo('flowchart', `flowchart LR\n  subgraph Input\n    A(Mermaid Text) -->|parse| B[FlowDb]\n  end\n  B -->|compoundLayout| C(Bijou Surface)`, renderMermaidToSurface),

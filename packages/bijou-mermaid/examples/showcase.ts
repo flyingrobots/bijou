@@ -1,5 +1,5 @@
 import {
-  boxSurface,
+  accordion,
   createSurface,
   graphemeWidth,
   parseAnsiToSurface,
@@ -25,14 +25,18 @@ const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessib
 interface ShowcaseModel {
   index: number;
   modeIndex: number;
-  showCode: boolean;
+  openMermaid: boolean;
+  openTs: boolean;
+  scroll: number;
 }
 
 type ShowcaseMsg =
   | { type: 'step'; delta: number }
   | { type: 'mode'; index: number }
   | { type: 'jump'; index: number }
-  | { type: 'toggle-code' };
+  | { type: 'toggle-mermaid' }
+  | { type: 'toggle-ts' }
+  | { type: 'scroll'; delta: number };
 
 const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('right', 'Next diagram', { type: 'step', delta: 1 })
@@ -42,7 +46,12 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('left', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('h', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('p', 'Previous diagram', { type: 'step', delta: -1 })
-  .bind('c', 'Toggle code block', { type: 'toggle-code' })
+  .bind('m', 'Toggle Mermaid accordion', { type: 'toggle-mermaid' })
+  .bind('t', 'Toggle TypeScript accordion', { type: 'toggle-ts' })
+  .bind('down', 'Scroll down', { type: 'scroll', delta: 2 })
+  .bind('j', 'Scroll down', { type: 'scroll', delta: 2 })
+  .bind('up', 'Scroll up', { type: 'scroll', delta: -2 })
+  .bind('k', 'Scroll up', { type: 'scroll', delta: -2 })
   .bind('1', 'Interactive mode', { type: 'mode', index: 0 })
   .bind('2', 'Static mode', { type: 'mode', index: 1 })
   .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
@@ -55,76 +64,59 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
   const entry = DEMOS[model.index]!;
   const mode = MODES[model.modeIndex] ?? 'interactive';
   const themedCtx: BijouContext = { ...activeCtx, mode };
-  const rendered = entry.run(themedCtx);
-  const lines = rendered.split('\n');
-  const diagW = Math.max(1, ...lines.map((l) => graphemeWidth(stripAnsi(l))));
-  const diagH = Math.max(1, lines.length);
-  const diagSurface = parseAnsiToSurface(rendered, diagW, diagH);
+  const rawSurf = entry.surface(themedCtx);
+  const diagText = entry.run(themedCtx);
+  const diagSurf = parseAnsiToSurface(diagText, rawSurf.width, rawSurf.height);
 
-  const screen = createSurface(Math.max(1, width), Math.max(1, height));
+  const tsCode = `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';\n\nconst { surface, text } = ${entry.apiName}(source, { ctx });`;
+  const accStr = accordion(
+    [
+      { title: 'Mermaid Source (press m)', content: entry.source, expanded: model.openMermaid },
+      { title: 'TypeScript API (press t)', content: tsCode, expanded: model.openTs },
+    ],
+    { ctx: themedCtx },
+  );
+  const accLines = accStr.split('\n');
+  const accW = Math.min(width - 4, Math.max(40, ...accLines.map((l) => graphemeWidth(stripAnsi(l)))));
+  const accSurf = parseAnsiToSurface(accStr, Math.max(1, accW), Math.max(1, accLines.length));
+
+  const totalH = Math.max(height, 3 + diagSurf.height + 2 + accSurf.height + 1);
+  const full = createSurface(Math.max(1, width), totalH);
   const title = ` [${model.index + 1}/${DEMOS.length}] ${entry.name.toUpperCase()}  •  mode: ${mode} `;
-  screen.blit(parseAnsiToSurface(title, Math.min(width, graphemeWidth(title)), 1), 0, 0);
+  full.blit(parseAnsiToSurface(title, Math.min(width, graphemeWidth(title)), 1), 0, 0);
 
-  const ox = Math.max(0, Math.floor((width - diagW) / 2));
-  const oy = Math.max(2, Math.floor((height - 2 - diagH) / 2) + 1);
-  screen.blit(diagSurface, ox, oy);
-  return screen;
-}
+  const diagX = Math.max(0, Math.floor((width - diagSurf.width) / 2));
+  full.blit(diagSurf, diagX, 2);
 
-function renderCodePane(model: ShowcaseModel, width: number, height: number) {
-  const entry = DEMOS[model.index]!;
-  const mode = MODES[model.modeIndex] ?? 'interactive';
-  const themedCtx: BijouContext = { ...activeCtx, mode };
-  const w = Math.max(20, width);
-  const srcBox = boxSurface(`Mermaid Source (${entry.name})\n\n${entry.source}`, { width: w, ctx: themedCtx });
-  const tsCode = [
-    `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';`,
-    '',
-    `const { surface, text } = ${entry.apiName}(source, { ctx });`,
-  ].join('\n');
-  const tsBox = boxSurface(`TypeScript (${entry.apiName})\n\n${tsCode}`, { width: w, ctx: themedCtx });
-  const out = createSurface(w, Math.max(height, srcBox.height + tsBox.height + 1));
-  out.blit(srcBox, 0, 0);
-  out.blit(tsBox, 0, srcBox.height + 1);
-  return out;
+  const accX = Math.max(2, Math.floor((width - accSurf.width) / 2));
+  full.blit(accSurf, accX, 3 + diagSurf.height);
+
+  const maxScroll = Math.max(0, totalH - height);
+  const offset = Math.min(model.scroll, maxScroll);
+  const view = createSurface(Math.max(1, width), Math.max(1, height));
+  view.blit(full, 0, 0, 0, offset, width, height);
+  return view;
 }
 
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   id: 'mermaid',
   title: 'Mermaid',
-  init: () => [{ index: 0, modeIndex: 0, showCode: true }, []],
+  init: () => [{ index: 0, modeIndex: 0, openMermaid: false, openTs: false, scroll: 0 }, []],
   keyMap,
   searchTitle: 'Diagrams',
   searchItems: () =>
-    DEMOS.map((d, i) => ({
-      id: d.name,
-      label: `${i + 1}. ${d.name}`,
-      action: { type: 'jump', index: i } satisfies ShowcaseMsg,
-    })),
+    DEMOS.map((d, i) => ({ id: d.name, label: `${i + 1}. ${d.name}`, action: { type: 'jump', index: i } satisfies ShowcaseMsg })),
   update(msg, model) {
     if (!('type' in msg)) return [model, []];
-    if (msg.type === 'step') return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length }, []];
+    if (msg.type === 'step') return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length, scroll: 0 }, []];
     if (msg.type === 'mode') return [{ ...model, modeIndex: msg.index }, []];
-    if (msg.type === 'jump') return [{ ...model, index: msg.index }, []];
-    if (msg.type === 'toggle-code') return [{ ...model, showCode: !model.showCode }, []];
+    if (msg.type === 'jump') return [{ ...model, index: msg.index, scroll: 0 }, []];
+    if (msg.type === 'toggle-mermaid') return [{ ...model, openMermaid: !model.openMermaid }, []];
+    if (msg.type === 'toggle-ts') return [{ ...model, openTs: !model.openTs }, []];
+    if (msg.type === 'scroll') return [{ ...model, scroll: Math.max(0, model.scroll + msg.delta) }, []];
     return [model, []];
   },
-  layout(model): FrameLayoutNode {
-    const diagramPane: FrameLayoutNode = { kind: 'pane', paneId: 'mermaid-slide', render: (w, h) => renderSlide(model, w, h) };
-    if (!model.showCode) return diagramPane;
-    return {
-      kind: 'grid',
-      gridId: 'mermaid-grid',
-      columns: ['3fr', '2fr'],
-      rows: ['1fr'],
-      areas: ['diagram code'],
-      gap: 1,
-      cells: {
-        diagram: diagramPane,
-        code: { kind: 'pane', paneId: 'mermaid-code', render: (w, h) => renderCodePane(model, w, h) },
-      },
-    };
-  },
+  layout: (model) => ({ kind: 'pane', paneId: 'mermaid-slide', render: (w, h) => renderSlide(model, w, h) }) satisfies FrameLayoutNode,
 };
 
 const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
@@ -134,7 +126,7 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   initialRows: baseCtx.runtime.rows,
   keyPriority: 'page-first',
   enableCommandPalette: true,
-  helpLineSource: () => '←/→: slide • c: toggle code • 1-4: mode • /: search • F2: settings/theme • q/Esc: quit',
+  helpLineSource: () => '←/→: slide • m/t: accordion • j/k: scroll • 1-4: mode • /: search • F2: theme • q/Esc: quit',
   shellThemes: DOGFOOD_SHELL_THEMES,
   onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
   pages: [page],
