@@ -54,8 +54,8 @@ function makeMockCanvas(): {
 function makeFrame(width: number, height: number, ch: string, fg: [number, number, number]): BijouCanvasFrame {
   const buffer = new Uint8Array(width * height * 10);
   const code = ch.charCodeAt(0);
-  buffer[0] = (code >> 8) & 0xff;
-  buffer[1] = code & 0xff;
+  buffer[0] = code & 0xff;
+  buffer[1] = (code >> 8) & 0xff;
   buffer[2] = fg[0];
   buffer[3] = fg[1];
   buffer[4] = fg[2];

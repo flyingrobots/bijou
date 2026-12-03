@@ -1,6 +1,6 @@
 {
   "name": "@flyingrobots/bijou-web",
-  "version": "8.0.0-alpha.2",
+  "version": "8.0.0-alpha.3",
   "description": "Browser host adapter for bijou — clock, runtime, style, and output I/O ports with zero Node.js imports.",
   "type": "module",
   "sideEffects": false,
@@ -24,8 +24,8 @@
     "lint": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@flyingrobots/bijou": "8.0.0-alpha.2",
-    "@flyingrobots/bijou-tui": "8.0.0-alpha.2"
+    "@flyingrobots/bijou": "8.0.0-alpha.3",
+    "@flyingrobots/bijou-tui": "8.0.0-alpha.3"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

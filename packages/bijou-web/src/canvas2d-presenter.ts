@@ -53,7 +53,7 @@ function isDirty(words: Uint32Array, index: number): boolean {
 }
 
 function decodeGlyph(buffer: Uint8Array, offset: number, sideTable: readonly string[]): string {
-  const code = ((buffer[offset] ?? 0) << 8) | (buffer[offset + 1] ?? 0);
+  const code = (buffer[offset] ?? 0) | ((buffer[offset + 1] ?? 0) << 8);
   if (code === 0) return ' ';
   return code >= SIDE_TABLE_THRESHOLD ? (sideTable[code - SIDE_TABLE_THRESHOLD] ?? ' ') : String.fromCharCode(code);
 }
