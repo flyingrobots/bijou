@@ -8,6 +8,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
+- Framed apps (`createFramedApp`) now pass their own `BijouContext` to `shouldUseShellQuitConfirm()` when routing `q` and opening the quit-confirmation dialog, instead of reading the process-wide default context (flyingrobots/bijou#917).
+
 - DOGFOOD, BlockLab, Storybook, and other terminal examples resolve workspace packages from the current checkout. They can launch after `npm ci` even when package build output is absent or stale.
 
 - The key parser reads arrow, `Home` and `End` keys sent with modifiers in the

@@ -59,7 +59,7 @@ export function applyFrameShellUiCommand<PageModel, Msg>(
     case 'open-help':
       return { ...model, helpOpen: true };
     case 'open-quit-confirm':
-      if (!shouldUseShellQuitConfirm() || model.quitConfirmOpen) return model;
+      if (!shouldUseShellQuitConfirm(resolveFrameThemeCtx()) || model.quitConfirmOpen) return model;
       return {
         ...closeCommandPalette(model),
         quitConfirmOpen: true,
