@@ -9,3 +9,8 @@ export function standardBlockPreviewText(
 ): string {
   return dogfoodLocalizedText(localization, id, fallback, values);
 }
+
+/** Marks an untranslated standard-block keyword token as non-localizable. */
+export function standardBlockToken<T extends string>(token: T): T {
+  return token;
+}
