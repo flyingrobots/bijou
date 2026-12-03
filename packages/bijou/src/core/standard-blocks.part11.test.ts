@@ -6,7 +6,6 @@ import {
 
 const at60 = (text: string): string => text.padEnd(60);
 const endAt60 = (text: string): string => text.padStart(60);
-
 useDefaultTestContext();
 describe('navigation blocks draw themselves in interactive mode (flyingrobots/bijou#938)', () => {
   it('draws PeerNavigation as previous, current and next on one row with route and status below', () => {
