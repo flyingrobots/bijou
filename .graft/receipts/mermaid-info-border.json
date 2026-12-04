@@ -1,0 +1,12 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "A6DE063E-7F06-467D-BA0C-EE4204073017",
+  "agent": "codex",
+  "task": "Keep Mermaid Info rows inside their border",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": ["packages/bijou-mermaid/src/packet-railroad-ishikawa-render.ts", "packages/bijou-mermaid/src/mermaid.test.ts", ".graft/receipts/mermaid-info-border.json"],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "Default and long-title regressions failed on the original renderer and passed after the width fix. All seven focused tests, workspace lint, and the Info demo passed."
+}

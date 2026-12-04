@@ -114,7 +114,7 @@ export function renderInfoToSurface(source: string, options: TreeBoardOptions = 
   const pal = resolveMermaidPalette(options.ctx);
   const title = model.title ?? 'Pele + Bijou Info';
   const lines = [`Diagram Engine : Pele Layout + Bijou Surface`, `Title          : ${title}`, `Supported      : 33 / 33 Mermaid Types`];
-  const w = Math.max(46, graphemeWidth(title) + 6);
+  const w = Math.max(...lines.map((line) => graphemeWidth(line))) + 4;
   const h = lines.length + 4;
   const surface = makeSurface(w, h);
   drawSurfaceBox(surface, 0, 0, w, h, { fg: pal.accent, rounded: true });

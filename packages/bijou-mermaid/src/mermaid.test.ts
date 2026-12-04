@@ -4,6 +4,7 @@ import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import {
   renderAgentflowToSurface,
   renderErToSurface,
+  renderInfoToSurface,
   renderMermaid,
   renderPieToSurface,
   renderRadarToSurface,
@@ -34,6 +35,18 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect(out).toContain('End');
     expect(/\x1b/.test(out)).toBe(false);
   });
+
+  it.each(['info\n  showInfo', '---\ntitle: A longer title for the Mermaid information diagram\n---\ninfo\n  showInfo'])(
+    'keeps Info text inside the frame for %j',
+    (source) => {
+      const { text } = renderInfoToSurface(source);
+      const [, heading, engine, title, supported] = text.split('\n');
+      expect(heading).toMatch(/^│ .* │$/u);
+      expect(engine).toMatch(/^│ Diagram Engine : Pele Layout \+ Bijou Surface +│$/u);
+      expect(title).toMatch(/^│ Title +: .* +│$/u);
+      expect(supported).toMatch(/^│ Supported +: 33 \/ 33 Mermaid Types +│$/u);
+    },
+  );
 
   it('fills the light pie with Braille dots in the legend colors', () => {
     const ctx = createTestContext({ theme: BIJOU_LIGHT, colorScheme: 'light' });
