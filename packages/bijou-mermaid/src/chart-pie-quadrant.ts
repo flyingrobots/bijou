@@ -82,11 +82,12 @@ export function renderQuadrantToSurface(source: string, options: ChartTerminalOp
   const w = options.width ?? 64;
   const h = options.height ?? 20;
   const titleOffset = db.title ? 2 : 0;
-  const surface = makeSurface(w, h + titleOffset + 2);
+  const gy = titleOffset + (db.yAxisTop ? 1 : 0);
+  const xAxisRow = gy + h + (db.yAxisBottom ? 1 : 0);
+  const surface = makeSurface(w, xAxisRow + 2);
   if (db.title) writeSurfaceText(surface, Math.max(0, Math.floor((w - graphemeWidth(db.title)) / 2)), 0, db.title, pal.title, undefined, ['bold']);
 
   const gx = 4;
-  const gy = titleOffset;
   const gw = w - 6;
   const gh = h;
   drawSurfaceBox(surface, gx, gy, gw, gh, { fg: pal.border });
@@ -110,9 +111,10 @@ export function renderQuadrantToSurface(source: string, options: ChartTerminalOp
     writeSurfaceText(surface, px + 2, py, pt.text.text, color);
   });
 
-  const axisRow = gy + gh;
-  if (db.xAxisLeft) writeSurfaceText(surface, gx, axisRow, `◀ ${db.xAxisLeft.text}`, pal.fg);
-  if (db.xAxisRight) writeSurfaceText(surface, gx + gw - graphemeWidth(db.xAxisRight.text) - 2, axisRow, `${db.xAxisRight.text} ▶`, pal.fg);
+  if (db.yAxisTop) writeSurfaceText(surface, gx, gy - 1, `▲ ${db.yAxisTop.text}`, pal.fg);
+  if (db.yAxisBottom) writeSurfaceText(surface, gx, gy + gh, `▼ ${db.yAxisBottom.text}`, pal.fg);
+  if (db.xAxisLeft) writeSurfaceText(surface, gx, xAxisRow, `◀ ${db.xAxisLeft.text}`, pal.fg);
+  if (db.xAxisRight) writeSurfaceText(surface, gx + gw - graphemeWidth(db.xAxisRight.text) - 2, xAxisRow, `${db.xAxisRight.text} ▶`, pal.fg);
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }
