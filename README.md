@@ -39,6 +39,18 @@ DOGFOOD, the soak bench and the [fun demos](https://flyingrobots.github.io/bijou
 run there on a canvas. GitHub Pages publishes it from `main` (see
 [`examples/web-gpu`](examples/web-gpu/README.md#published-site)).
 
+## Mermaid and font showcases
+
+Run `npm run mermaid:app` to browse Mermaid diagrams with themed Braille headings, a slide progress bar, and a TypeScript listing for each diagram. Press **t** to hide the listing while presenting.
+
+![Mermaid pie chart in the terminal, with Risque lettering and the deck progress bar](assets/screenshots/mermaid-fonts/mermaid-pie.png)
+
+Run `npm run fonts:app` to try Google Fonts with your own text, sizes, colors, and available faces. The specimen deck previews gradient sweeps and grid stagger. `npm run fonts:animate` adds character, word, and line entrances.
+
+![Risque font specimens rendered at four sizes in the terminal](assets/screenshots/mermaid-fonts/font-risque.png)
+
+[Showcase guide](docs/guides/mermaid-and-fonts.md) · [Screenshot gallery](assets/screenshots/mermaid-fonts/README.md) · [SplitText and tween API](docs/guides/split-text.md)
+
 ## Build your own app
 
 Create a starter project with the published scaffolder:

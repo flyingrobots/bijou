@@ -6,6 +6,12 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ## [Unreleased]
 
+### Added
+
+- The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
+- The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
+- `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
+
 ## [8.0.0] - 2026-12-03
 
 Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
@@ -90,8 +96,6 @@ Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@fl
   nearest free cell that has support under it, so no glyph is trapped or left resting on air.
 
 ### Changed
-
-- The Mermaid showcase puts each diagram’s name above it in large Bungee Hairline lettering, with plain-text headings in accessible and pipe output.
 
 - The Mermaid showcase includes ten light and dark theme pairs from the Theme Book survey, ordered by their average readability score. Use F3 to browse them.
 
