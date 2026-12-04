@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { renderPacketToSurface, renderRailroadToSurface, renderSankeyToSurface, renderXyChartToSurface } from './index.js';
+import { renderPacketToSurface, renderQuadrantToSurface, renderRailroadToSurface, renderSankeyToSurface, renderXyChartToSurface } from './index.js';
 
 describe('terminal chart coordinates and labels', () => {
+  it.each([['Low Reach', 'High Reach'], ['High Reach', 'Low Reach']])('places quadrant endpoints %s and %s on the correct sides', (bottom, top) => {
+    const source = `quadrantChart\n x-axis Left --> Right\n y-axis ${bottom} --> ${top}\n Center: [0.5, 0.5]`;
+    const rows = renderQuadrantToSurface(source).text.split('\n');
+    const center = rows.findIndex((row) => row.includes('Center'));
+    const upper = rows.findIndex((row) => row.includes(top));
+    expect(upper).toBeGreaterThanOrEqual(0);
+    expect(upper).toBeLessThan(center);
+    expect(rows.findIndex((row) => row.includes(bottom))).toBeGreaterThan(center);
+    expect(rows.some((row) => row.includes('Left') && row.includes('Right'))).toBe(true);
+  });
+
   it('plots both endpoints at the same numeric x for different series lengths', () => {
     const source = 'xychart-beta\n x-axis 0 --> 10\n y-axis 0 --> 10\n line [0,0]\n line [10,10,10]';
     const { text } = renderXyChartToSurface(source);
