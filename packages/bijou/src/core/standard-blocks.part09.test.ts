@@ -1,7 +1,9 @@
 import { afterEach } from 'vitest';
 import { setDefaultContext, _resetDefaultContextForTesting } from '../context.js';
 import { createTestContext } from '../adapters/test/index.js';
-import { describe, expect, inFlowStatusBlock, it, progressIndicatorBlock, shortcutCueBlock } from './standard-blocks.test-support.js';
+import {
+  describe, expect, inFlowStatusBlock, it, progressIndicatorBlock, shortcutCueBlock, useDefaultTestContext,
+} from './standard-blocks.test-support.js';
 import { framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import {
   STATUS_CASES, columns, comparableRows, drawStatus, fuzzSlots, lcg, omit,
@@ -87,6 +89,8 @@ describe.each(STATUS_CASES)('$block.metadata.blockName interactive drawing (flyi
     expect(witnesses).toBe(91);
   });
 });
+
+useDefaultTestContext();
 
 describe('status drawing details (flyingrobots/bijou#936)', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });

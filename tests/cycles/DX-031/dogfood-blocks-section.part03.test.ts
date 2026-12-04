@@ -1,3 +1,4 @@
+import { setDefaultContext } from '../../../packages/bijou/src/context.js';
 import {
   _resetDefaultContextForTesting,
   afterEach,
@@ -63,6 +64,7 @@ describe('DX-031D DOGFOOD Blocks section', () => {
   it('renders the selected standard block preview without stacking every block page', async () => {
     for (const block of standardBlockPreviewRenderCases()) {
       const ctx = createTestContext({ mode: 'interactive', runtime: { columns: 220, rows: 260 } });
+      setDefaultContext(ctx);
       const app = createDocsApp(ctx, { initialRoute: 'docs', initialPageId: 'blocks' });
       const result = await runScript(app, [{
         msg: {

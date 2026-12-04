@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   CHOICE_NAVIGATION_BLOCKS,
   CHOICE_NAVIGATION_SCHEMA_BLOCKS,
@@ -14,6 +15,8 @@ import {
   storyPrefix,
   validateBlockMetadata,
 } from './dogfood-choice-navigation-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-046 to DF-052 DOGFOOD choice and navigation Blocks', () => {
   it('publishes the choice/navigation block slice through the standard catalog', () => {

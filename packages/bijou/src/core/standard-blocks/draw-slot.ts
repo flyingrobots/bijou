@@ -25,6 +25,8 @@ export function clippedSurface(surface: Surface, width: number): Surface {
   return clipped;
 }
 
+export { capSlotHeight } from './draw-slot-cap.js';
+
 /** `piece` drawn exactly `width` wide: text wrapped at words in `style`, a Surface blitted unchanged. */
 export function pieceSurface(piece: SlotPiece, width: number, style: CellTextStyle = {}): Surface {
   return typeof piece === 'string'

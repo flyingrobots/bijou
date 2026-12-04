@@ -1,8 +1,9 @@
 import { progressBar } from '../components/progress.js';
 import { createSurface, type Surface } from '../../ports/surface.js';
+import { interactiveComponentCtx } from './draw-context.js';
 import type { StandardDrawInput } from './draw-input.js';
 import { concatPieces, flow, inlinePiece, sectionAtoms, textAtoms } from './draw-status-flow.js';
-import { componentRow, findSection, hasSlot, stackRows, visualContext } from './draw-status-shared.js';
+import { componentRow, findSection, hasSlot, stackRows } from './draw-status-shared.js';
 import type { RenderSection } from './render.part01.js';
 
 /** The percent label (`100%` at most, padded to four columns) and its gap. */
@@ -14,16 +15,10 @@ function parsePercent(text: string): number {
   return Number.isNaN(value) ? 0 : Math.max(0, Math.min(100, value));
 }
 
-/** `progressBar` with its percent label; the same glyphs when no visual context exists. */
+/** `progressBar` with its percent label under the active context. */
 function drawBar(percent: number, width: number): Surface {
   const barWidth = width - LABEL_COLUMNS;
-  const ctx = visualContext();
-  if (ctx !== undefined) {
-    return componentRow(progressBar(percent, { ctx, width: barWidth }), width);
-  }
-  const filled = Math.min(barWidth, Math.max(0, Math.round((percent / 100) * barWidth)));
-  const label = `${String(Math.round(percent))}%`.padStart(4);
-  return componentRow(`${label} ${'█'.repeat(filled)}${'⠐'.repeat(barWidth - filled)}`, width);
+  return componentRow(progressBar(percent, { ctx: interactiveComponentCtx(), width: barWidth }), width);
 }
 
 /** `value/total` as inline pieces (`/5` when only the total is set), and as flowing atoms for a narrow row. */

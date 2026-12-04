@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
+All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-03
+
+Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
+
 ### Fixed
+
+- Framed apps (`createFramedApp`) now pass their own `BijouContext` to `shouldUseShellQuitConfirm()` when routing `q` and opening the quit-confirmation dialog, instead of reading the process-wide default context (flyingrobots/bijou#917).
+
+- Every entry on the DOGFOOD Blocks page renders its live `interactive` block drawing instead of framed slot boxes, and the `AppShell` preview sizes its nested `ReaderSurface` and `InspectorPanel` to fit inside the shell's regions without clipping (flyingrobots/bijou#942).
+
+- DOGFOOD, BlockLab, Storybook, and other terminal examples resolve workspace packages from the current checkout. They can launch after `npm ci` even when package build output is absent or stale.
 
 - The key parser reads arrow, `Home` and `End` keys sent with modifiers in the
   `CSI 1;modifier` form (for example `ESC [1;6D`, Ctrl+Shift+Left). Before,
@@ -88,6 +98,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 - In the Mermaid showcase, Ctrl+T switches between light and dark within the current theme. F3 cycles through theme families and keeps the current light or dark mode.
 
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors are adjusted for contrast and separation in terminal palettes. The Mermaid pie chart draws its slices with colored Braille dots and uses matching colors in the legend.
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 - `isWideChar()` and every width built on it (`graphemeClusterWidth()`,
   `graphemeWidth()`, wrapping, truncation and table widths) follow UAX #11
@@ -721,6 +735,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - The DOGFOOD docs SVG path parser (`examples/docs/svg-path.ts`) is total and
   no longer loops forever on a number after `Z` (for example
   `M0 0 L1 0 L1 1 Z 2 2`). Malformed input now throws
@@ -990,6 +1008,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - New GitHub issues use issue-dag/2 card templates (feature, bug, decision,
   investigation, research, spike): the first block is the Taskalisk
   frontmatter (`.dag`, `.id`, `.kind`, `.type`, `.blocked_by`,
@@ -1145,6 +1167,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - **Sapphire Theme Lab interaction pass** — DOGFOOD now opens Theme Lab with
   its full shell-theme picker and a live component specimen above the fold,
   applies draft colours to the preview, marks edits across every editable
@@ -1160,13 +1186,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   in truecolor, ANSI-256, and ANSI-16 output. Legacy vivid presets are
   unchanged.
 
-## [8.0.0] - 2026-10-24
+### Earlier 8.0.0 preparation (2026-10-24)
 
-Stable release preparation. The live acceptance packet records candidate
-validation; a stable tag, human release signoff and registry publication remain
-separate gates. The historical `8.0.0-rc.1` entry below is preserved.
+The historical `8.0.0-rc.1` entry below is preserved.
 
-### Added
+#### Added
 
 - DOGFOOD publishes translated Latest Features and MCP package guides, labels
   archive-backed reader articles, and follows the running release version in
@@ -1271,6 +1295,10 @@ separate gates. The historical `8.0.0-rc.1` entry below is preserved.
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - Cleared the final twelve Code Dojo file/context exceptions through focused
   module extraction, preserving public entrypoints, and tightened the aggregate
   standards-debt ceiling from twelve to zero.
@@ -1335,6 +1363,10 @@ consolidate them.
   entries without re-encoding cells.
 
 ### Changed
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 - **BREAKING: `NO_COLOR` no longer changes the detected output mode** —
   [`DX-052`](book/bijou-designs.pdf#page=928) removes the
@@ -4036,6 +4068,10 @@ boundary.
 - **Input stack** — `createInputStack()` for layered input dispatch. Push/pop handlers (KeyMap or any `InputHandler`), dispatch top-down with opaque (modal) or passthrough (global shortcuts) layers.
 
 ### Changed
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 #### Core (`@flyingrobots/bijou`)
 

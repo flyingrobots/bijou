@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   COMPONENT_FAMILY_BLOCKS,
@@ -13,6 +14,8 @@ import {
   slotsFor,
   textEntrySchemaBlock,
 } from './dogfood-component-family-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-039 to DF-045 DOGFOOD component-family Blocks', () => {
   it('rejects component-family schema accessors without invoking them', () => {

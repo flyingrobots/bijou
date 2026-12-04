@@ -2,7 +2,7 @@ import type { Surface } from '../../ports/surface.js';
 import { sanitizePlainTerminalText } from '../text/index.js';
 import { ownSlotValue } from './render.part03.js';
 import type { StandardDrawInput } from './draw-input.js';
-import { findSection, labelledSurfaces, listPieces, pieceSurface, prefixedSurface, sectionPiece } from './draw-slot.js';
+import { capSlotHeight, findSection, labelledSurfaces, listPieces, pieceSurface, prefixedSurface, sectionPiece } from './draw-slot.js';
 import { emphasisStyle, stackBlocks } from './draw-text.js';
 
 const DETAIL_IDS: readonly string[] = ['evidence', 'decision', 'nextStep'];
@@ -23,10 +23,11 @@ export function drawExplainabilityWalkthrough(input: StandardDrawInput): Surface
     width,
   ));
   const blocks = [
-    pieceSurface(sectionPiece(findSection(input.sections, 'title')), width, emphasisStyle('primary')),
-    stackBlocks(stepRows, width, 0),
+    capSlotHeight(pieceSurface(sectionPiece(findSection(input.sections, 'title')), width, emphasisStyle('primary')), input.bounds.sectionHeight),
+    capSlotHeight(stackBlocks(stepRows, width, 0), input.bounds.sectionHeight),
   ];
-  const details = labelledSurfaces(input.sections, DETAIL_IDS, width);
+  const details = labelledSurfaces(input.sections, DETAIL_IDS, width)
+    .map((detail) => capSlotHeight(detail, input.bounds.sectionHeight));
   if (details.length > 0) blocks.push(stackBlocks(details, width, 0));
   return stackBlocks(blocks, width);
 }

@@ -1,5 +1,8 @@
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockStructurePreviewSlots(
   blockName: string,
@@ -16,14 +19,14 @@ export function standardBlockStructurePreviewSlots(
         current: dogfoodText(localization, 'blocks.preview.pathProgress.current', 'Blocks'),
         step: 2,
         total: 3,
-        status: dogfoodText(localization, 'blocks.preview.pathProgress.status', 'current'),
+        status: standardBlockToken('current'),
       };
     case 'BrandEmphasisBlock':
       return {
         brand: dogfoodText(localization, 'blocks.preview.brandEmphasis.brand', 'BIJOU'),
         tagline: dogfoodText(localization, 'blocks.preview.brandEmphasis.tagline', 'Terminal-native app blocks'),
-        decoration: dogfoodText(localization, 'blocks.preview.brandEmphasis.decoration', 'accent rule'),
-        role: dogfoodText(localization, 'blocks.preview.brandEmphasis.role', 'nonessential'),
+        decoration: standardBlockToken('accent rule'),
+        role: standardBlockToken('nonessential'),
         selected: dogfoodText(localization, 'blocks.preview.brandEmphasis.selected', 'BIJOU'),
       };
     case 'ModeAwarePrimitiveBlock':
@@ -31,7 +34,7 @@ export function standardBlockStructurePreviewSlots(
         primitive: dogfoodText(localization, 'blocks.preview.modeAwarePrimitive.primitive', 'metric badge'),
         fact: dogfoodText(localization, 'blocks.preview.modeAwarePrimitive.fact', 'latency-ms'),
         value: 42,
-        status: dogfoodText(localization, 'blocks.preview.modeAwarePrimitive.status', 'good'),
+        status: standardBlockToken('good'),
         modeContract: dogfoodText(localization, 'blocks.preview.modeAwarePrimitive.modeContract', 'visual and pipe'),
         selected: dogfoodText(localization, 'blocks.preview.modeAwarePrimitive.selected', 'metric badge'),
       };

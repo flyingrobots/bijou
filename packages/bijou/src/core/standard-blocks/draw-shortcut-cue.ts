@@ -3,9 +3,10 @@ import type { Surface } from '../../ports/surface.js';
 import { kbd } from '../components/kbd.js';
 import { sanitizePlainTerminalText } from '../text/index.js';
 import { isPlainRecord } from './schema-utils.js';
+import { interactiveComponentCtx } from './draw-context.js';
 import type { StandardDrawInput } from './draw-input.js';
 import { clipSurface, flow, sectionAtoms, styledAtoms, textAtoms, type FlowAtom } from './draw-status-flow.js';
-import { findSection, hasSlot, visualContext } from './draw-status-shared.js';
+import { findSection, hasSlot } from './draw-status-shared.js';
 import { isSurfaceSlotValue } from './render.part02.js';
 import { ownSlotValue, slotValueText } from './render.part03.js';
 
@@ -51,13 +52,13 @@ function parseCue(item: unknown, text: string): Cue {
 }
 
 /** One cue: the key cap (`kbd`) and its action words. A Surface cue is blitted, clipped to the width. */
-function cueAtoms(item: unknown, ctx: BijouContext | undefined, width: number): readonly Surface[] {
+function cueAtoms(item: unknown, ctx: BijouContext, width: number): readonly Surface[] {
   if (isSurfaceSlotValue(item)) return [clipSurface(item, width)];
   const text = slotValueText(item);
   if (text === undefined || text.trim() === '') return [];
   const cue = parseCue(item, text);
   const key = sanitizePlainTerminalText(cue.key);
-  const cap = ctx === undefined ? `[ ${key} ]` : kbd(key, { ctx });
+  const cap = kbd(key, { ctx });
   return [...styledAtoms(cap, width), ...textAtoms(cue.action, width)];
 }
 
@@ -67,7 +68,7 @@ function cueAtoms(item: unknown, ctx: BijouContext | undefined, width: number): 
  */
 function drawShortcutCue(input: StandardDrawInput): Surface {
   const width = input.bounds.width;
-  const ctx = visualContext();
+  const ctx = interactiveComponentCtx();
   const raw = ownSlotValue(input.slots, 'shortcuts');
   const items: readonly unknown[] = Array.isArray(raw) ? raw : [raw];
   const cues = items.map((item) => cueAtoms(item, ctx, width)).filter((cue) => cue.length > 0);

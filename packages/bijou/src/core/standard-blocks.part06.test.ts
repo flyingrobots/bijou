@@ -11,7 +11,10 @@ import {
   it,
   readerSurfaceBlock,
   renderBlockTree,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
+
+useDefaultTestContext();
 
 describe('first-party standard block definitions', () => {
   it('fits tall child surfaces within bounded parent visual sections', () => {

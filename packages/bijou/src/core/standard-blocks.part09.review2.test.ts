@@ -2,6 +2,7 @@ import { createTextSurface } from './components/surface-text.js';
 import {
   blockRenderNode, describe, expect, findCell, inFlowStatusBlock, isSurfaceOutput, it, progressIndicatorBlock,
   renderBlockTree, shortcutCueBlock,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { comparableRows, drawStatus } from './standard-blocks-status.test-support.js';
 
@@ -16,6 +17,8 @@ function surfaceOutput(block: typeof progressIndicatorBlock, slots: Readonly<Rec
   if (!isSurfaceOutput(result)) throw new Error('interactive output is not a Surface');
   return result.output;
 }
+
+useDefaultTestContext();
 
 describe('status drawing second review (flyingrobots/bijou#936)', () => {
   it('R1: blits Surface value and total with their cells and rows unchanged', () => {
