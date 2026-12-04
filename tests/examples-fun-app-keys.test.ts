@@ -72,6 +72,17 @@ describe('keys in the fun app (the fix for shadowed Demos keys)', () => {
     fun.send(press('?'));
     expect(fun.model.helpOpen).toBe(true);
   });
+
+  it('toggles the perf HUD with backtick and opens the quit dialog with q', () => {
+    const fun = funApp();
+    expect(fun.model.perfHudOpen).toBe(false);
+    fun.send(press('`'));
+    expect(fun.model.perfHudOpen).toBe(true);
+    fun.send(press('`'));
+    expect(fun.model.perfHudOpen).toBe(false);
+    fun.send(press('q'));
+    expect(fun.model.quitConfirmOpen).toBe(true);
+  });
 });
 
 describe('the demo pane key map', () => {
