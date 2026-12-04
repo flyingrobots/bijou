@@ -64,7 +64,8 @@ export function specimenSlide(
 
   const text = editor?.field === 'text' ? editor.draft : controls.text ?? state.specimen.sample;
   const font = text === state.specimen.sample ? state.specimen.font : state.rasterizer.forText(text);
-  const sizes = [controls.size, Math.max(1, Math.floor(controls.size * 0.6)), Math.max(1, Math.floor(controls.size * 0.3))];
+  const sizes = [...new Set([controls.size, Math.max(5, Math.floor(controls.size * 0.6)), Math.max(4, Math.floor(controls.size * 0.3))]
+    .filter((rows) => rows <= controls.size))];
   const plain = ctx.mode === 'pipe' || ctx.mode === 'accessible' || font === undefined || available < 12;
   let y = 3;
   for (const [index, rows] of sizes.entries()) {
@@ -75,11 +76,16 @@ export function specimenSlide(
     } else {
       const bg = index === 0 && !ctx.theme.noColor ? ctx.surface('elevated').bg : undefined;
       const fg = ctx.theme.noColor ? undefined : color ?? ctx.semantic('primary').hex;
+      const lineBox = state.rasterizer.lineBox();
       const line = rasterTextSurface(text, font, {
         columns: Math.min(available, 4096),
         rows,
-        lineBox: state.rasterizer.lineBox(),
-        renderer: { kind: 'braille' },
+        lineBox: {
+          ...lineBox,
+          letterSpacing: rows <= 5 ? 2 * (lineBox.bottom - lineBox.top) / (rows * 4) : 0,
+          fractionalCoverage: true,
+        },
+        renderer: { kind: 'braille', threshold: 0.22 },
         ...(fg === undefined ? {} : { fg }),
         ...(bg === undefined ? {} : { bg }),
       });

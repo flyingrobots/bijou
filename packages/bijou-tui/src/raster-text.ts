@@ -8,6 +8,10 @@ interface RasterLineBox {
   readonly left: number;
   readonly top: number;
   readonly bottom: number;
+  /** Extra spacing between glyphs, in font units. */
+  readonly letterSpacing?: number;
+  /** Preserve fractional ink coverage for the renderer's dot threshold. */
+  readonly fractionalCoverage?: boolean;
 }
 
 /** Output height in pixels. Coverage is opaque black on transparent background. */
@@ -28,7 +32,7 @@ export interface RasterTextSurfaceOptions extends Omit<RasterToGlyphSurfaceOptio
 export function rasterizeText(text: string, font: RasterFont, options: RasterizeTextOptions): RgbaFrame {
   const height = options.height;
   if (!Number.isInteger(height) || height < 1 || height > 4096) throw new RangeError('Raster text height must be 1..4096 pixels.');
-  const layout = layoutRasterText(text, font);
+  const layout = layoutRasterText(text, font, options.lineBox?.letterSpacing);
   if (layout.glyphs.length === 0 && options.width === undefined) {
     return { width: 1, height: 1, data: new Uint8ClampedArray(4) };
   }
@@ -41,11 +45,14 @@ export function rasterizeText(text: string, font: RasterFont, options: Rasterize
     throw new RangeError('Raster text exceeds the 1048576-pixel allocation limit.');
   }
   const data = new Uint8ClampedArray(width * height * 4);
-  paintCoverage(lineBox === undefined ? layout : { ...layout, left: lineBox.left, top: lineBox.top }, scale, width, height, data);
+  paintCoverage(lineBox === undefined ? layout : { ...layout, left: lineBox.left, top: lineBox.top },
+    scale, width, height, data, lineBox?.fractionalCoverage === true);
   return { width, height, data };
 }
 
-function paintCoverage(layout: RasterTextLayout, scale: number, width: number, height: number, data: Uint8ClampedArray): void {
+function paintCoverage(
+  layout: RasterTextLayout, scale: number, width: number, height: number, data: Uint8ClampedArray, fractional: boolean,
+): void {
   const boxes = layout.glyphs.map((positioned) => {
     const { glyph, x: penX, y: penY } = positioned;
     const g = glyph.geometry;
@@ -69,7 +76,8 @@ function paintCoverage(layout: RasterTextLayout, scale: number, width: number, h
     work += samples;
     if (work > 16777216) throw new RangeError('Raster text exceeds the 16777216-sample work limit.');
   };
-  const target = { width, height, data };
+  const area = fractional ? new Float32Array(width * height) : undefined;
+  const target = { width, height, data, area };
   for (const { glyph, penX, penY, left, top, right, bottom } of boxes) {
     const g = glyph.geometry;
     if (g.width * scale < g.columns || g.height * scale < g.rows) {
@@ -84,6 +92,12 @@ function paintCoverage(layout: RasterTextLayout, scale: number, width: number, h
           data[(y * width + x) * 4 + 3] = 255;
         }
       }
+    }
+  }
+  if (area !== undefined) {
+    for (const [index, coverage] of area.entries()) {
+      const alpha = index * 4 + 3;
+      data[alpha] = Math.max(data[alpha] ?? 0, coverage * 255);
     }
   }
 }

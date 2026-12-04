@@ -19,7 +19,7 @@ const HEX = /^#?[0-9a-f]{6}$/iu;
 export function updateControls(controls: SpecimenControls, msg: ControlMessage, sample: string): SpecimenControls {
   switch (msg.type) {
     case 'size':
-      return { ...controls, size: Math.min(12, Math.max(2, controls.size + msg.delta)) };
+      return { ...controls, size: Math.min(12, Math.max(4, controls.size + msg.delta)) };
     case 'edit':
       return { ...controls, notice: undefined, editor: {
         field: msg.field, draft: msg.field === 'text' ? controls.text ?? sample : controls.color ?? '',

@@ -48,8 +48,8 @@ describe('Google Fonts specimen deck', () => {
     const wide = render(120);
     const row = (y: number) => Array.from({ length: 40 }, (_, x) => narrow.get(x, y).char).join('');
     expect(row(3)).toContain('28 px');
-    expect(row(12)).toContain('16 px');
-    expect(row(18)).toContain('8 px');
+    expect(row(12)).toContain('20 px');
+    expect(row(19)).toContain('16 px');
     for (let y = 4; y < 11; y++) {
       for (let x = 2; x < 38; x++) expect(narrow.get(x, y)).toEqual(wide.get(x, y));
     }

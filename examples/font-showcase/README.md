@@ -13,3 +13,5 @@ Run `npm run fonts:app` from the repository root to browse the live Google Fonts
 - **R** retries a font that could not be loaded.
 
 Open a particular specimen with `npm run fonts:app -- --font "Bungee Hairline"`. Print the catalog with `npm run --silent fonts:app -- --list`.
+
+Specimens use a 16-pixel minimum. The smallest sizes add letter spacing to keep neighboring Braille strokes apart.
