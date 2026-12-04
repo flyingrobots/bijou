@@ -1,0 +1,17 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "16DFBE24-EA63-4847-9B00-7F72332D8410",
+  "agent": "codex",
+  "task": "Restore Braille fills for Mermaid pie charts",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "packages/bijou-mermaid/src/chart-pie-quadrant.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    "docs/CHANGELOG.md",
+    ".graft/receipts/2026-12-03-mermaid-braille-pie.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "The pie regression failed on the solid renderer and passed after restoring Braille. All 14 focused local tests and workspace lint passed. The light Browser Share chart was rendered and inspected."
+}

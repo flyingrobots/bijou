@@ -38,44 +38,26 @@ export function renderPieToSurface(source: string, options: ChartTerminalOptions
   const cx = braille.pxW / 2;
   const cy = braille.pxH / 2;
   const r = Math.min(cx, cy) - 2;
-  const fills = ['█', '▓', '▒', '░', '▪', '•'];
 
-  const slices: Array<{ start: number; end: number; color: string; fill: string }> = [];
+  const slices: Array<{ start: number; end: number; color: string }> = [];
   let angle = -Math.PI / 2;
   entries.forEach(([, val], i) => {
     const sweep = (val / total) * Math.PI * 2;
-    slices.push({
-      start: angle,
-      end: angle + sweep,
-      color: pal.series[i % pal.series.length]!,
-      fill: fills[i % fills.length]!,
-    });
+    slices.push({ start: angle, end: angle + sweep, color: pal.series[i % pal.series.length]! });
     angle += sweep;
   });
 
-  // Fill each terminal cell inside the pie circle with solid/textured color
-  for (let row = 0; row < cellH; row++) {
-    for (let col = 0; col < pieW; col++) {
-      const px = col * 2 + 1;
-      const py = row * 4 + 2;
+  for (let py = 0; py < braille.pxH; py++) {
+    for (let px = 0; px < braille.pxW; px++) {
       const dx = px - cx;
       const dy = py - cy;
-      if (dx * dx + dy * dy <= (r - 1) * (r - 1)) {
+      if (dx * dx + dy * dy <= r * r) {
         let a = Math.atan2(dy, dx);
         if (a < -Math.PI / 2) a += Math.PI * 2;
         const sl = slices.find((s) => a >= s.start && a <= s.end) ?? slices[slices.length - 1];
-        if (sl) {
-          const ch = options.ctx?.mode === 'pipe' || options.ctx?.mode === 'accessible' ? sl.fill : '█';
-          surface.set(col, titleOffset + row, { char: ch, fg: sl.color });
-        }
+        if (sl) braille.plot(px, py, sl.color);
       }
     }
-  }
-
-  // Crisp Braille outline + radial slice dividers on top
-  braille.circleOutline(cx, cy, r, pal.fg);
-  for (const sl of slices) {
-    braille.line(cx, cy, cx + r * Math.cos(sl.start), cy + r * Math.sin(sl.start), pal.fg);
   }
   braille.paintTo(surface, 0, titleOffset);
 

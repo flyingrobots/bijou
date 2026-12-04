@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { BIJOU_LIGHT } from '@flyingrobots/bijou';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import {
   renderAgentflowToSurface,
   renderErToSurface,
   renderMermaid,
+  renderPieToSurface,
   renderRadarToSurface,
   renderSankeyToSurface,
   renderVennToSurface,
@@ -31,6 +33,17 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect(out).toContain('Start');
     expect(out).toContain('End');
     expect(/\x1b/.test(out)).toBe(false);
+  });
+
+  it('fills the light pie with Braille dots in the legend colors', () => {
+    const ctx = createTestContext({ theme: BIJOU_LIGHT, colorScheme: 'light' });
+    const { surface, text } = renderPieToSurface('pie\n  "Chrome" : 65\n  "Safari" : 35', { ctx });
+
+    expect(text).not.toContain('█');
+    expect(text).toContain('Chrome (65.0%)');
+    expect(text).toContain('Safari (35.0%)');
+    expect(surface.get(21, 10)).toMatchObject({ char: '⣿', fg: ctx.semantic('accent').hex });
+    expect(surface.get(8, 8)).toMatchObject({ char: '⣿', fg: ctx.semantic('success').hex });
   });
 
   it('renders ER, Venn, Radar, Sankey, and Agentflow cleanly', () => {
