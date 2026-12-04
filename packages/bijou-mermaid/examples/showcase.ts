@@ -1,5 +1,7 @@
 import {
+  BIJOU_DARK,
   accordion,
+  cloneContextWithTheme,
   createSurface,
   graphemeWidth,
   parseAnsiToSurface,
@@ -15,12 +17,13 @@ import {
   type FrameLayoutNode,
   type FramePage,
 } from '@flyingrobots/bijou-tui';
-import { DOGFOOD_SHELL_THEMES } from '../../../examples/docs/dogfood-shell-themes.js';
+import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/docs/dogfood-shell-themes.js';
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
 
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
+const lightPreview = process.argv.includes('--dark-colors-on-light');
 
 interface ShowcaseModel {
   index: number;
@@ -57,16 +60,26 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
   .bind('4', 'Accessible mode', { type: 'mode', index: 3 });
 
-const baseCtx = initDefaultContext();
+const baseCtx = initDefaultContext(lightPreview ? { theme: DOGFOOD_LIGHT_THEME, themeMode: 'light' } : {});
 let activeCtx: BijouContext = baseCtx;
 
 function renderSlide(model: ShowcaseModel, width: number, height: number) {
   const entry = DEMOS[model.index]!;
   const mode = MODES[model.modeIndex] ?? 'interactive';
   const themedCtx: BijouContext = { ...activeCtx, mode };
-  const rawSurf = entry.surface(themedCtx);
-  const diagText = entry.run(themedCtx);
+  const previewPie = lightPreview && entry.name === 'pie' && !themedCtx.theme.noColor
+    && (mode === 'interactive' || mode === 'static');
+  const diagramCtx = previewPie ? cloneContextWithTheme(themedCtx, BIJOU_DARK) : themedCtx;
+  const rawSurf = entry.surface(diagramCtx);
+  const diagText = entry.run(diagramCtx);
   const diagSurf = parseAnsiToSurface(diagText, rawSurf.width, rawSurf.height);
+  if (previewPie) {
+    for (let y = 0; y < diagSurf.height; y++) {
+      for (let x = 0; x < diagSurf.width; x++) {
+        diagSurf.set(x, y, { ...diagSurf.get(x, y), bg: DOGFOOD_LIGHT_THEME.surface.primary.bg, empty: false });
+      }
+    }
+  }
 
   const tsCode = `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';\n\nconst { surface, text } = ${entry.apiName}(source, { ctx });`;
   const accStr = accordion(
@@ -101,7 +114,7 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   id: 'mermaid',
   title: 'Mermaid',
-  init: () => [{ index: 0, modeIndex: 0, openMermaid: false, openTs: false, scroll: 0 }, []],
+  init: () => [{ index: lightPreview ? DEMOS.findIndex((entry) => entry.name === 'pie') : 0, modeIndex: 0, openMermaid: false, openTs: false, scroll: 0 }, []],
   keyMap,
   searchTitle: 'Diagrams',
   searchItems: () =>
