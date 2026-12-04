@@ -37,7 +37,9 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
   const w = options.width ?? 74;
   const h = options.height ?? 18;
   const surface = makeSurface(w, h);
-  const colStep = Math.max(14, Math.floor((w - 4) / Math.max(1, maxCol + 1)));
+  const lastLabelWidth = Math.max(1, ...(cols.get(maxCol) ?? []).map(node => graphemeWidth(node.id)));
+  const colStep = Math.min(Math.max(14, Math.floor((w - 4) / (maxCol + 1))),
+    Math.max(0, w - lastLabelWidth - 3) / Math.max(1, maxCol));
 
   const flowOf = (id: string): number => {
     const outSum = db.links.filter((l) => l.source.id === id).reduce((s, l) => s + l.value, 0);
@@ -54,7 +56,7 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
     list.forEach((n, i) => {
       const nh = Math.max(2, Math.round((flowOf(n.id) / colTotal) * availH));
       const color = pal.series[(c * 3 + i) % pal.series.length]!;
-      nodePos.set(n.id, { x: 1 + c * colStep, y: curY, h: nh, color, outOff: 0, inOff: 0 });
+      nodePos.set(n.id, { x: 1 + Math.floor(c * colStep), y: curY, h: nh, color, outOff: 0, inOff: 0 });
       curY += nh + 1;
     });
   }

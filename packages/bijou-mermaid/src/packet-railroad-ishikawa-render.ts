@@ -30,7 +30,7 @@ export function renderPacketToSurface(source: string, options: TreeBoardOptions 
     const ry = titleOffset + 1 + ri * 3;
     let col = 1;
     row.forEach((blk, bi) => {
-      const bw = Math.max(3, (blk.end - blk.start + 1) * cellPerBit);
+      const bw = (blk.end - blk.start + 1) * cellPerBit + 1;
       const color = pal.series[(ri + bi) % pal.series.length]!;
       drawSurfaceBox(surface, col, ry, bw, 3, { fg: color });
       const lbl = blk.label.slice(0, Math.max(0, bw - 2));
@@ -54,7 +54,10 @@ export function renderRailroadToSurface(source: string, options: TreeBoardOption
     if (node.type === 'sequence') return node.elements.map(fmt).join(' ── ');
     if (node.type === 'choice') return `{ ${node.alternatives.map(fmt).join(' | ')} }`;
     if (node.type === 'optional') return `[ ${fmt(node.element)} ]?`;
-    return `↺(${fmt(node.element)})`;
+    const bounds = node.max === node.min ? `{${node.min}}`
+      : Number.isFinite(node.max) ? `{${node.min},${node.max}}`
+      : node.min === 0 ? '*' : node.min === 1 ? '+' : `{${node.min},}`;
+    return `(${fmt(node.element)})${bounds}`;
   };
 
   const lines = db.rules.map((r) => `${r.name}  ╟── ${fmt(r.definition)} ──╢`);
