@@ -96,6 +96,36 @@ describe('Google Fonts specimen deck', () => {
     expect(render(controls)).toContain('16 px');
   });
 
+  it('plays both effects on the current specimen and restores it when playback ends', () => {
+    const ctx = createTestContext({ mode: 'interactive' });
+    const path = new URL('../assets/fonts/space-grotesk/SpaceGrotesk.ttf', import.meta.url);
+    const rasterizer = new FontRasterizer(readFileSync(path), 'Space Grotesk');
+    const specimen = prepareSpecimen(rasterizer);
+    if (specimen === undefined) throw new Error('Fixture has no specimen');
+    const deck = createDeck([{
+      family: 'Space Grotesk', dateAdded: '', primaryScript: '', style: '400', styles: ['400'],
+    }], 0);
+    const state = { kind: 'ready', specimen, rasterizer } as const;
+    let [model] = deck.init();
+    [model] = deck.update({ type: 'loaded', key: 'Space Grotesk:400', state }, model);
+    const render = () => specimenSlide('Space Grotesk', '1 / 1', model.style, state, model.controls, 80, 32, ctx, model.playback);
+    const cells = () => {
+      const frame = render();
+      return Array.from({ length: 76 * 7 }, (_, i) => frame.get(2 + i % 76, 4 + Math.floor(i / 76)));
+    };
+    const original = cells();
+    [model] = deck.update({ type: 'play-effect', effect: 'gradient' }, model);
+    [model] = deck.update({ type: 'effect-pulse', dt: 0.75 }, model);
+    expect(cells().map(({ char }) => char)).toEqual(original.map(({ char }) => char));
+    expect(cells().map(({ fg }) => fg)).not.toEqual(original.map(({ fg }) => fg));
+
+    [model] = deck.update({ type: 'play-effect', effect: 'grid' }, model);
+    [model] = deck.update({ type: 'effect-pulse', dt: 1.25 }, model);
+    expect(cells().map(({ char }) => char)).not.toEqual(original.map(({ char }) => char));
+    [model] = deck.update({ type: 'effect-pulse', dt: 2 }, model);
+    expect(cells()).toEqual(original);
+  });
+
   it('chooses real weight and italic variants and reports unavailable faces', () => {
     const deck = createDeck([{
       family: 'Example', dateAdded: '', primaryScript: '', style: '400', styles: ['400', '500', '700', '700i'],

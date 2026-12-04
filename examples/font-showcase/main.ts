@@ -9,7 +9,9 @@ import { SPECIMEN_BUTTONS, specimenMargin, specimenSlide } from './specimen.js';
 const randomFont = { type: 'random-font' } satisfies Message;
 const randomColor = { type: 'random-color' } satisfies Message;
 const addSize = { type: 'edit', field: 'sample-size' } satisfies Message;
-const buttonActions = [randomFont, randomColor, addSize];
+const gradient = { type: 'play-effect', effect: 'gradient' } satisfies Message;
+const grid = { type: 'play-effect', effect: 'grid' } satisfies Message;
+const buttonActions = [randomFont, randomColor, addSize, gradient, grid];
 
 const keys = createKeyMap<Message>()
   .bind('right', 'Next font', { type: 'step', delta: 1 })
@@ -17,6 +19,8 @@ const keys = createKeyMap<Message>()
   .bind('f', 'Random font', randomFont)
   .bind('x', 'Random color', randomColor)
   .bind('a', 'Add sample size', addSize)
+  .bind('1', 'Play gradient sweep', gradient)
+  .bind('2', 'Play grid stagger', grid)
   .bind('up', 'Previous sample size', { type: 'scroll-samples', delta: -1 })
   .bind('down', 'Next sample size', { type: 'scroll-samples', delta: 1 })
   .bind('e', 'Edit specimen text', { type: 'edit', field: 'text' })
@@ -73,7 +77,8 @@ async function main(args: readonly string[]): Promise<void> {
     searchTitle: 'Find a font',
     searchItems: () => searchItems,
     update(msg, model) {
-      if (!('type' in msg) || msg.type === 'mouse' || msg.type === 'pulse') return [model, []];
+      if (!('type' in msg) || msg.type === 'mouse') return [model, []];
+      if (msg.type === 'pulse') return deck.update({ type: 'effect-pulse', dt: msg.dt }, model);
       return deck.update(msg, model);
     },
     layout: (model) => ({
@@ -83,9 +88,9 @@ async function main(args: readonly string[]): Promise<void> {
         const entry = catalog[model.index];
         if (entry === undefined) throw new Error('Font selection is outside the catalog.');
         return specimenSlide(
-          entry.family, `${model.index + 1} / ${catalog.length}`, model.style,
+          entry.family, `${String(model.index + 1)} / ${String(catalog.length)}`, model.style,
           model.cache.get(specimenKey(entry, model.style)) ?? { kind: 'loading' },
-          model.controls, width, height, activeCtx,
+          model.controls, width, height, activeCtx, model.playback,
         );
       },
     }),

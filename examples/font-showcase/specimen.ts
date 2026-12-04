@@ -1,9 +1,10 @@
 import { createSurface, parseAnsiToSurface, type BijouContext, type Surface } from '@flyingrobots/bijou';
 import { rasterTextSurface, type RasterFont } from '../../packages/bijou-tui/src/index.js';
 import { previewColor, sampleSizes, type SpecimenControls } from './controls.js';
+import { renderSpecimenEffect, type SpecimenPlayback } from './specimen-effects.js';
 import type { FontRasterizer } from '../markdown-font/font-rasterizer.js';
 
-export const SPECIMEN_BUTTONS = ['[F Random font]', '[X Random color]', '[A Add size]'] as const;
+export const SPECIMEN_BUTTONS = ['[F Random font]', '[X Random color]', '[A Add size]', '[1 Gradient]', '[2 Grid stagger]'] as const;
 
 export function specimenMargin(width: number): number {
   return width >= 20 ? 2 : 0;
@@ -50,7 +51,7 @@ export type SpecimenState =
 
 export function specimenSlide(
   family: string, position: string, style: string, state: SpecimenState,
-  controls: SpecimenControls, width: number, height: number, ctx: BijouContext,
+  controls: SpecimenControls, width: number, height: number, ctx: BijouContext, playback?: SpecimenPlayback,
 ): Surface {
   const surface = createSurface(Math.max(1, width), Math.max(1, height));
   const margin = specimenMargin(width);
@@ -61,7 +62,7 @@ export function specimenSlide(
   const color = previewColor(controls);
   const weight = Number.parseInt(style, 10);
   const face = style.endsWith('i') ? 'Italic' : 'Upright';
-  write(`${family} · ${position} · Weight ${weight} · ${face} · ${color ?? 'Theme color'}`, 0);
+  write(`${family} · ${position} · Weight ${String(weight)} · ${face} · ${color ?? 'Theme color'}`, 0);
   const editor = controls.editor;
   if (editor === undefined) write(SPECIMEN_BUTTONS.join('  '), 1);
   else {
@@ -81,7 +82,7 @@ export function specimenSlide(
   for (const [index, pixels] of sizes.slice(firstSample).entries()) {
     if (y >= height) break;
     const rows = Math.ceil(pixels / 4);
-    write(`${pixels} px`, y++);
+    write(`${String(pixels)} px`, y++);
     if (plain) {
       write(text, y++);
     } else {
@@ -102,7 +103,7 @@ export function specimenSlide(
         ...(fg === undefined ? {} : { fg }),
         ...(bg === undefined ? {} : { bg }),
       });
-      surface.blit(line, margin, y);
+      surface.blit(renderSpecimenEffect(line, playback, ctx, bg), margin, y);
       y += rows;
     }
     y++;

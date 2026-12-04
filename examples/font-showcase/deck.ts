@@ -2,6 +2,7 @@ import type { FramePageUpdateResult } from '@flyingrobots/bijou-tui';
 import { googleFont, type GoogleFontFamily } from '../markdown-font/google-fonts.js';
 import { FontRasterizer } from '../markdown-font/font-rasterizer.js';
 import { updateControls, type ControlMessage, type SpecimenControls } from './controls.js';
+import { advanceSpecimenPlayback, type SpecimenEffect, type SpecimenPlayback } from './specimen-effects.js';
 import { prepareSpecimen, type SpecimenState } from './specimen.js';
 
 type SettledSpecimen = Exclude<SpecimenState, { kind: 'loading' }>;
@@ -11,9 +12,12 @@ export interface Deck {
   readonly pending?: string | undefined;
   readonly cache: ReadonlyMap<string, SettledSpecimen>;
   readonly controls: SpecimenControls;
+  readonly playback?: SpecimenPlayback | undefined;
 }
 
 export type Message = ControlMessage
+  | { readonly type: 'play-effect'; readonly effect: SpecimenEffect }
+  | { readonly type: 'effect-pulse'; readonly dt: number }
   | { readonly type: 'step'; readonly delta: number }
   | { readonly type: 'select'; readonly index: number }
   | { readonly type: 'loaded'; readonly key: string; readonly state: SettledSpecimen }
@@ -66,7 +70,7 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
   function activate(model: Deck, index: number): FramePageUpdateResult<Deck, Message> {
     const entry = catalog[index];
     return entry === undefined ? [model, []] : loadCurrent({
-      ...model, index, style: entry.style, controls: { ...model.controls, notice: undefined },
+      ...model, index, playback: undefined, style: entry.style, controls: { ...model.controls, notice: undefined },
     }, entry);
   }
   return {
@@ -76,6 +80,13 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
       if (entry === undefined) return [model, []];
       const key = specimenKey(entry, model.style);
       switch (msg.type) {
+        case 'play-effect':
+          return model.cache.get(key)?.kind === 'ready' && model.controls.editor === undefined
+            ? [{ ...model, playback: { effect: msg.effect, elapsed: 0 } }, []]
+            : [model, []];
+        case 'effect-pulse':
+          if (model.playback === undefined) return [model, []];
+          return [{ ...model, playback: advanceSpecimenPlayback(model.playback, msg.dt) }, []];
         case 'step':
           return activate(model, (model.index + msg.delta + catalog.length) % catalog.length);
         case 'select':
@@ -106,7 +117,7 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
         case 'style': {
           const style = changeStyle(entry, model.style, msg.change);
           if (style === undefined) return [{ ...model, controls: { ...model.controls, notice: 'This face is unavailable for the current family.' } }, []];
-          return loadCurrent({ ...model, style, controls: { ...model.controls, notice: undefined } }, entry);
+          return loadCurrent({ ...model, style, playback: undefined, controls: { ...model.controls, notice: undefined } }, entry);
         }
         case 'edit':
         case 'edit-key':
@@ -116,7 +127,7 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
           const current = model.cache.get(key);
           const sample = current?.kind === 'ready' ? current.specimen.sample : '';
           const controls = updateControls(model.controls, msg, sample);
-          return [controls === model.controls ? model : { ...model, controls }, []];
+          return [controls === model.controls ? model : { ...model, controls, playback: undefined }, []];
         }
       }
     },

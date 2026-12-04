@@ -13,6 +13,7 @@ Run `npm run fonts:app` from the repository root to browse the live Google Fonts
 - **C** edits the specimen color as a six-digit hex value. Clear the input and press **Enter** to use the theme color again.
 - **Ctrl+T** switches light and dark.
 - **F3** cycles theme families.
+- **1** sweeps the theme's gradient across the current specimens. **2** shrinks and restores the specimens in a center-out grid stagger. The toolbar buttons replay either effect, and both return to the regular specimen when finished.
 - **R** retries a font that could not be loaded.
 
 Open a particular specimen with `npm run fonts:app -- --font "Bungee Hairline"`. Print the catalog with `npm run --silent fonts:app -- --list`.
