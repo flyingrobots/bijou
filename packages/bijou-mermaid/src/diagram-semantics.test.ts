@@ -51,6 +51,17 @@ describe('terminal diagram relationships', () => {
     },
   );
 
+  it.each(['A->>B:', 'B-->>A:', 'B->>B:', 'Note over A,B:'])('retains complete long labels for %s', signal => {
+    const label = '1234567890123456789012345678901234567890';
+    const source = 'sequenceDiagram\n participant A\n participant B\n ' + signal + ' ' + label + '\n A->>B: Next';
+    for (const width of [42, 90]) {
+      const result = renderSequenceToSurface(source, { width });
+      expect(result.width).toBe(width);
+      expect(result.text.match(/[0-9]+/gu)?.join('')).toBe(label);
+      expect(result.text.indexOf('Next')).toBeGreaterThan(result.text.lastIndexOf('0'));
+    }
+  });
+
   it('shows a two-participant note without a message arrow', () => {
     const { text } = renderSequenceToSurface('sequenceDiagram\n participant A\n participant B\n Note over A,B: Shared');
     expect(text).toContain('Shared');
