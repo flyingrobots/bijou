@@ -18,3 +18,7 @@ Run `npm run fonts:app` from the repository root to browse the live Google Fonts
 Open a particular specimen with `npm run fonts:app -- --font "Bungee Hairline"`. Print the catalog with `npm run --silent fonts:app -- --list`.
 
 Specimens use a 16-pixel minimum. The smallest sizes add letter spacing to keep neighboring Braille strokes apart.
+
+## Text animation
+
+Run `npm run fonts:animate` to try SplitText with the bundled Space Grotesk font. Press **1** for characters, **2** for words, or **3** for lines. The sample reflows when the terminal resizes. See the [SplitText guide](../../docs/guides/split-text.md) for the API.

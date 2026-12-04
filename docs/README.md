@@ -86,6 +86,7 @@ The glossary and topic finder support practical lookup.
 - [V8 product witness replay](./releases/8.0.0/product-witness-replay.md)
 - [V8 stable acceptance packet](./releases/8.0.0/stable-acceptance.md)
 - [Framed app tutorial](./guides/framed-app-tutorial.md)
+- [Animate terminal text with SplitText](./guides/split-text.md)
 
 GitHub issues and milestones own current scope. Historical proposals in the book
 retain their original status. Linear migration still requires a connected team.

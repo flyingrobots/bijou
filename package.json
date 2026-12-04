@@ -18,6 +18,7 @@
     "mermaid": "node --import tsx packages/bijou-mermaid/examples/demo.ts",
     "mermaid:app": "node --import tsx packages/bijou-mermaid/examples/showcase.ts",
     "fonts:app": "node --import tsx examples/font-showcase/main.ts",
+    "fonts:animate": "node --import tsx examples/font-showcase/animate.ts",
     "markdown-font": "node --import tsx examples/markdown-font/main.ts",
     "counter": "node --import tsx examples/counter/main.ts",
     "fun": "node --import tsx examples/fun/main.ts",
