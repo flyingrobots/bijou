@@ -22,6 +22,7 @@
     "@flyingrobots/bijou": "8.0.0"
   },
   "devDependencies": {
+    "@flyingrobots/graft": "0.14.0",
     "@types/node": "^22.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

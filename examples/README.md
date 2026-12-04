@@ -132,7 +132,7 @@ See [docs](./docs/) for the first living-docs preview built from those shared st
 | Example | Component | Description |
 |---------|-----------|-------------|
 | [`markdown-font`](./markdown-font/) | `RasterFont`, `rasterTextSurface()` | Markdown reader with Google/local fonts, per-element sizes, theme-color animation, and text fallbacks |
-| [`mermaid:app`](../packages/bijou-mermaid/examples/) | `createFramedApp()`, Mermaid renderers | Diagram showcase with side-by-side Mermaid and TypeScript source. Use **m** and **t** to toggle the panels. |
+| [`mermaid:app`](../packages/bijou-mermaid/examples/) | `createFramedApp()`, Mermaid renderers | Diagram showcase with a numbered, syntax-highlighted TypeScript example beneath each diagram. Use **t** to toggle the listing and **↑** or **↓** to scroll. |
 | [`fonts:app`](./font-showcase/) | `createFramedApp()`, `rasterTextSurface()` | Google Fonts specimen deck with three sizes per family, newest first, and search by name |
 | [`counter`](./counter/) | `startApp()`, `App`, `Cmd` | Minimal counter — hello world of TEA |
 | [`spinner`](./spinner/) | `spinnerFrame()`, `tick()` | Indeterminate activity with phase transitions |

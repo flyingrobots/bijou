@@ -1,0 +1,27 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "24d71e87-09ab-4789-ab70-85c6375a8c3b",
+  "agent": "codex",
+  "task": "Render a Graft-highlighted TypeScript listing and center Mermaid slides with a listing toggle",
+  "bytesConsumed": 15626,
+  "filesRead": [
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/examples/showcase-code.ts",
+    "packages/bijou-mermaid/examples/showcase-layout.ts",
+    "packages/bijou-mermaid/src/showcase-layout.test.ts"
+  ],
+  "filesModified": [
+    "examples/README.md",
+    "package-lock.json",
+    "packages/bijou-mermaid/package.json",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/examples/showcase-code.ts",
+    "packages/bijou-mermaid/examples/showcase-layout.ts",
+    "packages/bijou-mermaid/src/showcase-layout.test.ts",
+    "packages/bijou-mermaid/examples/showcase-sources.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    ".graft/receipts/mermaid-graft-centered-code.json"
+  ],
+  "tripwires": [],
+  "validation": "Fourteen focused tests, workspace lint, focused ESLint, and example typechecking passed."
+}

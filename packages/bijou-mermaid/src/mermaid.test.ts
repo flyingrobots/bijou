@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BIJOU_LIGHT, themeContrastRatio } from '@flyingrobots/bijou';
+import { chalkStyle } from '@flyingrobots/bijou-node';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import { SURVEY_SHELL_THEMES } from '../examples/survey-themes.js';
 import { DEMOS_A } from '../examples/demo-samples-a.js';
-import { showcaseSources } from '../examples/showcase-sources.js';
+import { showcaseCode } from '../examples/showcase-code.js';
 import { showcaseHeading } from '../examples/showcase-heading.js';
 import {
   renderAgentflowToSurface,
@@ -43,19 +44,20 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect([0, 1, 2].map((x) => plain.get(x, 0).char).join('')).toBe('PIE');
   });
 
-  it('places the matching Mermaid and TypeScript sources side by side', () => {
-    const ctx = createTestContext();
+  it('shows the matching TypeScript with themed syntax and muted line numbers', () => {
+    const ctx = createTestContext({ style: chalkStyle({ level: 3 }) });
     const demo = DEMOS_A.find(({ name }) => name === 'venn');
     if (demo === undefined) throw new Error('Expected the Venn showcase demo.');
-    const source = showcaseSources(demo, true, true, 120, ctx);
+    const source = showcaseCode(demo.typescript, 120, ctx);
     const row = (y: number) => source.getRow(y).map(({ char }) => char).join('');
-    const right = Array.from({ length: source.height }, (_, y) => row(y).slice(62)).join('\n');
-    expect(row(0).slice(0, 58)).toContain('Mermaid Source');
-    expect(row(0).slice(62)).toContain('TypeScript API');
-    expect(row(1).slice(0, 58)).toContain('venn-beta');
-    expect(right).toContain('renderVennToSurface');
-    expect(right).toContain('width: 60');
-    expect(right).toContain('height: 20');
+    const listing = Array.from({ length: source.height }, (_, y) => row(y)).join('\n');
+    expect(row(0).startsWith(' 1  import')).toBe(true);
+    expect(source.get(1, 0).fg).toBe(ctx.semantic('muted').hex);
+    expect(source.get(4, 0).fg).toBe(ctx.semantic('accent').hex);
+    expect(source.get(11, 1).fg).toBe(ctx.semantic('success').hex);
+    expect(listing).toContain('renderVennToSurface');
+    expect(listing).toContain('width: 60');
+    expect(listing).toContain('height: 20');
     expect(demo.render(ctx).surface.width).toBe(60);
   });
 

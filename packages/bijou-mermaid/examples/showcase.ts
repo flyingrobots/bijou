@@ -1,7 +1,6 @@
 import {
   BIJOU_DARK,
   cloneContextWithTheme,
-  createSurface,
   parseAnsiToSurface,
   renameRuleAuthoredTheme,
   type BijouContext,
@@ -19,7 +18,8 @@ import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/doc
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
 import { showcaseHeading } from './showcase-heading.js';
-import { showcaseSources } from './showcase-sources.js';
+import { showcaseCode } from './showcase-code.js';
+import { showcaseLayout } from './showcase-layout.js';
 import { SURVEY_SHELL_THEMES } from './survey-themes.js';
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
@@ -28,16 +28,14 @@ const previewTheme = renameRuleAuthoredTheme(DOGFOOD_LIGHT_THEME, 'mermaid-dark-
 interface ShowcaseModel {
   index: number;
   modeIndex: number;
-  openMermaid: boolean;
-  openTs: boolean;
+  showCode: boolean;
   scroll: number;
 }
 type ShowcaseMsg =
   | { type: 'step'; delta: number }
   | { type: 'mode'; index: number }
   | { type: 'jump'; index: number }
-  | { type: 'toggle-mermaid' }
-  | { type: 'toggle-ts' }
+  | { type: 'toggle-code' }
   | { type: 'scroll'; delta: number };
 const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('right', 'Next diagram', { type: 'step', delta: 1 })
@@ -47,8 +45,7 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('left', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('h', 'Previous diagram', { type: 'step', delta: -1 })
   .bind('p', 'Previous diagram', { type: 'step', delta: -1 })
-  .bind('m', 'Toggle Mermaid accordion', { type: 'toggle-mermaid' })
-  .bind('t', 'Toggle TypeScript accordion', { type: 'toggle-ts' })
+  .bind('t', 'Toggle TypeScript listing', { type: 'toggle-code' })
   .bind('down', 'Scroll down', { type: 'scroll', delta: 2 })
   .bind('j', 'Scroll down', { type: 'scroll', delta: 2 })
   .bind('up', 'Scroll up', { type: 'scroll', delta: -2 })
@@ -77,28 +74,15 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
       }
     }
   }
-  const accSurf = showcaseSources(entry, model.openMermaid, model.openTs, Math.max(1, width - 4), themedCtx);
-
-  const heading = showcaseHeading(entry.name, width, height, themedCtx);
-  const diagramY = heading.height + 1;
-  const totalH = Math.max(height, diagramY + diagSurf.height + 2 + accSurf.height + 1);
-  const full = createSurface(Math.max(1, width), totalH);
-  full.blit(heading, Math.max(0, Math.floor((width - heading.width) / 2)), 0);
-  const diagX = Math.max(0, Math.floor((width - diagSurf.width) / 2));
-  full.blit(diagSurf, diagX, diagramY);
-  const accX = Math.max(2, Math.floor((width - accSurf.width) / 2));
-  full.blit(accSurf, accX, diagramY + diagSurf.height + 1);
-  const maxScroll = Math.max(0, totalH - height);
-  const offset = Math.min(model.scroll, maxScroll);
-  const view = createSurface(Math.max(1, width), Math.max(1, height));
-  view.blit(full, 0, 0, 0, offset, width, height);
-  return view;
+  const sections = [showcaseHeading(entry.name, width, height, themedCtx), diagSurf];
+  if (model.showCode) sections.push(showcaseCode(entry.typescript, Math.max(1, width - 4), themedCtx));
+  return showcaseLayout(sections, width, height, model.scroll);
 }
 
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   id: 'mermaid',
   title: 'Mermaid',
-  init: () => [{ index: lightPreview ? DEMOS.findIndex((entry) => entry.name === 'pie') : 0, modeIndex: 0, openMermaid: true, openTs: true, scroll: 0 }, []],
+  init: () => [{ index: lightPreview ? DEMOS.findIndex((entry) => entry.name === 'pie') : 0, modeIndex: 0, showCode: true, scroll: 0 }, []],
   keyMap,
   searchTitle: 'Diagrams',
   searchItems: () =>
@@ -108,8 +92,7 @@ const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
     if (msg.type === 'step') return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length, scroll: 0 }, []];
     if (msg.type === 'mode') return [{ ...model, modeIndex: msg.index }, []];
     if (msg.type === 'jump') return [{ ...model, index: msg.index, scroll: 0 }, []];
-    if (msg.type === 'toggle-mermaid') return [{ ...model, openMermaid: !model.openMermaid }, []];
-    if (msg.type === 'toggle-ts') return [{ ...model, openTs: !model.openTs }, []];
+    if (msg.type === 'toggle-code') return [{ ...model, showCode: !model.showCode, scroll: 0 }, []];
     if (msg.type === 'scroll') return [{ ...model, scroll: Math.max(0, model.scroll + msg.delta) }, []];
     return [model, []];
   },
@@ -122,7 +105,7 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   initialRows: baseCtx.runtime.rows,
   keyPriority: 'page-first',
   enableCommandPalette: true,
-  helpLineSource: () => '←/→: slide • m/t: source • 1–4: output • Ctrl+T: light/dark • F3: theme • F2: settings • q: quit',
+  helpLineSource: () => '←/→: slide • ↑/↓: scroll • t: code • 1–4: output • Ctrl+T: light/dark • F3: theme • F2: settings • q: quit',
   enableShellThemeFamilyCycle: true,
   shellThemes: [...DOGFOOD_SHELL_THEMES, {
     id: 'dark-on-light', label: 'Dark chart',
