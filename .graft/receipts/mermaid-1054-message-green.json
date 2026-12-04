@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): wrap sequence labels within their lanes",
+  "bytesConsumed": 39600,
+  "filesRead": [
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/sequence-layout.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/sequence-layout.ts",
+    ".graft/receipts/mermaid-1054-message-green.json"
+  ],
+  "tripwires": [],
+  "validation": "94 focused tests passed, including four long labels at two widths. All 33 bundled demos have byte-identical output to the preceding candidate. Package ESLint, workspace lint and test typecheck passed."
+}
