@@ -1,5 +1,5 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import type { CEdge } from './vendor/pele/layout/compound.js';
+import type { RoutedEdge } from './graph-layout-edges.js';
 import { junctionChar, rasterizeOrthoRoute } from './ortho-route.js';
 import { writeSurfaceText } from './surface-draw.js';
 import type { GenericEdge } from './generic-graph-render.js';
@@ -9,17 +9,14 @@ export function drawGraphEdges(
   surface: Surface,
   width: number,
   height: number,
-  cedges: CEdge[],
-  drawnEdges: readonly GenericEdge[],
+  edges: readonly RoutedEdge<GenericEdge>[],
   pal: MermaidPalette,
 ): void {
   const solidGrid = new Uint8Array(width * height);
   const dashedGrid = new Uint8Array(width * height);
-  const arrows: Array<{ c: number; r: number; glyph: string }> = [];
+  const arrows: { c: number; r: number; glyph: string }[] = [];
 
-  for (let i = 0; i < cedges.length; i++) {
-    const ce = cedges[i]!;
-    const edge = drawnEdges[i]!;
+  for (const { edge, layout: ce } of edges) {
     if (edge.invisible || ce.route.length < 6) continue;
     const grid = edge.dashed ? dashedGrid : solidGrid;
     const { startDir, startPt, endDir, endPt } = rasterizeOrthoRoute(grid, width, height, ce.route);
@@ -36,8 +33,8 @@ export function drawGraphEdges(
 
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
-      const sm = solidGrid[r * width + c]!;
-      const dm = dashedGrid[r * width + c]!;
+      const sm = solidGrid[r * width + c] ?? 0;
+      const dm = dashedGrid[r * width + c] ?? 0;
       if (sm !== 0) surface.set(c, r, { char: junctionChar(sm, false), fg: pal.edge });
       else if (dm !== 0) surface.set(c, r, { char: junctionChar(dm, true), fg: pal.edge });
     }
@@ -47,9 +44,7 @@ export function drawGraphEdges(
       surface.set(a.c, a.r, { char: a.glyph, fg: pal.edge, modifiers: ['bold'] });
     }
   }
-  for (let i = 0; i < cedges.length; i++) {
-    const ce = cedges[i]!;
-    const edge = drawnEdges[i]!;
+  for (const { edge, layout: ce } of edges) {
     if (edge.invisible || !edge.label) continue;
     const text = ` ${edge.label} `;
     writeSurfaceText(surface, Math.round(ce.labelX - graphemeWidth(text) / 2), Math.round(ce.labelY), text, pal.title);

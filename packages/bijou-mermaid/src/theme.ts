@@ -53,6 +53,10 @@ export function resolveMermaidPalette(ctx?: BijouContext): MermaidPalette {
   };
 }
 
+export function seriesColor(palette: MermaidPalette, index: number): string {
+  return palette.series[index % palette.series.length] ?? palette.accent;
+}
+
 export function formatSurfaceForOptions(
   surface: Surface,
   options: BijouRenderOptions = {},

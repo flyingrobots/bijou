@@ -16,7 +16,7 @@ import {
   type GraphTerminalResult,
 } from './generic-graph-render.js';
 import { renderMermaidToSurface } from './terminal-render.js';
-import { resolveMermaidPalette } from './theme.js';
+import { seriesColor, resolveMermaidPalette } from './theme.js';
 
 function prep(source: string) {
   const pre = preprocess(source);
@@ -55,7 +55,7 @@ export function renderAgentflowToSurface(source: string, options: GraphTerminalO
     {
       title: db.title,
       dir: direction(db.direction),
-      nodes: g.nodes.map((n) => ({ id: n.id, lines: [n.label || n.id], isGroup: n.isGroup, parentId: n.parentId, rounded: true })),
+      nodes: g.nodes.map((n) => ({ id: n.id, lines: [n.label?.length ? n.label : n.id], isGroup: n.isGroup, parentId: n.parentId, rounded: true })),
       edges: g.edges.map((e) => ({ start: e.start, end: e.end, label: e.label })),
     },
     { ...options, rankSep: options.rankSep ?? 6 },
@@ -70,7 +70,7 @@ export function renderUsecaseToSurface(source: string, options: GraphTerminalOpt
     {
       title: model.title,
       dir: 'LR',
-      nodes: g.nodes.map((n) => ({ id: n.id, lines: [n.label || n.id], isGroup: n.isGroup, parentId: n.parentId, rounded: n.shape === 'usecaseEllipse' })),
+      nodes: g.nodes.map((n) => ({ id: n.id, lines: [n.label.length ? n.label : n.id], isGroup: n.isGroup, parentId: n.parentId, rounded: n.shape === 'usecaseEllipse' })),
       edges: g.edges.map((e) => ({ start: e.start, end: e.end, label: e.label, dashed: e.pattern === 'dotted' })),
     },
     options,
@@ -82,9 +82,9 @@ export function renderEventModelingToSurface(source: string, options: GraphTermi
   const pal = resolveMermaidPalette(options.ctx);
   const model = buildEventModel(parseEventModel(encoded), pre.title);
   const colorMap: Record<string, string> = {
-    command: pal.series[0]!,
-    event: pal.series[3]!,
-    readmodel: pal.series[2]!,
+    command: seriesColor(pal, 0),
+    event: seriesColor(pal, 3),
+    readmodel: seriesColor(pal, 2),
   };
   return renderGenericGraphToSurface(
     {

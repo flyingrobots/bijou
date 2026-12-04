@@ -6,7 +6,7 @@ import { parseWardley } from './vendor/pele/diagrams/wardley/parser.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 
 export function renderWardleyToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
@@ -46,7 +46,7 @@ export function renderWardleyToSurface(source: string, options: ChartTerminalOpt
   braille.paintTo(surface, gx + 1, gy + 1);
   model.nodes.forEach((n, i) => {
     const [cx, cy] = toCell(n.x, n.y);
-    const color = pal.series[i % pal.series.length]!;
+    const color = seriesColor(pal, i);
     surface.set(gx + 1 + cx, gy + 1 + cy, { char: '◉', fg: color, modifiers: ['bold'] });
     writeSurfaceText(surface, gx + 3 + cx, gy + 1 + cy, n.label, color);
   });
@@ -70,11 +70,11 @@ export function renderCynefinToSurface(source: string, options: ChartTerminalOpt
 
   const hw = Math.floor(w / 2);
   const hh = Math.floor(h / 2);
-  const quads: Array<{ name: 'complex' | 'complicated' | 'chaotic' | 'clear'; x: number; y: number; color: string }> = [
-    { name: 'complex', x: 0, y: titleOffset, color: pal.series[4]! },
-    { name: 'complicated', x: hw, y: titleOffset, color: pal.series[0]! },
-    { name: 'chaotic', x: 0, y: titleOffset + hh, color: pal.series[1]! },
-    { name: 'clear', x: hw, y: titleOffset + hh, color: pal.series[2]! },
+  const quads: { name: 'complex' | 'complicated' | 'chaotic' | 'clear'; x: number; y: number; color: string }[] = [
+    { name: 'complex', x: 0, y: titleOffset, color: seriesColor(pal, 4) },
+    { name: 'complicated', x: hw, y: titleOffset, color: seriesColor(pal, 0) },
+    { name: 'chaotic', x: 0, y: titleOffset + hh, color: seriesColor(pal, 1) },
+    { name: 'clear', x: hw, y: titleOffset + hh, color: seriesColor(pal, 2) },
   ];
   for (const q of quads) {
     drawSurfaceBox(surface, q.x, q.y, hw, hh, { fg: q.color });

@@ -5,7 +5,7 @@ import { parseSankey, prepareTextForParsing } from './vendor/pele/diagrams/sanke
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 
 export function renderSankeyToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
@@ -17,7 +17,7 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
 
   const depth = new Map<string, number>();
   for (const n of db.nodes) depth.set(n.id, 0);
-  for (let pass = 0; pass < db.nodes.length; pass++) {
+  for (let remaining = db.nodes.length; remaining > 0; remaining--) {
     for (const l of db.links) {
       const d = (depth.get(l.source.id) ?? 0) + 1;
       if (d > (depth.get(l.target.id) ?? 0)) depth.set(l.target.id, d);
@@ -55,7 +55,7 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
     let curY = 1;
     list.forEach((n, i) => {
       const nh = Math.max(2, Math.round((flowOf(n.id) / colTotal) * availH));
-      const color = pal.series[(c * 3 + i) % pal.series.length]!;
+      const color = seriesColor(pal, c * 3 + i);
       nodePos.set(n.id, { x: 1 + Math.floor(c * colStep), y: curY, h: nh, color, outOff: 0, inOff: 0 });
       curY += nh + 1;
     });

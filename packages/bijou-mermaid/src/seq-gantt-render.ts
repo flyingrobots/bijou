@@ -7,7 +7,7 @@ import { LINETYPE, PLACEMENT } from './vendor/pele/diagrams/sequence/types.js';
 import { SeqDb } from './vendor/pele/diagrams/sequence/db.js';
 import { parseSequence } from './vendor/pele/diagrams/sequence/parser.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
 const dottedSignals = new Set<number>([
   LINETYPE.DOTTED, LINETYPE.DOTTED_CROSS, LINETYPE.DOTTED_OPEN, LINETYPE.DOTTED_POINT,
@@ -52,7 +52,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
     const bx = 1 + i * step;
     const cx = bx + Math.floor(actorColW / 2);
     actorX.set(a.name, cx);
-    const color = pal.series[i % pal.series.length]!;
+    const color = seriesColor(pal, i);
     for (let r = titleOffset + 3; r < height - 3; r++) surface.set(cx, r, { char: '│', fg: pal.muted });
     const label = decodeEntities(a.description).slice(0, actorColW - 2);
     const tx = bx + Math.max(1, Math.floor((actorColW - graphemeWidth(label)) / 2));
@@ -78,7 +78,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
       return;
     }
     const lineChar = dottedSignals.has(m.type ?? LINETYPE.SOLID) ? '┄' : '─';
-    const color = pal.series[idx % pal.series.length]!;
+    const color = seriesColor(pal, idx);
     if (x1 === x2) {
       writeSurfaceText(surface, x1 + 1, row, `╮ ${text}`, color);
       writeSurfaceText(surface, x1, row + 1, '◀╯', color);
@@ -101,12 +101,13 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   parseGantt(encodeEntities(pre.text) + '\n', db);
   const pal = resolveMermaidPalette(options.ctx);
 
-  const tasks = db.getTasks().filter((t) => t.startTime && t.endTime);
+  const tasks = db.getTasks().flatMap(t => t.startTime && t.endTime
+    ? [{ ...t, startTime: t.startTime, endTime: t.endTime }] : []);
   let minT = Infinity;
   let maxT = -Infinity;
   for (const t of tasks) {
-    minT = Math.min(minT, t.startTime!.getTime());
-    maxT = Math.max(maxT, t.endTime!.getTime());
+    minT = Math.min(minT, t.startTime.getTime());
+    maxT = Math.max(maxT, t.endTime.getTime());
   }
   if (!Number.isFinite(minT) || maxT <= minT) {
     minT = 0;
@@ -123,11 +124,11 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
 
   tasks.forEach((t, i) => {
     const r = titleOffset + i * 2;
-    const color = t.crit ? pal.series[1]! : t.done ? pal.muted : t.active ? pal.edge : pal.series[i % pal.series.length]!;
+    const color = t.crit ? seriesColor(pal, 1) : t.done ? pal.muted : t.active ? pal.edge : seriesColor(pal, i);
     writeSurfaceText(surface, 1, r, t.task.slice(0, labelW - 2), pal.fg);
     surface.set(labelW - 1, r, { char: '│', fg: pal.muted });
-    const x0 = labelW + Math.round(((t.startTime!.getTime() - minT) / (maxT - minT)) * (barAreaW - 2));
-    const x1 = Math.max(x0 + 1, labelW + Math.round(((t.endTime!.getTime() - minT) / (maxT - minT)) * (barAreaW - 2)));
+    const x0 = labelW + Math.round(((t.startTime.getTime() - minT) / (maxT - minT)) * (barAreaW - 2));
+    const x1 = Math.max(x0 + 1, labelW + Math.round(((t.endTime.getTime() - minT) / (maxT - minT)) * (barAreaW - 2)));
     const glyph = t.milestone ? '◆' : t.done ? '▒' : '█';
     for (let c = x0; c <= x1; c++) surface.set(c, r, { char: glyph, fg: color });
   });

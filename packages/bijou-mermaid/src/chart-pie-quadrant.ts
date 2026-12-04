@@ -6,7 +6,7 @@ import { QuadrantDb } from './vendor/pele/diagrams/quadrant/db.js';
 import { parseQuadrant } from './vendor/pele/diagrams/quadrant/parser.js';
 import { BrailleCanvas } from './braille.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
 export interface ChartTerminalOptions extends BijouRenderOptions {
   width?: number;
@@ -39,11 +39,11 @@ export function renderPieToSurface(source: string, options: ChartTerminalOptions
   const cy = braille.pxH / 2;
   const r = Math.min(cx, cy) - 2;
 
-  const slices: Array<{ start: number; end: number; color: string }> = [];
+  const slices: { start: number; end: number; color: string }[] = [];
   let angle = -Math.PI / 2;
   entries.forEach(([, val], i) => {
     const sweep = (val / total) * Math.PI * 2;
-    slices.push({ start: angle, end: angle + sweep, color: pal.series[i % pal.series.length]! });
+    slices.push({ start: angle, end: angle + sweep, color: seriesColor(pal, i) });
     angle += sweep;
   });
 
@@ -66,7 +66,7 @@ export function renderPieToSurface(source: string, options: ChartTerminalOptions
     const row = titleOffset + 1 + i;
     if (row >= surface.height) return;
     const pct = ((val / total) * 100).toFixed(1);
-    writeSurfaceText(surface, legendX, row, `■ ${label} (${pct}%)`, pal.series[i % pal.series.length]!, undefined, ['bold']);
+    writeSurfaceText(surface, legendX, row, `■ ${label} (${pct}%)`, seriesColor(pal, i), undefined, ['bold']);
   });
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
@@ -96,15 +96,16 @@ export function renderQuadrantToSurface(source: string, options: ChartTerminalOp
   for (let r = gy + 1; r < gy + gh - 1; r++) surface.set(mx, r, { char: '┆', fg: pal.muted });
   surface.set(mx, my, { char: '┼', fg: pal.border });
 
-  const qPos: Array<[number, number]> = [[mx + 2, gy + 1], [gx + 2, gy + 1], [gx + 2, my + 1], [mx + 2, my + 1]];
+  const qPos: [number, number][] = [[mx + 2, gy + 1], [gx + 2, gy + 1], [gx + 2, my + 1], [mx + 2, my + 1]];
   db.quadrants.forEach((q, idx) => {
-    if (q) writeSurfaceText(surface, qPos[idx]![0], qPos[idx]![1], q.text, pal.muted, undefined, ['dim']);
+    const position = qPos[idx];
+    if (q && position) writeSurfaceText(surface, position[0], position[1], q.text, pal.muted, undefined, ['dim']);
   });
 
   db.points.forEach((pt, idx) => {
     const px = gx + 1 + Math.round(pt.x * (gw - 3));
     const py = gy + gh - 2 - Math.round(pt.y * (gh - 3));
-    const color = pal.series[idx % pal.series.length]!;
+    const color = seriesColor(pal, idx);
     surface.set(px, py, { char: '●', fg: color, modifiers: ['bold'] });
     writeSurfaceText(surface, px + 2, py, pt.text.text, color);
   });

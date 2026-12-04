@@ -13,7 +13,7 @@ export class BrailleCanvas {
   readonly pxW: number;
   readonly pxH: number;
   private readonly dots: Uint8Array;
-  private readonly colors: Array<string | undefined>;
+  private readonly colors: (string | undefined)[];
 
   constructor(cellW: number, cellH: number) {
     this.cellW = Math.max(1, Math.ceil(cellW));
@@ -31,7 +31,8 @@ export class BrailleCanvas {
     const cx = ix >> 1;
     const cy = iy >> 2;
     const idx = cy * this.cellW + cx;
-    this.dots[idx]! |= BRAILLE_DOTS[iy & 3]![ix & 1]!;
+    const dot = BRAILLE_DOTS[iy & 3]?.[ix & 1] ?? 0;
+    this.dots[idx] = (this.dots[idx] ?? 0) | dot;
     if (color !== undefined) this.colors[idx] = color;
   }
 
@@ -71,7 +72,7 @@ export class BrailleCanvas {
   paintTo(surface: Surface, ox = 0, oy = 0): void {
     for (let r = 0; r < this.cellH; r++) {
       for (let c = 0; c < this.cellW; c++) {
-        const d = this.dots[r * this.cellW + c]!;
+        const d = this.dots[r * this.cellW + c] ?? 0;
         if (d !== 0) {
           const prev = surface.get(ox + c, oy + r);
           const bg = prev.char === '█' ? prev.fg : prev.bg;

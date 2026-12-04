@@ -10,7 +10,7 @@ import { parsePacket } from './vendor/pele/diagrams/packet/parser.js';
 import { parseRailroad } from './vendor/pele/diagrams/railroad/db.js';
 import type { RailroadNode } from './vendor/pele/diagrams/railroad/types.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 import type { TreeBoardOptions, TreeBoardResult } from './tree-kanban-render.js';
 
 export function renderPacketToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
@@ -31,7 +31,7 @@ export function renderPacketToSurface(source: string, options: TreeBoardOptions 
     let col = 1;
     row.forEach((blk, bi) => {
       const bw = (blk.end - blk.start + 1) * cellPerBit + 1;
-      const color = pal.series[(ri + bi) % pal.series.length]!;
+      const color = seriesColor(pal, ri + bi);
       drawSurfaceBox(surface, col, ry, bw, 3, { fg: color });
       const lbl = blk.label.slice(0, Math.max(0, bw - 2));
       writeSurfaceText(surface, col + Math.max(1, Math.floor((bw - graphemeWidth(lbl)) / 2)), ry + 1, lbl, color, undefined, ['bold']);
@@ -54,9 +54,9 @@ export function renderRailroadToSurface(source: string, options: TreeBoardOption
     if (node.type === 'sequence') return node.elements.map(fmt).join(' ── ');
     if (node.type === 'choice') return `{ ${node.alternatives.map(fmt).join(' | ')} }`;
     if (node.type === 'optional') return `[ ${fmt(node.element)} ]?`;
-    const bounds = node.max === node.min ? `{${node.min}}`
-      : Number.isFinite(node.max) ? `{${node.min},${node.max}}`
-      : node.min === 0 ? '*' : node.min === 1 ? '+' : `{${node.min},}`;
+    const bounds = node.max === node.min ? `{${String(node.min)}}`
+      : Number.isFinite(node.max) ? `{${String(node.min)},${String(node.max)}}`
+      : node.min === 0 ? '*' : node.min === 1 ? '+' : `{${String(node.min)},}`;
     return `(${fmt(node.element)})${bounds}`;
   };
 
@@ -65,7 +65,7 @@ export function renderRailroadToSurface(source: string, options: TreeBoardOption
   const titleOffset = db.title ? 2 : 0;
   const surface = makeSurface(width, titleOffset + lines.length * 2 + 1);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
-  lines.forEach((l, i) => writeSurfaceText(surface, 1, titleOffset + i * 2, l, pal.series[i % pal.series.length]));
+  lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i * 2, l, seriesColor(pal, i)); });
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }
@@ -105,8 +105,8 @@ export function renderIshikawaToSurface(source: string, options: TreeBoardOption
       writeSurfaceText(surface, Math.max(1, x - 16), up ? spineY - 2 - si * 2 : spineY + 2 + si * 2, `─ ${sub.text.slice(0, 12)}`, pal.fg);
     });
   };
-  topCats.forEach((c, i) => drawBone(c, 16 + i * colStep, true, pal.series[i % pal.series.length]!));
-  botCats.forEach((c, i) => drawBone(c, 16 + i * colStep, false, pal.series[(i + 3) % pal.series.length]!));
+  topCats.forEach((c, i) => { drawBone(c, 16 + i * colStep, true, seriesColor(pal, i)); });
+  botCats.forEach((c, i) => { drawBone(c, 16 + i * colStep, false, seriesColor(pal, i + 3)); });
 
   return { surface, text: formatSurfaceForOptions(surface, options), width, height };
 }
@@ -122,6 +122,6 @@ export function renderInfoToSurface(source: string, options: TreeBoardOptions = 
   const surface = makeSurface(w, h);
   drawSurfaceBox(surface, 0, 0, w, h, { fg: pal.accent, rounded: true });
   writeSurfaceText(surface, 2, 1, title, pal.title, undefined, ['bold']);
-  lines.forEach((l, i) => writeSurfaceText(surface, 2, 2 + i, l, pal.fg));
+  lines.forEach((l, i) => { writeSurfaceText(surface, 2, 2 + i, l, pal.fg); });
   return { surface, text: formatSurfaceForOptions(surface, options), width: w, height: h };
 }

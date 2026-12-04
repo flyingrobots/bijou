@@ -6,7 +6,7 @@ import { MindmapDb, type MindmapNode } from './vendor/pele/diagrams/mindmap/db.j
 import { parseMindmap } from './vendor/pele/diagrams/mindmap/parser.js';
 import { buildTreeView, readTreeView, type TreeNode } from './vendor/pele/diagrams/treeview/model.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
 export interface TreeBoardOptions extends BijouRenderOptions {
   width?: number;
@@ -26,14 +26,14 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
   parseMindmap(encodeEntities(pre.text) + '\n', db);
   const pal = resolveMermaidPalette(options.ctx);
 
-  const lines: Array<{ text: string; color: string; bold?: boolean }> = [];
+  const lines: { text: string; color: string; bold?: boolean }[] = [];
   const root = db.nodes[0];
   function walk(node: MindmapNode, prefix: string, isLast: boolean, isRoot: boolean): void {
-    const color = isRoot ? pal.title : pal.series[(node.section ?? 0) % pal.series.length]!;
+    const color = isRoot ? pal.title : seriesColor(pal, node.section ?? 0);
     const branch = isRoot ? '◉ ' : isLast ? '╰─ ' : '├─ ';
     lines.push({ text: prefix + branch + node.descr, color, bold: isRoot });
     const nextPrefix = isRoot ? '  ' : prefix + (isLast ? '   ' : '│  ');
-    node.children.forEach((child, i) => walk(child, nextPrefix, i === node.children.length - 1, false));
+    node.children.forEach((child, i) => { walk(child, nextPrefix, i === node.children.length - 1, false); });
   }
   if (root) walk(root, '', true, true);
 
@@ -41,7 +41,7 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
   const titleOffset = db.title ? 2 : 0;
   const surface = makeSurface(width, titleOffset + lines.length + 2);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
-  lines.forEach((l, i) => writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color, undefined, l.bold ? ['bold'] : undefined));
+  lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color, undefined, l.bold ? ['bold'] : undefined); });
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }
@@ -51,22 +51,22 @@ export function renderTreeViewToSurface(source: string, options: TreeBoardOption
   const model = buildTreeView(readTreeView(pre.text), pre.title);
   const pal = resolveMermaidPalette(options.ctx);
 
-  const lines: Array<{ text: string; color: string }> = [];
+  const lines: { text: string; color: string }[] = [];
   function walk(node: TreeNode, prefix: string, isLast: boolean): void {
     const icon = node.nodeType === 'directory' ? '📁 ' : '📄 ';
     const color = node.nodeType === 'directory' ? pal.accent : pal.fg;
     const branch = isLast ? '└── ' : '├── ';
     lines.push({ text: prefix + branch + icon + node.name, color });
     const nextPrefix = prefix + (isLast ? '    ' : '│   ');
-    node.children.forEach((c, i) => walk(c, nextPrefix, i === node.children.length - 1));
+    node.children.forEach((c, i) => { walk(c, nextPrefix, i === node.children.length - 1); });
   }
-  model.root.children.forEach((c, i) => walk(c, '', i === model.root.children.length - 1));
+  model.root.children.forEach((c, i) => { walk(c, '', i === model.root.children.length - 1); });
 
   const width = Math.max(40, lines.reduce((m, l) => Math.max(m, graphemeWidth(l.text) + 4), 0));
   const titleOffset = model.title ? 2 : 0;
   const surface = makeSurface(width, titleOffset + lines.length + 1);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
-  lines.forEach((l, i) => writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color));
+  lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color); });
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }
@@ -89,13 +89,13 @@ export function renderKanbanToSurface(source: string, options: TreeBoardOptions 
 
   db.sections.forEach((sec, si) => {
     const x = si * (colW + gap);
-    const color = pal.series[si % pal.series.length]!;
+    const color = seriesColor(pal, si);
     drawSurfaceBox(surface, x, titleOffset, colW, height - titleOffset, { fg: color, dashed: true });
     writeSurfaceText(surface, x + 2, titleOffset + 1, sec.label.slice(0, colW - 4), color, undefined, ['bold']);
     sec.items.forEach((item, ii) => {
       const cy = titleOffset + 3 + ii * 4;
       drawSurfaceBox(surface, x + 1, cy, colW - 2, 3, { fg: pal.fg, rounded: true });
-      const tag = item.priority ? `[${item.priority[0]}] ` : '';
+      const tag = item.priority ? `[${item.priority.charAt(0)}] ` : '';
       writeSurfaceText(surface, x + 2, cy + 1, (tag + item.label).slice(0, colW - 4), pal.fg);
     });
   });

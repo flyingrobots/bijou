@@ -7,7 +7,7 @@ import { TimelineDb } from './vendor/pele/diagrams/timeline/db.js';
 import { parseTimeline } from './vendor/pele/diagrams/timeline/parser.js';
 import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 
 export function renderTimelineToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
   const pre = preprocess(source);
@@ -29,7 +29,7 @@ export function renderTimelineToSurface(source: string, options: LaneTerminalOpt
   for (let c = 1; c < width - 1; c++) surface.set(c, spineY, { char: '─', fg: pal.border });
   periods.forEach((p, i) => {
     const cx = 1 + i * colW;
-    const color = pal.series[i % pal.series.length]!;
+    const color = seriesColor(pal, i);
     writeSurfaceText(surface, cx, titleOffset, p.text.slice(0, colW - 2), color, undefined, ['bold']);
     surface.set(cx + 2, spineY, { char: '●', fg: color, modifiers: ['bold'] });
     p.events.forEach((ev, ei) => {
@@ -58,7 +58,7 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
 
   tasks.forEach((t, i) => {
     const r = titleOffset + i * 2;
-    const color = t.score >= 4 ? pal.edge : t.score >= 3 ? pal.title : pal.series[1]!;
+    const color = t.score >= 4 ? pal.edge : t.score >= 3 ? pal.title : seriesColor(pal, 1);
     writeSurfaceText(surface, 1, r, `${t.section}: `.slice(0, 14), pal.muted);
     writeSurfaceText(surface, 16, r, t.task.slice(0, 26), pal.fg);
     const bar = '★'.repeat(Math.max(0, Math.min(5, t.score))) + '☆'.repeat(Math.max(0, 5 - t.score));
@@ -88,15 +88,17 @@ export function renderGitGraphToSurface(source: string, options: LaneTerminalOpt
   lanes.forEach((name, i) => {
     const y = titleOffset + 1 + i * laneStep;
     laneY.set(name, y);
-    writeSurfaceText(surface, 1, y, name.slice(0, leftPad - 2), pal.series[i % pal.series.length], undefined, ['bold']);
+    writeSurfaceText(surface, 1, y, name.slice(0, leftPad - 2), seriesColor(pal, i), undefined, ['bold']);
   });
 
   const commitPos = new Map<string, [number, number]>();
   commits.forEach((c, i) => commitPos.set(c.id, [leftPad + i * colStep + 2, laneY.get(c.branch) ?? titleOffset + 1]));
 
   for (const c of commits) {
-    const [x2, y2] = commitPos.get(c.id)!;
-    const color = pal.series[Math.max(0, lanes.indexOf(c.branch)) % pal.series.length]!;
+    const position = commitPos.get(c.id);
+    if (!position) continue;
+    const [x2, y2] = position;
+    const color = seriesColor(pal, Math.max(0, lanes.indexOf(c.branch)));
     for (const pid of c.parents) {
       const p = commitPos.get(pid);
       if (!p) continue;
@@ -111,11 +113,13 @@ export function renderGitGraphToSurface(source: string, options: LaneTerminalOpt
   }
 
   for (const c of commits) {
-    const [x, y] = commitPos.get(c.id)!;
-    const color = pal.series[Math.max(0, lanes.indexOf(c.branch)) % pal.series.length]!;
+    const position = commitPos.get(c.id);
+    if (!position) continue;
+    const [x, y] = position;
+    const color = seriesColor(pal, Math.max(0, lanes.indexOf(c.branch)));
     surface.set(x, y, { char: c.parents.length > 1 ? '◎' : '●', fg: color, modifiers: ['bold'] });
     writeSurfaceText(surface, x - 1, y + 1, c.id.slice(0, 5), pal.muted);
-    if (c.tags.length > 0) writeSurfaceText(surface, x - 1, y - 1, `[${c.tags[0]}]`, pal.title);
+    if (c.tags[0] !== undefined) writeSurfaceText(surface, x - 1, y - 1, `[${c.tags[0]}]`, pal.title);
   }
 
   return { surface, text: formatSurfaceForOptions(surface, options), width, height };

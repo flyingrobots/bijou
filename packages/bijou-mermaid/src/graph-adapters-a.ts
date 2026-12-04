@@ -37,7 +37,7 @@ export function renderStateToSurface(source: string, options: GraphTerminalOptio
       dir: direction(db.direction),
       nodes: g.nodes.map((n) => ({
         id: n.id,
-        lines: n.shape === 'start' || n.shape === 'end' ? ['●'] : [n.label || n.id],
+        lines: n.shape === 'start' || n.shape === 'end' ? ['●'] : [n.label?.length ? n.label : n.id],
         isGroup: n.isGroup,
         parentId: n.parentId,
         rounded: true,
@@ -84,7 +84,7 @@ export function renderBlockToSurface(source: string, options: GraphTerminalOptio
   const nodes: GenericNode[] = [];
   function addBlocks(blocks: readonly Block[], parentId?: string): void {
     for (const block of blocks) {
-      nodes.push({ id: block.id, lines: [block.label || block.id], parentId,
+      nodes.push({ id: block.id, lines: [block.label?.length ? block.label : block.id], parentId,
         isGroup: Boolean(block.children?.length), rounded: block.type === 'round' });
       if (block.children) addBlocks(block.children, block.id);
     }
@@ -107,7 +107,7 @@ export function renderArchitectureToSurface(source: string, options: GraphTermin
   if (pre.title) db.title = pre.title;
   populateArch(parseArchitecture(encoded), db);
   const nodes: GenericNode[] = [];
-  for (const g of db.groups.values()) nodes.push({ id: g.id, lines: [g.title || g.id], isGroup: true, parentId: g.in });
+  for (const g of db.groups.values()) nodes.push({ id: g.id, lines: [g.title?.length ? g.title : g.id], isGroup: true, parentId: g.in });
   for (const n of db.nodes.values()) {
     const title = 'title' in n ? (n.title || n.id) : n.id;
     nodes.push({ id: n.id, lines: [title], parentId: n.in, rounded: true });

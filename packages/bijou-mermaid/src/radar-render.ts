@@ -4,7 +4,7 @@ import { buildRadar } from './vendor/pele/diagrams/radar/model.js';
 import { parseRadar } from './vendor/pele/diagrams/radar/parser.js';
 import { BrailleCanvas } from './braille.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
 export interface RadarTerminalOptions extends BijouRenderOptions {
   width?: number;
@@ -67,15 +67,16 @@ export function renderRadarToSurface(source: string, options: RadarTerminalOptio
   }
 
   model.curves.forEach((curve, ci) => {
-    const color = pal.series[ci % pal.series.length];
+    const color = seriesColor(pal, ci);
     const pts = Array.from({ length: n }, (_, i) => {
       const frac = Math.max(0, Math.min(1, ((curve.entries[i] ?? minVal) - minVal) / span));
       const a = angleAt(i);
       return [cx + frac * radius * Math.cos(a), cy + frac * radius * Math.sin(a)] as const;
     });
-    for (let i = 0; i < pts.length; i++) {
-      const [x0, y0] = pts[i]!;
-      const [x1, y1] = pts[(i + 1) % pts.length]!;
+    for (const [i, [x0, y0]] of pts.entries()) {
+      const next = pts[(i + 1) % pts.length];
+      if (!next) continue;
+      const [x1, y1] = next;
       braille.line(x0, y0, x1, y1, color);
     }
   });
@@ -96,7 +97,7 @@ export function renderRadarToSurface(source: string, options: RadarTerminalOptio
     let col = 2;
     model.curves.forEach((curve, ci) => {
       const item = `■ ${curve.label}`;
-      writeSurfaceText(surface, col, titleOffset + cellH + 1, item, pal.series[ci % pal.series.length], undefined, ['bold']);
+      writeSurfaceText(surface, col, titleOffset + cellH + 1, item, seriesColor(pal, ci), undefined, ['bold']);
       col += graphemeWidth(item) + 3;
     });
   }

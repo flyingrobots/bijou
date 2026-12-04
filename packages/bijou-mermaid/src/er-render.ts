@@ -1,5 +1,6 @@
+import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { cnode, compoundLayout, direction, shiftLayout, type CEdge, type CNode } from './vendor/pele/layout/compound.js';
+import { cnode, compoundLayout, direction, shiftLayout, type CNode } from './vendor/pele/layout/compound.js';
 import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
 import { ErDb } from './vendor/pele/diagrams/er/db.js';
 import { buildErGraph, type ErGraphNode } from './vendor/pele/diagrams/er/graph.js';
@@ -39,7 +40,7 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
   const index = new Map<string, number>();
   graph.nodes.forEach((n, i) => index.set(n.id, i));
 
-  const boxes: Array<{ node: ErGraphNode; title: string; rows: Array<{ key: string; type: string; name: string }>; w: number; h: number }> = [];
+  const boxes: { node: ErGraphNode; title: string; rows: { key: string; type: string; name: string }[]; w: number; h: number }[] = [];
   const cnodes: CNode[] = [];
   for (const node of graph.nodes) {
     const title = node.alias || node.label || node.id;
@@ -65,22 +66,14 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
     }
   }
 
-  for (let i = 0; i < graph.nodes.length; i++) {
-    const p = graph.nodes[i]!.parentId;
-    if (p !== undefined && index.has(p)) cnodes[i]!.parent = index.get(p)!;
+  for (const [i, node] of graph.nodes.entries()) {
+    const child = cnodes[i];
+    const parent = node.parentId === undefined ? undefined : index.get(node.parentId);
+    if (child && parent !== undefined) child.parent = parent;
   }
 
-  const drawnEdges = graph.edges.filter((e) => index.has(e.start) && index.has(e.end));
-  const cedges: CEdge[] = drawnEdges.map((edge) => ({
-    src: index.get(edge.start)!,
-    dst: index.get(edge.end)!,
-    minlen: 1,
-    labelW: edge.label ? graphemeWidth(edge.label) + 2 : 0,
-    labelH: edge.label ? 1 : 0,
-    route: [],
-    labelX: 0,
-    labelY: 0,
-  }));
+  const edges = layoutEdges(graph.edges, index);
+  const cedges = edges.map(item => item.layout);
 
   const dir = direction(db.direction);
   const layout = compoundLayout(cnodes, cedges, dir, { nodeSep: 5, edgeSep: 2, rankSep: dir === 'LR' || dir === 'RL' ? 6 : 4, portSep: 2 });
@@ -94,10 +87,8 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
 
   const solidGrid = new Uint8Array(width * height);
   const dashedGrid = new Uint8Array(width * height);
-  const markers: Array<{ c: number; r: number; glyph: string }> = [];
-  for (let i = 0; i < cedges.length; i++) {
-    const ce = cedges[i]!;
-    const edge = drawnEdges[i]!;
+  const markers: { c: number; r: number; glyph: string }[] = [];
+  for (const { layout: ce, edge } of edges) {
     if (ce.route.length < 6) continue;
     const { startDir, endDir, startPt, endPt } = rasterizeOrthoRoute(edge.pattern === 'dashed' ? dashedGrid : solidGrid, width, height, ce.route);
     markers.push({ c: startPt[0] + startDir[0], r: startPt[1] + startDir[1], glyph: cardinalityGlyph(edge.arrowTypeStart) });
@@ -105,22 +96,20 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
   }
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
-      const sm = solidGrid[r * width + c]!;
-      const dm = dashedGrid[r * width + c]!;
+      const sm = solidGrid[r * width + c] ?? 0;
+      const dm = dashedGrid[r * width + c] ?? 0;
       if (sm !== 0) surface.set(c, r, { char: junctionChar(sm, false), fg: pal.edge });
       else if (dm !== 0) surface.set(c, r, { char: junctionChar(dm, true), fg: pal.edge });
     }
   }
   for (const m of markers) if (m.c >= 0 && m.c < width && m.r >= 0 && m.r < height) surface.set(m.c, m.r, { char: m.glyph, fg: pal.edge, modifiers: ['bold'] });
-  for (let i = 0; i < cedges.length; i++) {
-    const edge = drawnEdges[i]!;
-    if (edge.label) writeSurfaceText(surface, Math.round(cedges[i]!.labelX - graphemeWidth(edge.label) / 2), Math.round(cedges[i]!.labelY), edge.label, pal.title, undefined, ['italic']);
+  for (const { layout, edge } of edges) {
+    if (edge.label) writeSurfaceText(surface, Math.round(layout.labelX - graphemeWidth(edge.label) / 2), Math.round(layout.labelY), edge.label, pal.title, undefined, ['italic']);
   }
 
-  for (let i = 0; i < cnodes.length; i++) {
-    const c = cnodes[i]!;
-    const b = boxes[i]!;
-    if (c.isGroup) continue;
+  for (const [i, c] of cnodes.entries()) {
+    const b = boxes[i];
+    if (!b || c.isGroup) continue;
     const x0 = Math.round(c.x - b.w / 2);
     const y0 = Math.round(c.y - b.h / 2);
     drawSurfaceBox(surface, x0, y0, b.w, b.h, { fg: pal.border });

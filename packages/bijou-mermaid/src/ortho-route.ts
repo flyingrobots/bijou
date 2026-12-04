@@ -43,7 +43,8 @@ export function addOrthoSegment(
 ): void {
   const setBit = (c: number, r: number, bit: number): void => {
     if (c >= 0 && c < width && r >= 0 && r < height) {
-      maskGrid[r * width + c]! |= bit;
+      const index = r * width + c;
+      maskGrid[index] = (maskGrid[index] ?? 0) | bit;
     }
   };
   if (c0 === c1 && r0 === r1) return;
@@ -72,45 +73,53 @@ export function rasterizeOrthoRoute(
   height: number,
   route: number[],
 ): { startDir: [number, number]; endDir: [number, number]; startPt: [number, number]; endPt: [number, number] } {
-  const pts: Array<{ c: number; r: number; axis: number }> = [];
+  type Point = [number, number];
+  const points: Point[] = [];
+  let previousAxis = 0;
   for (let i = 0; i < route.length; i += 3) {
-    const c = Math.round(route[i]!);
-    const r = Math.round(route[i + 1]!);
-    const axis = route[i + 2]!;
-    const prev = pts[pts.length - 1];
-    if (!prev || prev.c !== c || prev.r !== r) pts.push({ c, r, axis });
-  }
-  if (pts.length < 2) {
-    const p = pts[0] ?? { c: 0, r: 0 };
-    return { startDir: [0, 0], endDir: [0, 1], startPt: [p.c, p.r], endPt: [p.c, p.r] };
-  }
-
-  const expanded: Array<[number, number]> = [[pts[0]!.c, pts[0]!.r]];
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1]!;
-    const b = pts[i]!;
-    if (a.c !== b.c && a.r !== b.r) {
-      if (a.axis === 0) {
-        const mc = Math.round((a.c + b.c) / 2);
-        expanded.push([mc, a.r], [mc, b.r]);
-      } else {
-        const mr = Math.round((a.r + b.r) / 2);
-        expanded.push([a.c, mr], [b.c, mr]);
+    const x = route[i];
+    const y = route[i + 1];
+    const axis = route[i + 2];
+    if (x === undefined || y === undefined || axis === undefined) break;
+    const c = Math.round(x);
+    const r = Math.round(y);
+    const previous = points.at(-1);
+    if (previous) {
+      const [pc, pr] = previous;
+      if (pc === c && pr === r) continue;
+      if (pc !== c && pr !== r) {
+        if (previousAxis === 0) {
+          const mid = Math.round((pc + c) / 2);
+          points.push([mid, pr], [mid, r]);
+        } else {
+          const mid = Math.round((pr + r) / 2);
+          points.push([pc, mid], [c, mid]);
+        }
       }
     }
-    expanded.push([b.c, b.r]);
+    points.push([c, r]);
+    previousAxis = axis;
   }
-
-  for (let i = 1; i < expanded.length; i++) {
-    const [c0, r0] = expanded[i - 1]!;
-    const [c1, r1] = expanded[i]!;
-    addOrthoSegment(maskGrid, width, height, c0, r0, c1, r1);
+  let start: Point | undefined;
+  let second: Point | undefined;
+  let penultimate: Point | undefined;
+  let last: Point | undefined;
+  for (const point of points) {
+    if (last) {
+      addOrthoSegment(maskGrid, width, height, last[0], last[1], point[0], point[1]);
+      second ??= point;
+      penultimate = last;
+    }
+    start ??= point;
+    last = point;
   }
-
-  const [sc0, sr0] = expanded[0]!;
-  const [sc1, sr1] = expanded[1]!;
-  const [ec0, er0] = expanded[expanded.length - 2]!;
-  const [ec1, er1] = expanded[expanded.length - 1]!;
+  if (!start || !second || !penultimate || !last) {
+    return { startDir: [0, 0], endDir: [0, 1], startPt: start ?? [0, 0], endPt: last ?? [0, 0] };
+  }
+  const [sc0, sr0] = start;
+  const [sc1, sr1] = second;
+  const [ec0, er0] = penultimate;
+  const [ec1, er1] = last;
   return {
     startDir: [Math.sign(sc1 - sc0), Math.sign(sr1 - sr0)],
     endDir: [Math.sign(ec1 - ec0), Math.sign(er1 - er0)],

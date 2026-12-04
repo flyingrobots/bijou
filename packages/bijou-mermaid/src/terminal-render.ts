@@ -42,7 +42,7 @@ export function renderFlowDbToSurface(
       dir: direction(db.direction),
       nodes: graph.nodes.map((node) => {
         const label = layoutLabel(
-          node.label || node.id,
+          node.label?.length ? node.label : node.id,
           node.labelType === 'markdown',
           terminalMeasurer,
           1,

@@ -1,4 +1,4 @@
-import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { graphemeWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
 import { XyChartDb } from './vendor/pele/diagrams/xychart/db.js';
 import { parseXyChart } from './vendor/pele/diagrams/xychart/parser.js';
@@ -7,7 +7,7 @@ import { parseTreemap } from './vendor/pele/diagrams/treemap/parser.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 
 export function renderXyChartToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
@@ -58,7 +58,7 @@ export function renderXyChartToSurface(source: string, options: ChartTerminalOpt
   const zeroRow = originY - Math.round(yFraction(0) * plotH);
   const braille = new BrailleCanvas(plotW, plotH);
   db.plots.forEach((plot, pi) => {
-    const color = pal.series[pi % pal.series.length];
+    const color = seriesColor(pal, pi);
     let previous: [number, number] | undefined;
     plot.data.forEach(([key, value], index) => {
       if (value === undefined) {
@@ -103,8 +103,11 @@ export function renderTreemapToSurface(source: string, options: ChartTerminalOpt
   const surface = makeSurface(w, h + titleOffset);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
 
-  const sumVal = (node: TreemapNode): number =>
-    node.value !== undefined ? node.value : (node.children ?? []).reduce((s, c) => s + sumVal(c), 0) || 1;
+  function sumVal(node: TreemapNode): number {
+    if (node.value !== undefined) return node.value;
+    const childrenTotal = node.children?.reduce((sum, child) => sum + sumVal(child), 0) ?? 0;
+    return childrenTotal === 0 ? 1 : childrenTotal;
+  }
 
   function layoutSlice(nodes: TreemapNode[], x: number, y: number, bw: number, bh: number, depth: number): void {
     if (nodes.length === 0 || bw < 4 || bh < 3) return;
@@ -123,9 +126,9 @@ export function renderTreemapToSurface(source: string, options: ChartTerminalOpt
       const nh = horiz ? bh : Math.min(size, bh - offset);
       offset += size;
       if (nw < 3 || nh < 3) return;
-      const color = pal.series[(depth * 2 + i) % pal.series.length]!;
+      const color = seriesColor(pal, depth * 2 + i);
       drawSurfaceBox(surface, nx, ny, nw, nh, { fg: color });
-      const label = node.value !== undefined ? `${node.name} (${node.value})` : node.name;
+      const label = node.value !== undefined ? `${node.name} (${String(node.value)})` : node.name;
       writeSurfaceText(surface, nx + 2, ny + 1, label.slice(0, Math.max(0, nw - 3)), color, undefined, ['bold']);
       if (node.children && node.children.length > 0 && nh >= 6 && nw >= 8) {
         layoutSlice(node.children, nx + 1, ny + 2, nw - 2, nh - 3, depth + 1);

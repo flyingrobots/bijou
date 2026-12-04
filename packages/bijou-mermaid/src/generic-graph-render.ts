@@ -1,8 +1,9 @@
+import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { cnode, compoundLayout, shiftLayout, type CEdge, type CNode, type Dir } from './vendor/pele/layout/compound.js';
+import { cnode, compoundLayout, shiftLayout, type CNode, type Dir } from './vendor/pele/layout/compound.js';
 import { drawGraphEdges } from './graph-edges-draw.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
 export interface GraphTerminalOptions extends BijouRenderOptions {
   padding?: number;
@@ -54,7 +55,7 @@ export function renderGenericGraphToSurface(
   const index = new Map<string, number>();
   spec.nodes.forEach((n, i) => index.set(n.id, i));
 
-  const boxes: Array<{ node: GenericNode; w: number; h: number }> = [];
+  const boxes: { node: GenericNode; w: number; h: number }[] = [];
   const cnodes: CNode[] = [];
   for (const node of spec.nodes) {
     if (node.isGroup) {
@@ -76,22 +77,14 @@ export function renderGenericGraphToSurface(
     }
   }
 
-  for (let i = 0; i < spec.nodes.length; i++) {
-    const p = spec.nodes[i]!.parentId;
-    if (p !== undefined && index.has(p)) cnodes[i]!.parent = index.get(p)!;
+  for (const [i, node] of spec.nodes.entries()) {
+    const child = cnodes[i];
+    const parent = node.parentId === undefined ? undefined : index.get(node.parentId);
+    if (child && parent !== undefined) child.parent = parent;
   }
 
-  const drawnEdges = spec.edges.filter((e) => index.has(e.start) && index.has(e.end));
-  const cedges: CEdge[] = drawnEdges.map((edge) => ({
-    src: index.get(edge.start)!,
-    dst: index.get(edge.end)!,
-    minlen: 1,
-    labelW: edge.label ? graphemeWidth(edge.label) + 2 : 0,
-    labelH: edge.label ? 1 : 0,
-    route: [],
-    labelX: 0,
-    labelY: 0,
-  }));
+  const edges = layoutEdges(spec.edges, index);
+  const cedges = edges.map(item => item.layout);
 
   const rankSep = options.rankSep ?? (dir === 'LR' || dir === 'RL' ? 5 : 3);
   const layout = compoundLayout(cnodes, cedges, dir, {
@@ -112,10 +105,9 @@ export function renderGenericGraphToSurface(
     writeSurfaceText(surface, tx, pad, spec.title, pal.title, undefined, ['bold']);
   }
 
-  for (let i = 0; i < cnodes.length; i++) {
-    const c = cnodes[i]!;
-    const b = boxes[i]!;
-    if (!c.isGroup) continue;
+  for (const [i, c] of cnodes.entries()) {
+    const b = boxes[i];
+    if (!b || !c.isGroup) continue;
     const gx0 = Math.round(c.x - c.w / 2);
     const gy0 = Math.round(c.y - c.h / 2);
     drawSurfaceBox(surface, gx0, gy0, c.w, c.h, { dashed: true, fg: b.node.color ?? pal.cluster });
@@ -124,14 +116,13 @@ export function renderGenericGraphToSurface(
     }
   }
 
-  drawGraphEdges(surface, width, height, cedges, drawnEdges, pal);
-  for (let i = 0; i < cnodes.length; i++) {
-    const c = cnodes[i]!;
-    const b = boxes[i]!;
-    if (c.isGroup) continue;
+  drawGraphEdges(surface, width, height, edges, pal);
+  for (const [i, c] of cnodes.entries()) {
+    const b = boxes[i];
+    if (!b || c.isGroup) continue;
     const x0 = Math.round(c.x - b.w / 2);
     const y0 = Math.round(c.y - b.h / 2);
-    const color = b.node.color ?? pal.series[i % pal.series.length]!;
+    const color = b.node.color ?? seriesColor(pal, i);
     drawSurfaceBox(surface, x0, y0, b.w, b.h, { rounded: b.node.rounded, fg: color });
     b.node.lines.forEach((line, li) => {
       const tx = x0 + Math.floor((b.w - graphemeWidth(line)) / 2);
