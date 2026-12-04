@@ -53,6 +53,8 @@ The glossary and topic finder support practical lookup.
 
 ## Getting started
 
+- [Feature inventory](features.md) groups the public packages, Component families, Blocks, tools, and runtime APIs by capability.
+
 - [Build your first Bijou app](./guides/getting-started.md): minimal app, packages, layouts, and DOGFOOD controls.
 - [Job Monitor tutorial](https://github.com/flyingrobots/bijou-job-monitor): a complete application and the teaching book.
 - [Developing Bijou](./development.md): toolchain, testing, localization, and contribution workflow.
