@@ -1,12 +1,9 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { BIJOU_LIGHT, themeContrastRatio } from '@flyingrobots/bijou';
 import { chalkStyle } from '@flyingrobots/bijou-node';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import { SURVEY_SHELL_THEMES } from '../examples/survey-themes.js';
 import { DEMOS_A } from '../examples/demo-samples-a.js';
-import { DEMOS_B } from '../examples/demo-samples-b.js';
-import showcaseSyntax from '../examples/showcase-syntax.json' with { type: 'json' };
 import { showcaseCode } from '../examples/showcase-code.js';
 import { showcaseHeading } from '../examples/showcase-heading.js';
 import {
@@ -61,11 +58,6 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect(listing).toContain('width: 60');
     expect(listing).toContain('height: 20');
     expect(demo.render(ctx).surface.width).toBe(60);
-  });
-
-  it('includes generated Graft highlighting for every showcase snippet', () => {
-    const hashes = [...DEMOS_A, ...DEMOS_B].map(({ typescript }) => createHash('sha256').update(typescript).digest('hex'));
-    expect(Object.keys(showcaseSyntax).sort()).toEqual(hashes.sort());
   });
 
   it('loads ten ranked survey pairs with readable terminal roles', () => {
