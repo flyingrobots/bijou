@@ -3,9 +3,37 @@ import { compileRuleAuthoredPreset } from './preset-authoring.js';
 import { createSapphireReferencePalette } from './sapphire-palette.js';
 import { minContrastWith, mostVivid, scope } from './theme-rules.js';
 
+// Generated light tokens from theme-book 0.6.0.
+// theme-book theme --seed "#0f4f95" --seed "#228044" --preset shadcn --mood editorial --generator poline --hex --audit
+const lightTokens = {
+  ink: { primary: '#1c2024', muted: '#4f565e' },
+  brand: {
+    accent: '#0f4f95',  // primary
+    success: '#007838', // chart-1
+    info: '#6b4cae',    // chart-3
+    warning: '#7a6000', // chart-5
+    error: '#af3433',   // destructive
+  },
+  surfaceBase: {
+    primary: '#fcfdff',   // background
+    secondary: '#ecf0f8', // secondary
+    elevated: '#ffffff',  // card
+    overlay: '#f7f8fa',   // sidebar
+    muted: '#e4edf7',     // accent
+  },
+  uiBase: { trackEmpty: '#dedfe1' },
+};
+
 /** Compile one mode of the shared Sapphire Noir first-party theme system. */
 export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
-  const palette = createSapphireReferencePalette(mode);
+  const reference = createSapphireReferencePalette(mode);
+  const palette = mode === 'light' ? {
+    ...reference,
+    ink: { ...reference.ink, ...lightTokens.ink },
+    brand: { ...reference.brand, ...lightTokens.brand },
+    surfaceBase: lightTokens.surfaceBase,
+    uiBase: lightTokens.uiBase,
+  } : reference;
   return compileRuleAuthoredPreset({
     name: `bijou-${mode}`,
     mode,

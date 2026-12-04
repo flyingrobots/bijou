@@ -81,6 +81,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The `bijou-light` preset uses cool near-white Surfaces with sapphire focus and brighter green, violet, ochre, and red status colors. The Mermaid pie chart uses the refreshed colors for its slices and legend.
+
 - `isWideChar()` and every width built on it (`graphemeClusterWidth()`,
   `graphemeWidth()`, wrapping, truncation and table widths) follow UAX #11
   East_Asian_Width from the Unicode Character Database 18.0.0: W and F are two
