@@ -5,6 +5,7 @@ import {
   createSurface,
   graphemeWidth,
   parseAnsiToSurface,
+  renameRuleAuthoredTheme,
   stripAnsi,
   type BijouContext,
   type OutputMode,
@@ -24,6 +25,7 @@ import { DEMOS_B } from './demo-samples-b.js';
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
 const lightPreview = process.argv.includes('--dark-colors-on-light');
+const previewTheme = renameRuleAuthoredTheme(DOGFOOD_LIGHT_THEME, 'mermaid-dark-on-light');
 
 interface ShowcaseModel {
   index: number;
@@ -60,14 +62,14 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
   .bind('4', 'Accessible mode', { type: 'mode', index: 3 });
 
-const baseCtx = initDefaultContext(lightPreview ? { theme: DOGFOOD_LIGHT_THEME, themeMode: 'light' } : {});
+const baseCtx = initDefaultContext(lightPreview ? { theme: previewTheme, themeMode: 'light' } : {});
 let activeCtx: BijouContext = baseCtx;
 
 function renderSlide(model: ShowcaseModel, width: number, height: number) {
   const entry = DEMOS[model.index]!;
   const mode = MODES[model.modeIndex] ?? 'interactive';
   const themedCtx: BijouContext = { ...activeCtx, mode };
-  const previewPie = lightPreview && entry.name === 'pie' && !themedCtx.theme.noColor
+  const previewPie = themedCtx.theme.theme === previewTheme && entry.name === 'pie' && !themedCtx.theme.noColor
     && (mode === 'interactive' || mode === 'static');
   const diagramCtx = previewPie ? cloneContextWithTheme(themedCtx, BIJOU_DARK) : themedCtx;
   const rawSurf = entry.surface(diagramCtx);
@@ -140,7 +142,7 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   keyPriority: 'page-first',
   enableCommandPalette: true,
   helpLineSource: () => '←/→: slide • m/t: accordion • j/k: scroll • 1-4: mode • /: search • F2: theme • q/Esc: quit',
-  shellThemes: DOGFOOD_SHELL_THEMES,
+  shellThemes: [...DOGFOOD_SHELL_THEMES, { id: 'dark-on-light', label: 'Dark chart on light', theme: previewTheme }],
   onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
   pages: [page],
 });

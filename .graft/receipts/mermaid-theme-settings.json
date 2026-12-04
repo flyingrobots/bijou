@@ -1,0 +1,12 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "04D99656-C811-4B6C-91D7-D29C34135BE2",
+  "agent": "codex",
+  "task": "Make the dark-on-light Mermaid preview selectable in theme settings",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": ["packages/bijou-mermaid/examples/showcase.ts", ".graft/receipts/mermaid-theme-settings.json"],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "A PTY launch verified F2, the selected preview, switching away and back with Enter, and dark colors over the light pie background after the drawer closed. Workspace lint and 15 focused tests passed."
+}
