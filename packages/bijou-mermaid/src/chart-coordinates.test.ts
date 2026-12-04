@@ -60,6 +60,14 @@ describe('terminal chart coordinates and labels', () => {
     expect(text).toMatch(/^\s*0 └/mu);
   });
 
+  it('preserves the ordering and plotted values of a descending value axis', () => {
+    const { text } = renderXyChartToSurface('xychart-beta\n x-axis [A,B]\n y-axis 10 --> 0\n line [10,0]');
+    const rows = text.split('\n');
+    expect(rows[0]).toMatch(/^\s*0 /u);
+    expect(text).toMatch(/^\s*10 └/mu);
+    expect(rows.filter(row => /[⠁-⣿]/u.test(row)).length).toBeGreaterThan(2);
+  });
+
   it('draws category rows with horizontal bars proportional to their values', () => {
     const { text } = renderXyChartToSurface('xychart-beta horizontal\n x-axis [Alpha,Beta]\n bar [2,5]');
     const rows = text.split('\n');

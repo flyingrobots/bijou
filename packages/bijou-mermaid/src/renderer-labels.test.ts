@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSurface } from '@flyingrobots/bijou';
-import { renderErToSurface, renderTreeViewToSurface, surfaceToString } from './index.js';
+import { renderErToSurface, renderSequenceToSurface, renderTreeViewToSurface, surfaceToString } from './index.js';
 import { writeSurfaceText } from './surface-draw.js';
 
 describe('terminal diagram labels', () => {
@@ -17,6 +17,15 @@ describe('terminal diagram labels', () => {
     surface.set(1, 0, { char: '' });
     surface.set(2, 0, { char: 'X' });
     expect(surfaceToString(surface)).toBe('界X');
+  });
+
+  it('fits wide actor names inside both participant boxes', () => {
+    const { surface, height } = renderSequenceToSurface('sequenceDiagram\n participant A as 日本語日本語日本語日本語\n A->>B: hello');
+    for (const y of [1, height - 2]) {
+      expect(surface.get(16, y).char).toBe('│');
+      expect(surface.get(17, y).char).toBe(' ');
+      expect(surface.get(21, y).char).toBe('│');
+    }
   });
 
   it('uses front matter as the title of a tree view', () => {
