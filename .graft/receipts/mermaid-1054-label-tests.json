@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "Reproduce diagram text and marker regressions",
+  "bytesConsumed": 2534,
+  "filesRead": [
+    "packages/bijou-mermaid/src/renderer-labels.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/renderer-labels.test.ts",
+    ".graft/receipts/mermaid-1054-label-tests.json"
+  ],
+  "tripwires": [],
+  "validation": "All five regression cases failed on the original code, including the two cardinality pairs."
+}
