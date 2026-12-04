@@ -1,0 +1,19 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "B78D0727-7EEA-4E19-A72C-4AF9F5EC3CA3",
+  "agent": "codex",
+  "task": "Load the Theme Book survey's ten highest-scoring light and dark pairs",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "docs/CHANGELOG.md",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/examples/survey-theme-palettes.ts",
+    "packages/bijou-mermaid/examples/survey-themes.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    ".graft/receipts/mermaid-survey-themes.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "All 20 modes rendered in the live Mermaid showcase through the theme shortcuts. Ten focused tests, strict type-check of the example theme module, and workspace lint passed."
+}

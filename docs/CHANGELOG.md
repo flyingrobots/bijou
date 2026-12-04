@@ -81,6 +81,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The Mermaid showcase includes ten light and dark theme pairs from the Theme Book survey, ordered by their average readability score. Use F3 to browse them.
+
 - In the Mermaid showcase, Ctrl+T switches between light and dark within the current theme. F3 cycles through theme families and keeps the current light or dark mode.
 
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors are adjusted for contrast and separation in terminal palettes. The Mermaid pie chart draws its slices with colored Braille dots and uses matching colors in the legend.

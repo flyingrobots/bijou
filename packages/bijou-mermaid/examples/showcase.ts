@@ -21,6 +21,7 @@ import {
 import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/docs/dogfood-shell-themes.js';
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
+import { SURVEY_SHELL_THEMES } from './survey-themes.js';
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
 const lightPreview = process.argv.includes('--dark-colors-on-light');
@@ -127,7 +128,6 @@ const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   },
   layout: (model) => ({ kind: 'pane', paneId: 'mermaid-slide', render: (w, h) => renderSlide(model, w, h) }) satisfies FrameLayoutNode,
 };
-
 const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   ctx: baseCtx,
   title: 'Bijou Mermaid Showcase',
@@ -143,7 +143,7 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
       { id: 'dark', label: 'on dark', theme: BIJOU_DARK },
       { id: 'light', label: 'on light', theme: previewTheme },
     ],
-  }],
+  }, ...SURVEY_SHELL_THEMES],
   onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
   pages: [page],
 });

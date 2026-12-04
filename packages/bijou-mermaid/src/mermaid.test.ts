@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BIJOU_LIGHT } from '@flyingrobots/bijou';
+import { BIJOU_LIGHT, themeContrastRatio } from '@flyingrobots/bijou';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
+import { SURVEY_SHELL_THEMES } from '../examples/survey-themes.js';
 import {
   renderAgentflowToSurface,
   renderErToSurface,
@@ -15,6 +16,22 @@ import {
 } from './index.js';
 
 describe('@flyingrobots/bijou-mermaid', () => {
+  it('loads ten ranked survey pairs with readable terminal roles', () => {
+    expect(SURVEY_SHELL_THEMES).toHaveLength(10);
+    expect(SURVEY_SHELL_THEMES[0]?.label).toBe('Visual Studio C/C++');
+    for (const { label, modes } of SURVEY_SHELL_THEMES) {
+      expect(modes?.map(({ id }) => id)).toEqual(['dark', 'light']);
+      for (const { id, theme } of modes ?? []) {
+        for (const [role, color] of Object.entries(theme.semantic)) {
+          for (const { bg } of Object.values(theme.surface)) {
+            expect(bg && themeContrastRatio(color.hex, bg), `${label} ${id} ${role} on ${bg}`)
+              .toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
+
   it('measures wide and emoji graphemes using Bijou graphemeWidth', () => {
     expect(terminalMeasurer.width('abc', 1, 0)).toBe(3);
     expect(terminalMeasurer.width('日本語', 1, 0)).toBe(6);
