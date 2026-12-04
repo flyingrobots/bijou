@@ -86,8 +86,8 @@ The glossary and topic finder support practical lookup.
 - [V8 product witness replay](./releases/8.0.0/product-witness-replay.md)
 - [V8 stable acceptance packet](./releases/8.0.0/stable-acceptance.md)
 - [Framed app tutorial](./guides/framed-app-tutorial.md)
-- [Explore Mermaid diagrams and terminal fonts](./guides/mermaid-and-fonts.md)
-- [Animate terminal text with SplitText](./guides/split-text.md)
+- [Render Mermaid diagrams in the terminal](./guides/mermaid.md)
+- [Render and animate terminal fonts](./guides/terminal-fonts.md)
 
 GitHub issues and milestones own current scope. Historical proposals in the book
 retain their original status. Linear migration still requires a connected team.

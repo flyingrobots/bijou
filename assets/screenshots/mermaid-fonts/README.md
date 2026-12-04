@@ -36,4 +36,4 @@ _Figure 6. Risque with a custom 26 px sample._
 
 _Figure 7. A still during the gradient sweep in `npm run fonts:animate`._
 
-Run `npm run fonts:app` to browse the catalog or see the [showcase guide](../../../docs/guides/mermaid-and-fonts.md) for controls.
+Run `npm run fonts:app` to browse the catalog or see the [Fonts guide](../../../docs/guides/terminal-fonts.md) for controls.

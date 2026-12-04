@@ -49,7 +49,7 @@ Run `npm run fonts:app` to try Google Fonts with your own text, sizes, colors, a
 
 ![Risque font specimens rendered at four sizes in the terminal](assets/screenshots/mermaid-fonts/font-risque.png)
 
-[Showcase guide](docs/guides/mermaid-and-fonts.md) · [Screenshot gallery](assets/screenshots/mermaid-fonts/README.md) · [SplitText and tween API](docs/guides/split-text.md)
+[Mermaid guide](docs/guides/mermaid.md) · [Screenshot gallery](assets/screenshots/mermaid-fonts/README.md) · [Fonts and animation guide](docs/guides/terminal-fonts.md)
 
 ## Build your own app
 
