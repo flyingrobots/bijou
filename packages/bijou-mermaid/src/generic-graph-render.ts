@@ -28,13 +28,15 @@ export interface GenericNode {
   color?: string;
 }
 
+export type EdgeMarker = boolean | 'extension' | 'aggregation' | 'composition' | 'lollipop';
+
 export interface GenericEdge {
   start: string;
   end: string;
   label?: string;
   dashed?: boolean;
-  arrowEnd?: boolean;
-  arrowStart?: boolean;
+  arrowEnd?: EdgeMarker;
+  arrowStart?: EdgeMarker;
   invisible?: boolean;
 }
 
@@ -95,8 +97,9 @@ export function renderGenericGraphToSurface(
   });
 
   const titleOffset = spec.title ? 2 : 0;
-  shiftLayout(cnodes, cedges, pad, pad + titleOffset);
-  const width = Math.max(1, Math.ceil(layout.width + pad * 2));
+  const contentWidth = Math.max(layout.width, graphemeWidth(spec.title ?? ''));
+  shiftLayout(cnodes, cedges, pad + Math.floor((contentWidth - layout.width) / 2), pad + titleOffset);
+  const width = Math.max(1, Math.ceil(contentWidth + pad * 2));
   const height = Math.max(1, Math.ceil(layout.height + pad * 2 + titleOffset));
   const surface = makeSurface(width, height);
 

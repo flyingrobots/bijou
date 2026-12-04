@@ -3,19 +3,12 @@ import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { GanttDb } from '#pele/diagrams/gantt/db.js';
 import { parseGantt } from '#pele/diagrams/gantt/parser.js';
 import { decodeEntities } from '#pele/text/entities.js';
+import { sequenceStroke, sequenceHeads } from './sequence-markers.js';
 import { LINETYPE, PLACEMENT } from '#pele/diagrams/sequence/types.js';
 import { SeqDb } from '#pele/diagrams/sequence/db.js';
 import { parseSequence } from '#pele/diagrams/sequence/parser.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
-
-const dottedSignals = new Set<number>([
-  LINETYPE.DOTTED, LINETYPE.DOTTED_CROSS, LINETYPE.DOTTED_OPEN, LINETYPE.DOTTED_POINT,
-  LINETYPE.BIDIRECTIONAL_DOTTED, LINETYPE.SOLID_TOP_DOTTED, LINETYPE.SOLID_BOTTOM_DOTTED,
-  LINETYPE.STICK_TOP_DOTTED, LINETYPE.STICK_BOTTOM_DOTTED, LINETYPE.SOLID_ARROW_TOP_REVERSE_DOTTED,
-  LINETYPE.SOLID_ARROW_BOTTOM_REVERSE_DOTTED, LINETYPE.STICK_ARROW_TOP_REVERSE_DOTTED,
-  LINETYPE.STICK_ARROW_BOTTOM_REVERSE_DOTTED,
-]);
 
 export interface LaneTerminalOptions extends BijouRenderOptions {
   width?: number;
@@ -77,17 +70,21 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
       writeSurfaceText(surface, left + 2, row + 1, text.slice(0, boxWidth - 4), pal.fg);
       return;
     }
-    const lineChar = dottedSignals.has(m.type ?? LINETYPE.SOLID) ? '┄' : '─';
+    const lineChar = sequenceStroke(m.type);
     const color = seriesColor(pal, idx);
+    const heads = sequenceHeads(m.type, x2 > x1);
     if (x1 === x2) {
       writeSurfaceText(surface, x1 + 1, row, `╮ ${text}`, color);
-      writeSurfaceText(surface, x1, row + 1, '◀╯', color);
+      if (heads.start) surface.set(x1, row, { char: heads.start, fg: color });
+      writeSurfaceText(surface, x1, row + 1, (heads.end ?? lineChar) + '╯', color);
     } else {
       const left = Math.min(x1, x2);
       const right = Math.max(x1, x2);
       writeSurfaceText(surface, left + Math.max(1, Math.floor((right - left - graphemeWidth(text)) / 2)), row, text, pal.fg);
       for (let c = left + 1; c < right; c++) surface.set(c, row + 1, { char: lineChar, fg: color });
-      surface.set(x2 > x1 ? right - 1 : left + 1, row + 1, { char: x2 > x1 ? '▶' : '◀', fg: color, modifiers: ['bold'] });
+      const dx = Math.sign(x2 - x1);
+      if (heads.start) surface.set(x1 + dx, row + 1, { char: heads.start, fg: color, modifiers: ['bold'] });
+      if (heads.end) surface.set(x2 - dx, row + 1, { char: heads.end, fg: color, modifiers: ['bold'] });
     }
   });
 

@@ -35,7 +35,8 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
   }
 
   const w = options.width ?? 74;
-  const h = options.height ?? 18;
+  const tallestColumn = Math.max(0, ...Array.from(cols.values(), nodes => nodes.length));
+  const h = Math.max(options.height ?? 18, 3 * tallestColumn + 1);
   const surface = makeSurface(w, h);
   const lastLabelWidth = Math.max(1, ...(cols.get(maxCol) ?? []).map(node => graphemeWidth(node.id)));
   const colStep = Math.min(Math.max(14, Math.floor((w - 4) / (maxCol + 1))),
@@ -51,10 +52,13 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
   for (let c = 0; c <= maxCol; c++) {
     const list = cols.get(c) ?? [];
     const colTotal = list.reduce((s, n) => s + flowOf(n.id), 0) || 1;
-    const availH = Math.max(list.length * 2, h - 2 - Math.max(0, list.length - 1));
+    const spareRows = h - 1 - list.length * 3;
+    let usedFlow = 0;
     let curY = 1;
     list.forEach((n, i) => {
-      const nh = Math.max(2, Math.round((flowOf(n.id) / colTotal) * availH));
+      const start = Math.round(spareRows * (usedFlow / colTotal));
+      usedFlow += flowOf(n.id);
+      const nh = 2 + Math.round(spareRows * (usedFlow / colTotal)) - start;
       const color = seriesColor(pal, c * 3 + i);
       nodePos.set(n.id, { x: 1 + Math.floor(c * colStep), y: curY, h: nh, color, outOff: 0, inOff: 0 });
       curY += nh + 1;

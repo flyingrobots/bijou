@@ -2,8 +2,16 @@ import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import type { RoutedEdge } from './graph-layout-edges.js';
 import { junctionChar, rasterizeOrthoRoute } from './ortho-route.js';
 import { writeSurfaceText } from './surface-draw.js';
-import type { GenericEdge } from './generic-graph-render.js';
+import type { EdgeMarker, GenericEdge } from './generic-graph-render.js';
 import type { MermaidPalette } from './theme.js';
+
+function markerGlyph(marker: EdgeMarker | undefined, dx: number, dy: number): string {
+  if (marker === 'aggregation') return '◇';
+  if (marker === 'composition') return '◆';
+  if (marker === 'lollipop') return '○';
+  const glyphs = marker === 'extension' ? '▷◁△▽' : '▶◀▲▼';
+  return glyphs.charAt(dx > 0 ? 0 : dx < 0 ? 1 : dy < 0 ? 2 : 3);
+}
 
 export function drawGraphEdges(
   surface: Surface,
@@ -22,11 +30,11 @@ export function drawGraphEdges(
     const { startDir, startPt, endDir, endPt } = rasterizeOrthoRoute(grid, width, height, ce.route);
     if (edge.arrowStart) {
       const [dx, dy] = startDir;
-      const glyph = dx > 0 ? '◀' : dx < 0 ? '▶' : dy < 0 ? '▼' : '▲';
+      const glyph = markerGlyph(edge.arrowStart, -dx, -dy);
       arrows.push({ c: startPt[0] + dx, r: startPt[1] + dy, glyph });
     }
     if (edge.arrowEnd !== false) {
-      const glyph = endDir[0] > 0 ? '▶' : endDir[0] < 0 ? '◀' : endDir[1] < 0 ? '▲' : '▼';
+      const glyph = markerGlyph(edge.arrowEnd, ...endDir);
       arrows.push({ c: endPt[0] - endDir[0], r: endPt[1] - endDir[1], glyph });
     }
   }

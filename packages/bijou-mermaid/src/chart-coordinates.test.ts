@@ -39,7 +39,7 @@ describe('terminal chart coordinates and labels', () => {
 
   it('keeps both bar series visible in each category', () => {
     const { surface } = renderXyChartToSurface('xychart-beta\n x-axis [A]\n bar [1]\n bar [10]');
-    const bars = new Map<string | undefined, Set<number>>();
+    const bars = new Map<ReturnType<typeof surface.get>['fg'], Set<number>>();
     for (let y = 0; y < surface.height; y++) {
       for (let x = 0; x < surface.width; x++) {
         const cell = surface.get(x, y);

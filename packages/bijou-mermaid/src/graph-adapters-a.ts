@@ -8,13 +8,14 @@ import { parseBlock } from '#pele/diagrams/block/parser.js';
 import { C4Db } from '#pele/diagrams/c4/db.js';
 import { parseC4 } from '#pele/diagrams/c4/parser.js';
 import { ClassDb } from '#pele/diagrams/class/db.js';
-import { buildClassGraph } from '#pele/diagrams/class/graph.js';
+import { buildClassGraph, type EndMarker } from '#pele/diagrams/class/graph.js';
 import { parseClassDiagram } from '#pele/diagrams/class/parser.js';
 import { StateDb } from '#pele/diagrams/state/db.js';
 import { buildStateGraph } from '#pele/diagrams/state/graph.js';
 import { parseState } from '#pele/diagrams/state/parser.js';
 import {
   renderGenericGraphToSurface,
+  type EdgeMarker,
   type GenericNode,
   type GraphTerminalOptions,
   type GraphTerminalResult,
@@ -48,6 +49,11 @@ export function renderStateToSurface(source: string, options: GraphTerminalOptio
   );
 }
 
+function classMarker(marker: EndMarker): EdgeMarker {
+  if (marker === 'none') return false;
+  return marker === 'dependency' || marker;
+}
+
 export function renderClassToSurface(source: string, options: GraphTerminalOptions = {}): GraphTerminalResult {
   const { pre, encoded } = prep(source);
   const db = new ClassDb();
@@ -70,7 +76,8 @@ export function renderClassToSurface(source: string, options: GraphTerminalOptio
         isGroup: n.isGroup,
         parentId: n.parentId,
       })),
-      edges: g.edges.map((e) => ({ start: e.start, end: e.end, label: e.label, dashed: e.pattern === 'dashed' })),
+      edges: g.edges.map((e) => ({ start: e.start, end: e.end, label: e.label, dashed: e.pattern !== 'solid',
+        arrowStart: classMarker(e.arrowTypeStart), arrowEnd: classMarker(e.arrowTypeEnd) })),
     },
     options,
   );
