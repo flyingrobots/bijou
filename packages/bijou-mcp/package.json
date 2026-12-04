@@ -1,6 +1,6 @@
 {
   "name": "@flyingrobots/bijou-mcp",
-  "version": "8.0.0-alpha.4",
+  "version": "8.0.0",
   "description": "MCP server exposing Bijou terminal components as rendering tools.",
   "type": "module",
   "sideEffects": false,
@@ -32,7 +32,7 @@
     "zod": "^4.6.6"
   },
   "peerDependencies": {
-    "@flyingrobots/bijou": "8.0.0-alpha.4"
+    "@flyingrobots/bijou": "8.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

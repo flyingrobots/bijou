@@ -6,6 +6,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-03
+
+Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
+
 ### Fixed
 
 - Framed apps (`createFramedApp`) now pass their own `BijouContext` to `shouldUseShellQuitConfirm()` when routing `q` and opening the quit-confirmation dialog, instead of reading the process-wide default context (flyingrobots/bijou#917).
@@ -1174,13 +1178,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   in truecolor, ANSI-256, and ANSI-16 output. Legacy vivid presets are
   unchanged.
 
-## [8.0.0] - 2026-10-24
+### Earlier 8.0.0 preparation (2026-10-24)
 
-Stable release preparation. The live acceptance packet records candidate
-validation; a stable tag, human release signoff and registry publication remain
-separate gates. The historical `8.0.0-rc.1` entry below is preserved.
+The historical `8.0.0-rc.1` entry below is preserved.
 
-### Added
+#### Added
 
 - DOGFOOD publishes translated Latest Features and MCP package guides, labels
   archive-backed reader articles, and follows the running release version in
