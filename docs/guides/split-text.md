@@ -40,3 +40,31 @@ Translations and the font line size use Braille dots. A terminal cell contains t
 Character targets follow grapheme clusters. Glyph placement uses the advances supplied by `RasterFont`. Words are whitespace-separated, visual lines wrap before words at the given width, and an overlong word can clip at the viewport edge. Explicit line breaks remain in the layout. Each tween normally targets one group, such as `.words`.
 
 The `static` output mode and `reducedMotion: true` render the final pose. The `pipe` and `accessible` modes render plain text.
+
+## Sweep a gradient across the letters
+
+Press **4** in `npm run fonts:animate` to sweep the active theme's brand gradient across the Braille text. `createGradient()` accepts RGB stops at normalized positions. `gradientSurface()` applies the sampled color to the visible glyphs on a copy of a Surface, retaining their dot patterns and backgrounds.
+
+```ts
+import { createGradient, gradientSurface, tween } from '@flyingrobots/bijou-tui';
+
+const gradient = createGradient([
+  { pos: 0, color: [64, 160, 255] },
+  { pos: 1, color: [255, 80, 176] },
+]);
+
+const sweep = tween.to([{ offset: 0 }], {
+  props: { offset: 1 },
+  duration: 1,
+  repeat: 1,
+  yoyo: true,
+  ease: 'power1.inOut',
+});
+
+const offset = sweep.sample(elapsedSeconds, 0, 'offset');
+const colored = gradientSurface(frame, gradient, { offset, wrap: true });
+```
+
+_Listing 2. A gradient moves forward and then reverses using an offset tween._
+
+`tween.to()` takes starting property values per target and destination values under `props`. Sample a property by elapsed seconds, target index, and name. Use a numeric `stagger` for a delay between targets, or `stagger: { grid: [5, 13], from: 'center', amount: 1 }` to spread start times outward across a row-major grid. `repeat` counts additional passes, and `-1` repeats indefinitely. `repeatDelay` adds a pause between passes. Call `revert()` to sample the starting values again.

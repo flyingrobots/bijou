@@ -1,0 +1,22 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Animate numeric properties and apply gradients to terminal Surfaces",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "docs/guides/split-text.md",
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/animate.ts",
+    "packages/bijou-tui/src/index.part08.ts",
+    "packages/bijou-tui/src/motion-stagger.ts",
+    "packages/bijou-tui/src/property-motion.test.ts",
+    "packages/bijou-tui/src/property-motion.ts",
+    "packages/bijou-tui/src/surface-gradient.ts",
+    ".graft/receipts/surface-gradient-property-motion.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "Four tests failed for the missing APIs before implementation. Fourteen focused tests passed after implementation, along with workspace lint, focused ESLint, test typecheck, and strict demo typecheck."
+}

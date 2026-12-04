@@ -21,4 +21,4 @@ Specimens use a 16-pixel minimum. The smallest sizes add letter spacing to keep 
 
 ## Text animation
 
-Run `npm run fonts:animate` to try SplitText with the bundled Space Grotesk font. Press **1** for characters, **2** for words, or **3** for lines. The sample reflows when the terminal resizes. See the [SplitText guide](../../docs/guides/split-text.md) for the API.
+Run `npm run fonts:animate` to try SplitText with the bundled Space Grotesk font. Press **1** for characters, **2** for words, **3** for lines, or **4** for a gradient sweep. The sample reflows when the terminal resizes. See the [SplitText guide](../../docs/guides/split-text.md) for the API.
