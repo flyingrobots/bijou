@@ -12,6 +12,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 - The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
 - `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
 
+### Changed
+
+- The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
+- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
+
 ## [8.0.0] - 2026-12-03
 
 Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
@@ -96,12 +101,6 @@ Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@fl
   nearest free cell that has support under it, so no glyph is trapped or left resting on air.
 
 ### Changed
-
-- The Mermaid showcase includes ten light and dark theme pairs from the Theme Book survey, ordered by their average readability score. Use F3 to browse them.
-
-- In the Mermaid showcase, Ctrl+T switches between light and dark within the current theme. F3 cycles through theme families and keeps the current light or dark mode.
-
-- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors are adjusted for contrast and separation in terminal palettes. The Mermaid pie chart draws its slices with colored Braille dots and uses matching colors in the legend.
 
 - `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
 

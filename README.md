@@ -66,7 +66,7 @@ The [feature inventory](docs/features.md) covers the packages, all Component fam
 
 ## What's New in v8.0.0
 
-**Mermaid and font showcases (checkout preview after `v8.0.0-alpha.4`).** The experimental Mermaid package renders 33 diagram types into terminal cells. Run `npm run build`, then `npm run mermaid:app`. Press **t** to see the TypeScript that draws the current diagram, **F3** to cycle theme families, and **Ctrl+T** to switch between light and dark. The deck uses the refreshed shell palettes and includes ten pairs from the [Theme Book survey](https://github.com/flyingrobots/theme-book/tree/main/docs/talks/theme-survey). [Mermaid guide](docs/guides/mermaid.md)
+**Unreleased checkout preview.** The experimental Mermaid package renders 33 diagram types into terminal cells. Run `npm run build`, then `npm run mermaid:app`. Press **t** to see the TypeScript that draws the current diagram, **F3** to cycle theme families, and **Ctrl+T** to switch between light and dark. The deck uses the refreshed shell palettes and includes ten pairs from the [Theme Book survey](https://github.com/flyingrobots/theme-book/tree/main/docs/talks/theme-survey). [Mermaid guide](docs/guides/mermaid.md)
 
 ![Mermaid pie chart with a Risque heading and matching Braille slices and legend](assets/screenshots/mermaid-fonts/mermaid-pie.png)
 
