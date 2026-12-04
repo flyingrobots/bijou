@@ -81,6 +81,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- The Mermaid showcase puts each diagram’s name above it in large Bungee Hairline lettering, with plain-text headings in accessible and pipe output.
+
 - The Mermaid showcase includes ten light and dark theme pairs from the Theme Book survey, ordered by their average readability score. Use F3 to browse them.
 
 - In the Mermaid showcase, Ctrl+T switches between light and dark within the current theme. F3 cycles through theme families and keeps the current light or dark mode.

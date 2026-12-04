@@ -21,6 +21,7 @@ import {
 import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/docs/dogfood-shell-themes.js';
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
+import { showcaseHeading } from './showcase-heading.js';
 import { SURVEY_SHELL_THEMES } from './survey-themes.js';
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
@@ -90,17 +91,15 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
   const accW = Math.min(width - 4, Math.max(40, ...accLines.map((l) => graphemeWidth(stripAnsi(l)))));
   const accSurf = parseAnsiToSurface(accStr, Math.max(1, accW), Math.max(1, accLines.length));
 
-  const totalH = Math.max(height, 3 + diagSurf.height + 2 + accSurf.height + 1);
+  const heading = showcaseHeading(entry.name, width, height, themedCtx);
+  const diagramY = heading.height + 1;
+  const totalH = Math.max(height, diagramY + diagSurf.height + 2 + accSurf.height + 1);
   const full = createSurface(Math.max(1, width), totalH);
-  const title = ` [${model.index + 1}/${DEMOS.length}] ${entry.name.toUpperCase()}  •  mode: ${mode} `;
-  full.blit(parseAnsiToSurface(title, Math.min(width, graphemeWidth(title)), 1), 0, 0);
-
+  full.blit(heading, Math.max(0, Math.floor((width - heading.width) / 2)), 0);
   const diagX = Math.max(0, Math.floor((width - diagSurf.width) / 2));
-  full.blit(diagSurf, diagX, 2);
-
+  full.blit(diagSurf, diagX, diagramY);
   const accX = Math.max(2, Math.floor((width - accSurf.width) / 2));
-  full.blit(accSurf, accX, 3 + diagSurf.height);
-
+  full.blit(accSurf, accX, diagramY + diagSurf.height + 1);
   const maxScroll = Math.max(0, totalH - height);
   const offset = Math.min(model.scroll, maxScroll);
   const view = createSurface(Math.max(1, width), Math.max(1, height));

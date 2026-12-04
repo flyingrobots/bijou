@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BIJOU_LIGHT, themeContrastRatio } from '@flyingrobots/bijou';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import { SURVEY_SHELL_THEMES } from '../examples/survey-themes.js';
+import { showcaseHeading } from '../examples/showcase-heading.js';
 import {
   renderAgentflowToSurface,
   renderErToSurface,
@@ -16,6 +17,17 @@ import {
 } from './index.js';
 
 describe('@flyingrobots/bijou-mermaid', () => {
+  it('renders a big Braille heading and keeps a plain diagram name in accessible mode', () => {
+    const heading = showcaseHeading('pie', 100, 35, createTestContext());
+    expect(heading.height).toBe(7);
+    expect(heading.width).toBeLessThanOrEqual(100);
+    expect(heading.get(4, 0).char).toMatch(/[\u2801-\u28ff]/u);
+
+    const plain = showcaseHeading('pie', 100, 35, createTestContext({ mode: 'accessible' }));
+    expect(plain.height).toBe(1);
+    expect([0, 1, 2].map((x) => plain.get(x, 0).char).join('')).toBe('PIE');
+  });
+
   it('loads ten ranked survey pairs with readable terminal roles', () => {
     expect(SURVEY_SHELL_THEMES).toHaveLength(10);
     expect(SURVEY_SHELL_THEMES[0]?.label).toBe('Visual Studio C/C++');
