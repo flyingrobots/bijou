@@ -2,6 +2,7 @@ import { direction } from './vendor/pele/layout/compound.js';
 import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
 import { ArchitectureDb, populate as populateArch } from './vendor/pele/diagrams/architecture/db.js';
 import { parseArchitecture } from './vendor/pele/diagrams/architecture/parser.js';
+import type { Block } from './vendor/pele/diagrams/block/types.js';
 import { BlockDb } from './vendor/pele/diagrams/block/db.js';
 import { parseBlock } from './vendor/pele/diagrams/block/parser.js';
 import { C4Db } from './vendor/pele/diagrams/c4/db.js';
@@ -80,16 +81,20 @@ export function renderBlockToSurface(source: string, options: GraphTerminalOptio
   const db = new BlockDb();
   if (pre.title) db.title = pre.title;
   parseBlock(encoded, db);
+  const nodes: GenericNode[] = [];
+  function addBlocks(blocks: readonly Block[], parentId?: string): void {
+    for (const block of blocks) {
+      nodes.push({ id: block.id, lines: [block.label || block.id], parentId,
+        isGroup: Boolean(block.children?.length), rounded: block.type === 'round' });
+      if (block.children) addBlocks(block.children, block.id);
+    }
+  }
+  addBlocks(db.blocks);
   return renderGenericGraphToSurface(
     {
       title: db.title,
       dir: 'LR',
-      nodes: db.blocks.map((b) => ({
-        id: b.id,
-        lines: [b.label || b.id],
-        isGroup: (b.children?.length ?? 0) > 0,
-        rounded: b.type === 'round',
-      })),
+      nodes,
       edges: db.edges.map((e) => ({ start: e.start ?? '', end: e.end ?? '', label: e.label })),
     },
     options,
@@ -119,8 +124,9 @@ export function renderC4ToSurface(source: string, options: GraphTerminalOptions 
   if (pre.title) db.title = pre.title;
   parseC4(encoded, db);
   const nodes: GenericNode[] = [];
-  for (const b of db.boundaries) if (b.alias !== 'global') nodes.push({ id: b.alias, lines: [b.label || b.alias], isGroup: true });
-  for (const s of db.shapes) nodes.push({ id: s.alias, lines: s.techn ? [s.label, `[${s.techn}]`] : [s.label], rounded: true });
+  const [root, ...boundaries] = db.boundaries;
+  for (const b of boundaries) nodes.push({ id: b.alias, lines: [b.label || b.alias], isGroup: true, parentId: b.parent === root ? undefined : b.parent?.alias });
+  for (const s of db.shapes) nodes.push({ id: s.alias, parentId: s.parent === root ? undefined : s.parent?.alias, lines: s.techn ? [s.label, `[${s.techn}]`] : [s.label], rounded: true });
   return renderGenericGraphToSurface(
     { title: db.title, dir: 'TB', nodes, edges: db.rels.map((r) => ({ start: r.from, end: r.to, label: r.label, dashed: true })) },
     options,

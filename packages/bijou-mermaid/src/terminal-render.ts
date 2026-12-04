@@ -64,6 +64,8 @@ export function renderFlowDbToSurface(
         end: e.end,
         label: e.label ? decodeEntities(e.label) : undefined,
         dashed: e.pattern === 'dotted',
+        invisible: e.pattern === 'invisible',
+        arrowStart: e.arrowTypeStart !== 'arrow_open' && e.arrowTypeStart !== 'none',
         arrowEnd: e.arrowTypeEnd !== 'arrow_open' && e.arrowTypeEnd !== 'none',
       })),
     },

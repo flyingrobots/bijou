@@ -33,6 +33,8 @@ export interface GenericEdge {
   label?: string;
   dashed?: boolean;
   arrowEnd?: boolean;
+  arrowStart?: boolean;
+  invisible?: boolean;
 }
 
 export interface GenericGraphSpec {
