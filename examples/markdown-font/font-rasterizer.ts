@@ -14,6 +14,20 @@ export class FontRasterizer {
     this.#family = family;
   }
 
+  /** Show mapped glyphs individually when a font lacks the specimen alphabet. */
+  public sampleGlyphs(script?: RegExp): string {
+    const characters = new Set<string>();
+    for (let index = 1; index < this.#font.glyphs.length && characters.size < 12; index++) {
+      const code = this.#font.glyphs.get(index).unicode;
+      if (code === undefined) continue;
+      const character = String.fromCodePoint(code);
+      if (/[\p{Letter}\p{Symbol}]/u.test(character) && (script?.test(character) ?? true)) {
+        characters.add(character);
+      }
+    }
+    return [...characters].join(this.#font.charToGlyphIndex(' ') === 0 ? '' : ' ');
+  }
+
   /** Unsupported text stays readable through the normal Markdown heading renderer. */
   public forText(text: string): RasterFont | undefined {
     if (text.length > 20_000 || text.trim() === '') return undefined;
