@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "924D2F9C-699D-4304-946E-3E8471801CC0",
+  "agent": "codex",
+  "task": "Define the official Bijou dark terminal palette",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "packages/bijou/src/core/theme/bijou-dark-preset.ts",
+    "packages/bijou/src/core/theme/sapphire-preset.ts",
+    "packages/bijou/src/core/theme/sapphire-presets.test.ts",
+    "docs/CHANGELOG.md",
+    ".graft/receipts/2026-12-03-bijou-dark-palette.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "The muted-text regression failed at 6.75:1 on the previous preset. Theme Book WCAG AAA audit, 94 focused local tests, workspace lint, and the Components Library static table launch passed. The dark Braille pie was rendered and inspected."
+}

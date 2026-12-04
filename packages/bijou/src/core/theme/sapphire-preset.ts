@@ -1,7 +1,31 @@
-import type { Theme } from './tokens.js';
+import type { TextModifier, Theme } from './tokens.js';
 import { compileRuleAuthoredPreset } from './preset-authoring.js';
 import { createSapphireReferencePalette } from './sapphire-palette.js';
 import { minContrastWith, mostVivid, scope } from './theme-rules.js';
+
+// Theme Book 0.6.0 high-contrast palette, Rampensau, lavender seed #b7a0ff.
+// The terminal book sets the canvas to the fourth-darkest neutral and mixes
+// foreground ink into it for Surface depth, muted labels, and chrome.
+const darkTokens = {
+  ink: { primary: '#f8f8f9', secondary: '#f0f0f0', elevated: '#ffffff', muted: '#d4d4d5' },
+  brand: {
+    primary: '#d4d4d5',
+    accent: '#b7a0ff',
+    success: '#13cc61',
+    warning: '#df9c01',
+    error: '#ff6e6a',
+    info: '#00bde8',
+  },
+  surfaceBase: {
+    primary: '#141415',
+    secondary: '#212122',
+    elevated: '#2a2a2b',
+    overlay: '#09090a',
+    muted: '#1a1a1b',
+  },
+  borderBase: { muted: '#7e7e7f', scrollTrack: '#8a8a8b' },
+  uiBase: { trackEmpty: '#585859' },
+};
 
 // Generated light tokens from theme-book 0.6.0.
 // theme-book theme --seed "#0f4f95" --seed "#228044" --preset shadcn --mood editorial --generator poline --hex --audit
@@ -24,9 +48,9 @@ const lightTokens = {
   uiBase: { trackEmpty: '#dedfe1' },
 };
 
-/** Compile one mode of the shared Sapphire Noir first-party theme system. */
+/** Compile a first-party mode with its own reference colors and shared token roles. */
 export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
-  const reference = createSapphireReferencePalette(mode);
+  const reference = mode === 'light' ? createSapphireReferencePalette('light') : darkTokens;
   const palette = mode === 'light' ? {
     ...reference,
     ink: { ...reference.ink, ...lightTokens.ink },
@@ -34,6 +58,7 @@ export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
     surfaceBase: lightTokens.surfaceBase,
     uiBase: lightTokens.uiBase,
   } : reference;
+  const subdued: TextModifier[] = mode === 'light' ? ['dim'] : [];
   return compileRuleAuthoredPreset({
     name: `bijou-${mode}`,
     mode,
@@ -51,9 +76,9 @@ export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
         error: { ref: 'brand.error' },
         warning: { ref: 'brand.warning' },
         info: { ref: 'brand.info' },
-        pending: { fg: { ref: 'ink.muted' }, modifiers: ['dim'] },
+        pending: { fg: { ref: 'ink.muted' }, modifiers: subdued },
         active: { ref: 'semantic.accent' },
-        muted: { fg: { ref: 'ink.muted' }, modifiers: ['dim', 'strikethrough'] },
+        muted: { fg: { ref: 'ink.muted' }, modifiers: [...subdued, 'strikethrough'] },
       },
       semantic: {
         success: { ref: 'status.success' },
@@ -65,7 +90,7 @@ export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
           minContrast: 4.5,
           not: ['brand.success', 'brand.warning', 'brand.error', 'brand.info'],
         }),
-        muted: { fg: { ref: 'ink.muted' }, modifiers: ['dim'] },
+        muted: { fg: { ref: 'ink.muted' }, modifiers: subdued },
         primary: { fg: { ref: 'decision.primaryText' }, modifiers: ['bold'] },
       },
       border: {

@@ -1,10 +1,9 @@
 import { compileSapphirePreset } from './sapphire-preset.js';
 
 /**
- * BIJOU_DARK — the calm first-party dark theme.
+ * BIJOU_DARK — the first-party dark terminal theme.
  *
- * This preset is intentionally less saturated than the legacy cyan/magenta
- * palette. It keeps neutral surfaces dominant, separates focus/brand/status
- * roles, and preserves readable foregrounds across dense product surfaces.
+ * Near-white ink, charcoal surfaces, and lavender focus support dense
+ * terminal layouts. Muted labels keep their full foreground color.
  */
 export const BIJOU_DARK = compileSapphirePreset('dark');
