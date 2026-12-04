@@ -9,7 +9,11 @@ const rasterizer = new FontRasterizer(readFileSync(fontFile), 'Risque');
 /** Render a single diagram name, with legible text for small or plain-text views. */
 export function showcaseHeading(name: string, width: number, height: number, ctx: BijouContext): Surface {
   const text = name.toUpperCase();
-  const plain = () => parseAnsiToSurface(text, Math.max(1, Math.min(width, graphemeWidth(text))), 1);
+  const accent = ctx.semantic('accent');
+  const styled = !ctx.theme.noColor && (ctx.mode === 'interactive' || ctx.mode === 'static');
+  const plain = () => parseAnsiToSurface(
+    styled ? ctx.style.styled(accent, text) : text, Math.max(1, Math.min(width, graphemeWidth(text))), 1,
+  );
   if (ctx.mode === 'pipe' || ctx.mode === 'accessible') return plain();
 
   const font = rasterizer.forText(text);
@@ -30,6 +34,6 @@ export function showcaseHeading(name: string, width: number, height: number, ctx
       fractionalCoverage: true,
     },
     renderer: { kind: 'braille' },
-    fg: ctx.theme.noColor ? undefined : ctx.semantic('primary').hex,
+    ...(styled ? { fg: accent.hex } : {}),
   });
 }

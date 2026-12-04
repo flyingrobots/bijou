@@ -1,12 +1,9 @@
 import {
   BIJOU_DARK,
-  accordion,
   cloneContextWithTheme,
   createSurface,
-  graphemeWidth,
   parseAnsiToSurface,
   renameRuleAuthoredTheme,
-  stripAnsi,
   type BijouContext,
   type OutputMode,
 } from '@flyingrobots/bijou';
@@ -22,6 +19,7 @@ import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/doc
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
 import { showcaseHeading } from './showcase-heading.js';
+import { showcaseSources } from './showcase-sources.js';
 import { SURVEY_SHELL_THEMES } from './survey-themes.js';
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
@@ -63,15 +61,15 @@ const baseCtx = initDefaultContext(lightPreview ? { theme: previewTheme, themeMo
 let activeCtx: BijouContext = baseCtx;
 
 function renderSlide(model: ShowcaseModel, width: number, height: number) {
-  const entry = DEMOS[model.index]!;
+  const entry = DEMOS[model.index];
+  if (entry === undefined) throw new RangeError('Diagram index is outside the showcase.');
   const mode = MODES[model.modeIndex] ?? 'interactive';
   const themedCtx: BijouContext = { ...activeCtx, mode };
   const previewPie = themedCtx.theme.theme === previewTheme && entry.name === 'pie' && !themedCtx.theme.noColor
     && (mode === 'interactive' || mode === 'static');
   const diagramCtx = previewPie ? cloneContextWithTheme(themedCtx, BIJOU_DARK) : themedCtx;
-  const rawSurf = entry.surface(diagramCtx);
-  const diagText = entry.run(diagramCtx);
-  const diagSurf = parseAnsiToSurface(diagText, rawSurf.width, rawSurf.height);
+  const chart = entry.render(diagramCtx);
+  const diagSurf = parseAnsiToSurface(chart.text, chart.surface.width, chart.surface.height);
   if (previewPie) {
     for (let y = 0; y < diagSurf.height; y++) {
       for (let x = 0; x < diagSurf.width; x++) {
@@ -79,17 +77,7 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
       }
     }
   }
-  const tsCode = `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';\n\nconst { surface, text } = ${entry.apiName}(source, { ctx });`;
-  const accStr = accordion(
-    [
-      { title: 'Mermaid Source (press m)', content: entry.source, expanded: model.openMermaid },
-      { title: 'TypeScript API (press t)', content: tsCode, expanded: model.openTs },
-    ],
-    { ctx: themedCtx },
-  );
-  const accLines = accStr.split('\n');
-  const accW = Math.min(width - 4, Math.max(40, ...accLines.map((l) => graphemeWidth(stripAnsi(l)))));
-  const accSurf = parseAnsiToSurface(accStr, Math.max(1, accW), Math.max(1, accLines.length));
+  const accSurf = showcaseSources(entry, model.openMermaid, model.openTs, Math.max(1, width - 4), themedCtx);
 
   const heading = showcaseHeading(entry.name, width, height, themedCtx);
   const diagramY = heading.height + 1;
@@ -110,11 +98,11 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
 const page: FramePage<ShowcaseModel, ShowcaseMsg> = {
   id: 'mermaid',
   title: 'Mermaid',
-  init: () => [{ index: lightPreview ? DEMOS.findIndex((entry) => entry.name === 'pie') : 0, modeIndex: 0, openMermaid: false, openTs: false, scroll: 0 }, []],
+  init: () => [{ index: lightPreview ? DEMOS.findIndex((entry) => entry.name === 'pie') : 0, modeIndex: 0, openMermaid: true, openTs: true, scroll: 0 }, []],
   keyMap,
   searchTitle: 'Diagrams',
   searchItems: () =>
-    DEMOS.map((d, i) => ({ id: d.name, label: `${i + 1}. ${d.name}`, action: { type: 'jump', index: i } satisfies ShowcaseMsg })),
+    DEMOS.map((d, i) => ({ id: d.name, label: `${String(i + 1)}. ${d.name}`, action: { type: 'jump', index: i } satisfies ShowcaseMsg })),
   update(msg, model) {
     if (!('type' in msg)) return [model, []];
     if (msg.type === 'step') return [{ ...model, index: (model.index + msg.delta + DEMOS.length) % DEMOS.length, scroll: 0 }, []];

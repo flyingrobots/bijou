@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BIJOU_LIGHT, themeContrastRatio } from '@flyingrobots/bijou';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import { SURVEY_SHELL_THEMES } from '../examples/survey-themes.js';
+import { DEMOS_A } from '../examples/demo-samples-a.js';
+import { showcaseSources } from '../examples/showcase-sources.js';
 import { showcaseHeading } from '../examples/showcase-heading.js';
 import {
   renderAgentflowToSurface,
@@ -29,6 +31,8 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect(heading.height).toBe(7);
     expect(heading.width).toBeLessThanOrEqual(100);
     const row = (y: number) => Array.from({ length: heading.width }, (_, x) => heading.get(x, y).char);
+    const firstInk = row(0).findIndex((char) => /[\u2801-\u28ff]/u.test(char));
+    expect(heading.get(firstInk, 0).fg).toBe(createTestContext().semantic('accent').hex);
     expect(row(0).join('')).toMatch(/[\u2801-\u28ff]/u);
     const lastRowDots = row(6).map((char) => (char.codePointAt(0) ?? 0) - 0x2800);
     expect(lastRowDots.some((dots) => dots > 0)).toBe(true);
@@ -39,6 +43,22 @@ describe('@flyingrobots/bijou-mermaid', () => {
     expect([0, 1, 2].map((x) => plain.get(x, 0).char).join('')).toBe('PIE');
   });
 
+  it('places the matching Mermaid and TypeScript sources side by side', () => {
+    const ctx = createTestContext();
+    const demo = DEMOS_A.find(({ name }) => name === 'venn');
+    if (demo === undefined) throw new Error('Expected the Venn showcase demo.');
+    const source = showcaseSources(demo, true, true, 120, ctx);
+    const row = (y: number) => source.getRow(y).map(({ char }) => char).join('');
+    const right = Array.from({ length: source.height }, (_, y) => row(y).slice(62)).join('\n');
+    expect(row(0).slice(0, 58)).toContain('Mermaid Source');
+    expect(row(0).slice(62)).toContain('TypeScript API');
+    expect(row(1).slice(0, 58)).toContain('venn-beta');
+    expect(right).toContain('renderVennToSurface');
+    expect(right).toContain('width: 60');
+    expect(right).toContain('height: 20');
+    expect(demo.render(ctx).surface.width).toBe(60);
+  });
+
   it('loads ten ranked survey pairs with readable terminal roles', () => {
     expect(SURVEY_SHELL_THEMES).toHaveLength(10);
     expect(SURVEY_SHELL_THEMES[0]?.label).toBe('Visual Studio C/C++');
@@ -47,7 +67,7 @@ describe('@flyingrobots/bijou-mermaid', () => {
       for (const { id, theme } of modes ?? []) {
         for (const [role, color] of Object.entries(theme.semantic)) {
           for (const { bg } of Object.values(theme.surface)) {
-            expect(bg && themeContrastRatio(color.hex, bg), `${label} ${id} ${role} on ${bg}`)
+            expect(bg && themeContrastRatio(color.hex, bg), `${label} ${id} ${role} on ${String(bg)}`)
               .toBeGreaterThanOrEqual(4.5);
           }
         }
@@ -73,7 +93,7 @@ describe('@flyingrobots/bijou-mermaid', () => {
     const out = renderMermaid('flowchart LR\n  A[Start] --> B[End]', { ctx: pipeCtx });
     expect(out).toContain('Start');
     expect(out).toContain('End');
-    expect(/\x1b/.test(out)).toBe(false);
+    expect(out.includes('\x1b')).toBe(false);
   });
 
   it.each(['info\n  showInfo', '---\ntitle: A longer title for the Mermaid information diagram\n---\ninfo\n  showInfo'])(

@@ -7,7 +7,7 @@ const DEMOS = [...DEMOS_A, ...DEMOS_B];
 
 const args = process.argv.slice(2);
 if (args.includes('--list')) {
-  console.log(DEMOS.map((d, i) => `${i + 1}. ${d.name}`).join('\n'));
+  console.log(DEMOS.map((d, i) => `${String(i + 1)}. ${d.name}`).join('\n'));
   process.exit(0);
 }
 
@@ -20,7 +20,7 @@ let failed = 0;
 for (const demo of selected) {
   console.log(`\n==================== ${demo.name.toUpperCase()} ====================`);
   try {
-    console.log(demo.run(ctx));
+    console.log(demo.render(ctx).text);
     passed++;
   } catch (err) {
     failed++;
@@ -28,5 +28,5 @@ for (const demo of selected) {
   }
 }
 
-console.log(`\nSummary: ${passed}/${selected.length} rendered (${failed} failed).`);
+console.log(`\nSummary: ${String(passed)}/${String(selected.length)} rendered (${String(failed)} failed).`);
 if (failed > 0) process.exit(1);
