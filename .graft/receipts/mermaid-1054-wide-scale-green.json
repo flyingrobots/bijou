@@ -1,0 +1,30 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): fit labels to terminal cells and honor descending axes",
+  "bytesConsumed": 157082,
+  "filesRead": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/chart-xy-treemap.ts",
+    "packages/bijou-mermaid/src/packet-railroad-ishikawa-render.ts",
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/timeline-journey-git-render.ts",
+    "packages/bijou-mermaid/src/tree-kanban-render.ts",
+    "packages/bijou-mermaid/src/wardley-cynefin-render.ts",
+    "packages/bijou-mermaid/src/xy-chart-render.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/chart-xy-treemap.ts",
+    "packages/bijou-mermaid/src/packet-railroad-ishikawa-render.ts",
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/timeline-journey-git-render.ts",
+    "packages/bijou-mermaid/src/tree-kanban-render.ts",
+    "packages/bijou-mermaid/src/wardley-cynefin-render.ts",
+    "packages/bijou-mermaid/src/xy-chart-render.ts",
+    ".graft/receipts/mermaid-1054-wide-scale-green.json"
+  ],
+  "tripwires": [],
+  "validation": "Focused tests 90/90, including participant borders and exact descending-axis endpoints in both orientations. All 33 bundled demo outputs matched preceding candidate; workspace lint, test typecheck and package ESLint passed."
+}

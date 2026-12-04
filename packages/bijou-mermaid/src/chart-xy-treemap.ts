@@ -1,3 +1,4 @@
+import { clipToWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildTreemap, type TreemapNode } from '#pele/diagrams/treemap/model.js';
 import { parseTreemap } from '#pele/diagrams/treemap/parser.js';
@@ -44,7 +45,7 @@ export function renderTreemapToSurface(source: string, options: ChartTerminalOpt
       const color = seriesColor(pal, depth * 2 + i);
       drawSurfaceBox(surface, nx, ny, nw, nh, { fg: color });
       const label = node.value !== undefined ? `${node.name} (${String(node.value)})` : node.name;
-      writeSurfaceText(surface, nx + 2, ny + 1, label.slice(0, Math.max(0, nw - 3)), color, undefined, ['bold']);
+      writeSurfaceText(surface, nx + 2, ny + 1, clipToWidth(label, Math.max(0, nw - 3)), color, undefined, ['bold']);
       if (node.children && node.children.length > 0 && nh >= 6 && nw >= 8) {
         layoutSlice(node.children, nx + 1, ny + 2, nw - 2, nh - 3, depth + 1);
       }

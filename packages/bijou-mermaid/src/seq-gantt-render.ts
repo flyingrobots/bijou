@@ -1,4 +1,4 @@
-import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { clipToWidth, graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { GanttDb } from '#pele/diagrams/gantt/db.js';
 import { parseGantt } from '#pele/diagrams/gantt/parser.js';
@@ -47,7 +47,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
     actorX.set(a.name, cx);
     const color = seriesColor(pal, i);
     for (let r = titleOffset + 3; r < height - 3; r++) surface.set(cx, r, { char: '│', fg: pal.muted });
-    const label = decodeEntities(a.description).slice(0, actorColW - 2);
+    const label = clipToWidth(decodeEntities(a.description), actorColW - 2);
     const tx = bx + Math.max(1, Math.floor((actorColW - graphemeWidth(label)) / 2));
     drawSurfaceBox(surface, bx, titleOffset, actorColW, 3, { fg: color, rounded: true });
     writeSurfaceText(surface, tx, titleOffset + 1, label, color, undefined, ['bold']);
@@ -67,7 +67,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
         : m.placement === PLACEMENT.RIGHTOF ? x2 + 1 : (x1 + x2 - boxWidth) / 2;
       const left = Math.max(0, Math.min(Math.round(anchor), width - boxWidth));
       drawSurfaceBox(surface, left, row, boxWidth, 3, { fg: pal.accent });
-      writeSurfaceText(surface, left + 2, row + 1, text.slice(0, boxWidth - 4), pal.fg);
+      writeSurfaceText(surface, left + 2, row + 1, clipToWidth(text, boxWidth - 4), pal.fg);
       return;
     }
     const lineChar = sequenceStroke(m.type);
@@ -122,7 +122,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   tasks.forEach((t, i) => {
     const r = titleOffset + i * 2;
     const color = t.crit ? seriesColor(pal, 1) : t.done ? pal.muted : t.active ? pal.edge : seriesColor(pal, i);
-    writeSurfaceText(surface, 1, r, t.task.slice(0, labelW - 2), pal.fg);
+    writeSurfaceText(surface, 1, r, clipToWidth(t.task, labelW - 2), pal.fg);
     surface.set(labelW - 1, r, { char: '│', fg: pal.muted });
     const x0 = labelW + Math.round(((t.startTime.getTime() - minT) / (maxT - minT)) * (barAreaW - 2));
     const x1 = Math.max(x0 + 1, labelW + Math.round(((t.endTime.getTime() - minT) / (maxT - minT)) * (barAreaW - 2)));

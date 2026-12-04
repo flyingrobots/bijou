@@ -1,4 +1,4 @@
-import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { clipToWidth, graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { KanbanDb } from '#pele/diagrams/kanban/db.js';
 import { parseKanban } from '#pele/diagrams/kanban/parser.js';
@@ -91,12 +91,12 @@ export function renderKanbanToSurface(source: string, options: TreeBoardOptions 
     const x = si * (colW + gap);
     const color = seriesColor(pal, si);
     drawSurfaceBox(surface, x, titleOffset, colW, height - titleOffset, { fg: color, dashed: true });
-    writeSurfaceText(surface, x + 2, titleOffset + 1, sec.label.slice(0, colW - 4), color, undefined, ['bold']);
+    writeSurfaceText(surface, x + 2, titleOffset + 1, clipToWidth(sec.label, colW - 4), color, undefined, ['bold']);
     sec.items.forEach((item, ii) => {
       const cy = titleOffset + 3 + ii * 4;
       drawSurfaceBox(surface, x + 1, cy, colW - 2, 3, { fg: pal.fg, rounded: true });
       const tag = item.priority ? `[${item.priority.charAt(0)}] ` : '';
-      writeSurfaceText(surface, x + 2, cy + 1, (tag + item.label).slice(0, colW - 4), pal.fg);
+      writeSurfaceText(surface, x + 2, cy + 1, clipToWidth(tag + item.label, colW - 4), pal.fg);
     });
   });
 

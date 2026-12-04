@@ -1,3 +1,4 @@
+import { clipToWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildCynefin } from '#pele/diagrams/cynefin/model.js';
 import { parseCynefin } from '#pele/diagrams/cynefin/parser.js';
@@ -80,7 +81,7 @@ export function renderCynefinToSurface(source: string, options: ChartTerminalOpt
     drawSurfaceBox(surface, q.x, q.y, hw, hh, { fg: q.color });
     writeSurfaceText(surface, q.x + 2, q.y + 1, q.name.toUpperCase(), q.color, undefined, ['bold']);
     model.domains.get(q.name)?.items.forEach((item, idx) => {
-      if (idx + 2 < hh - 1) writeSurfaceText(surface, q.x + 2, q.y + 2 + idx, `• ${item.label}`.slice(0, hw - 4), pal.fg);
+      if (idx + 2 < hh - 1) writeSurfaceText(surface, q.x + 2, q.y + 2 + idx, clipToWidth(`• ${item.label}`, hw - 4), pal.fg);
     });
   }
   const cw = 18;
@@ -90,7 +91,7 @@ export function renderCynefinToSurface(source: string, options: ChartTerminalOpt
   drawSurfaceBox(surface, cx, cy, cw, ch, { fg: pal.title, rounded: true });
   writeSurfaceText(surface, cx + 4, cy + 1, 'CONFUSED', pal.title, undefined, ['bold']);
   const confused = model.domains.get('confusion');
-  if (confused?.items[0]) writeSurfaceText(surface, cx + 2, cy + 2, confused.items[0].label.slice(0, cw - 4), pal.fg);
+  if (confused?.items[0]) writeSurfaceText(surface, cx + 2, cy + 2, clipToWidth(confused.items[0].label, cw - 4), pal.fg);
 
   return { surface, text: formatSurfaceForOptions(surface, options), width: surface.width, height: surface.height };
 }

@@ -61,11 +61,19 @@ describe('terminal chart coordinates and labels', () => {
   });
 
   it('preserves the ordering and plotted values of a descending value axis', () => {
-    const { text } = renderXyChartToSurface('xychart-beta\n x-axis [A,B]\n y-axis 10 --> 0\n line [10,0]');
-    const rows = text.split('\n');
+    const series = '\n x-axis [A,B]\n y-axis 10 --> 0\n line [10,0]';
+    const size = { width: 31, height: 9 };
+    const rows = renderXyChartToSurface('xychart-beta' + series, size).text.split('\n');
     expect(rows[0]).toMatch(/^\s*0 /u);
-    expect(text).toMatch(/^\s*10 └/mu);
-    expect(rows.filter(row => /[⠁-⣿]/u.test(row)).length).toBeGreaterThan(2);
+    expect(rows.at(-2)).toMatch(/^\s*10 └/u);
+    const ticks = rows.at(-1) ?? '';
+    expect(rows[0]?.charAt(ticks.indexOf('B'))).toMatch(/[⠁-⣿]/u);
+    expect(rows.at(-3)?.charAt(ticks.indexOf('A'))).toMatch(/[⠁-⣿]/u);
+    const horizontal = renderXyChartToSurface('xychart-beta horizontal' + series, size).text.split('\n');
+    const scale = horizontal.at(-1) ?? '';
+    expect(scale).toMatch(/^\s*10 +0$/u);
+    expect(horizontal.find(r => r.startsWith('A'))?.charAt(scale.indexOf('10'))).toMatch(/[⠁-⣿]/u);
+    expect(horizontal.find(r => r.startsWith('B'))?.charAt(scale.lastIndexOf('0'))).toMatch(/[⠁-⣿]/u);
   });
 
   it('draws category rows with horizontal bars proportional to their values', () => {

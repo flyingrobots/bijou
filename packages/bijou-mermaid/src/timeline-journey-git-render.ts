@@ -1,3 +1,4 @@
+import { clipToWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildGit } from '#pele/diagrams/git/db.js';
 import { parseGit } from '#pele/diagrams/git/parser.js';
@@ -30,12 +31,12 @@ export function renderTimelineToSurface(source: string, options: LaneTerminalOpt
   periods.forEach((p, i) => {
     const cx = 1 + i * colW;
     const color = seriesColor(pal, i);
-    writeSurfaceText(surface, cx, titleOffset, p.text.slice(0, colW - 2), color, undefined, ['bold']);
+    writeSurfaceText(surface, cx, titleOffset, clipToWidth(p.text, colW - 2), color, undefined, ['bold']);
     surface.set(cx + 2, spineY, { char: '●', fg: color, modifiers: ['bold'] });
     p.events.forEach((ev, ei) => {
       const ey = spineY + 2 + ei * 3;
       drawSurfaceBox(surface, cx, ey, colW - 2, 3, { fg: color, rounded: true });
-      writeSurfaceText(surface, cx + 1, ey + 1, ev.slice(0, colW - 4), pal.fg);
+      writeSurfaceText(surface, cx + 1, ey + 1, clipToWidth(ev, colW - 4), pal.fg);
     });
   });
 
@@ -59,8 +60,8 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
   tasks.forEach((t, i) => {
     const r = titleOffset + i * 2;
     const color = t.score >= 4 ? pal.edge : t.score >= 3 ? pal.title : seriesColor(pal, 1);
-    writeSurfaceText(surface, 1, r, `${t.section}: `.slice(0, 14), pal.muted);
-    writeSurfaceText(surface, 16, r, t.task.slice(0, 26), pal.fg);
+    writeSurfaceText(surface, 1, r, clipToWidth(`${t.section}: `, 14), pal.muted);
+    writeSurfaceText(surface, 16, r, clipToWidth(t.task, 26), pal.fg);
     const bar = '★'.repeat(Math.max(0, Math.min(5, t.score))) + '☆'.repeat(Math.max(0, 5 - t.score));
     writeSurfaceText(surface, 44, r, bar, color, undefined, ['bold']);
   });
@@ -88,7 +89,7 @@ export function renderGitGraphToSurface(source: string, options: LaneTerminalOpt
   lanes.forEach((name, i) => {
     const y = titleOffset + 1 + i * laneStep;
     laneY.set(name, y);
-    writeSurfaceText(surface, 1, y, name.slice(0, leftPad - 2), seriesColor(pal, i), undefined, ['bold']);
+    writeSurfaceText(surface, 1, y, clipToWidth(name, leftPad - 2), seriesColor(pal, i), undefined, ['bold']);
   });
 
   const commitPos = new Map<string, [number, number]>();
@@ -118,7 +119,7 @@ export function renderGitGraphToSurface(source: string, options: LaneTerminalOpt
     const [x, y] = position;
     const color = seriesColor(pal, Math.max(0, lanes.indexOf(c.branch)));
     surface.set(x, y, { char: c.parents.length > 1 ? '◎' : '●', fg: color, modifiers: ['bold'] });
-    writeSurfaceText(surface, x - 1, y + 1, c.id.slice(0, 5), pal.muted);
+    writeSurfaceText(surface, x - 1, y + 1, clipToWidth(c.id, 5), pal.muted);
     if (c.tags[0] !== undefined) writeSurfaceText(surface, x - 1, y - 1, `[${c.tags[0]}]`, pal.title);
   }
 

@@ -1,4 +1,4 @@
-import { graphemeWidth } from '@flyingrobots/bijou';
+import { clipToWidth, graphemeWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildInfo } from '#pele/diagrams/info/model.js';
 import { parseInfo } from '#pele/diagrams/info/parser.js';
@@ -33,7 +33,7 @@ export function renderPacketToSurface(source: string, options: TreeBoardOptions 
       const bw = (blk.end - blk.start + 1) * cellPerBit + 1;
       const color = seriesColor(pal, ri + bi);
       drawSurfaceBox(surface, col, ry, bw, 3, { fg: color });
-      const lbl = blk.label.slice(0, Math.max(0, bw - 2));
+      const lbl = clipToWidth(blk.label, Math.max(0, bw - 2));
       writeSurfaceText(surface, col + Math.max(1, Math.floor((bw - graphemeWidth(lbl)) / 2)), ry + 1, lbl, color, undefined, ['bold']);
       col += bw - 1;
     });
@@ -102,7 +102,7 @@ export function renderIshikawaToSurface(source: string, options: TreeBoardOption
     }
     writeSurfaceText(surface, Math.max(1, x - 8), up ? spineY - 7 : spineY + 7, `[${cat.text}]`, color, undefined, ['bold']);
     cat.children.slice(0, 3).forEach((sub, si) => {
-      writeSurfaceText(surface, Math.max(1, x - 16), up ? spineY - 2 - si * 2 : spineY + 2 + si * 2, `─ ${sub.text.slice(0, 12)}`, pal.fg);
+      writeSurfaceText(surface, Math.max(1, x - 16), up ? spineY - 2 - si * 2 : spineY + 2 + si * 2, `─ ${clipToWidth(sub.text, 12)}`, pal.fg);
     });
   };
   topCats.forEach((c, i) => { drawBone(c, 16 + i * colStep, true, seriesColor(pal, i)); });

@@ -30,7 +30,7 @@ export function renderXyChartToSurface(source: string, options: ChartTerminalOpt
   const ticks = axis.type === 'band' ? axis.categories : [...new Set(db.plots.flatMap(plot => plot.data.map(([key]) => key)))];
   const min = Number.isFinite(db.yAxis.min) ? (db.hasSetYAxis ? db.yAxis.min : Math.min(0, db.yAxis.min)) : 0;
   const upper = db.hasSetYAxis ? db.yAxis.max : Math.max(0, db.yAxis.max);
-  const max = Number.isFinite(upper) && upper > min ? upper : min + 10;
+  const max = Number.isFinite(upper) && upper !== min ? upper : min + 10;
   const w = options.width ?? 64;
   const h = options.height ?? 18;
   const top = db.title ? 2 : 0;
