@@ -2,10 +2,20 @@ import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
 import { GanttDb } from './vendor/pele/diagrams/gantt/db.js';
 import { parseGantt } from './vendor/pele/diagrams/gantt/parser.js';
+import { decodeEntities } from './vendor/pele/text/entities.js';
+import { LINETYPE, PLACEMENT } from './vendor/pele/diagrams/sequence/types.js';
 import { SeqDb } from './vendor/pele/diagrams/sequence/db.js';
 import { parseSequence } from './vendor/pele/diagrams/sequence/parser.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+
+const dottedSignals = new Set<number>([
+  LINETYPE.DOTTED, LINETYPE.DOTTED_CROSS, LINETYPE.DOTTED_OPEN, LINETYPE.DOTTED_POINT,
+  LINETYPE.BIDIRECTIONAL_DOTTED, LINETYPE.SOLID_TOP_DOTTED, LINETYPE.SOLID_BOTTOM_DOTTED,
+  LINETYPE.STICK_TOP_DOTTED, LINETYPE.STICK_BOTTOM_DOTTED, LINETYPE.SOLID_ARROW_TOP_REVERSE_DOTTED,
+  LINETYPE.SOLID_ARROW_BOTTOM_REVERSE_DOTTED, LINETYPE.STICK_ARROW_TOP_REVERSE_DOTTED,
+  LINETYPE.STICK_ARROW_BOTTOM_REVERSE_DOTTED,
+]);
 
 export interface LaneTerminalOptions extends BijouRenderOptions {
   width?: number;
@@ -26,7 +36,8 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
   const pal = resolveMermaidPalette(options.ctx);
 
   const actors = [...db.actors.values()];
-  const msgs = db.messages.filter((m) => m.from && m.to && typeof m.message === 'string');
+  const msgs = db.messages.flatMap(m => m.from && m.to && typeof m.message === 'string'
+    ? [{ ...m, from: m.from, to: m.to, text: decodeEntities(m.message) }] : []);
   const actorColW = 16;
   const step = actorColW + 4;
   const width = Math.max(40, actors.length * step + 2);
@@ -43,7 +54,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
     actorX.set(a.name, cx);
     const color = pal.series[i % pal.series.length]!;
     for (let r = titleOffset + 3; r < height - 3; r++) surface.set(cx, r, { char: '│', fg: pal.muted });
-    const label = a.description.slice(0, actorColW - 2);
+    const label = decodeEntities(a.description).slice(0, actorColW - 2);
     const tx = bx + Math.max(1, Math.floor((actorColW - graphemeWidth(label)) / 2));
     drawSurfaceBox(surface, bx, titleOffset, actorColW, 3, { fg: color, rounded: true });
     writeSurfaceText(surface, tx, titleOffset + 1, label, color, undefined, ['bold']);
@@ -52,11 +63,21 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
   });
 
   msgs.forEach((m, idx) => {
-    const x1 = actorX.get(m.from!) ?? 0;
-    const x2 = actorX.get(m.to!) ?? 0;
+    const x1 = actorX.get(m.from);
+    const x2 = actorX.get(m.to);
+    if (x1 === undefined || x2 === undefined) return;
     const row = msgStartY + idx * 3;
-    const text = String(m.message);
-    const lineChar = (m.type ?? 0) % 2 === 1 ? '┄' : '─';
+    const text = m.text;
+    if (m.type === LINETYPE.NOTE) {
+      const boxWidth = Math.min(width, graphemeWidth(text) + 4);
+      const anchor = m.placement === PLACEMENT.LEFTOF ? x1 - boxWidth - 1
+        : m.placement === PLACEMENT.RIGHTOF ? x2 + 1 : (x1 + x2 - boxWidth) / 2;
+      const left = Math.max(0, Math.min(Math.round(anchor), width - boxWidth));
+      drawSurfaceBox(surface, left, row, boxWidth, 3, { fg: pal.accent });
+      writeSurfaceText(surface, left + 2, row + 1, text.slice(0, boxWidth - 4), pal.fg);
+      return;
+    }
+    const lineChar = dottedSignals.has(m.type ?? LINETYPE.SOLID) ? '┄' : '─';
     const color = pal.series[idx % pal.series.length]!;
     if (x1 === x2) {
       writeSurfaceText(surface, x1 + 1, row, `╮ ${text}`, color);
