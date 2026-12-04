@@ -3,8 +3,8 @@ import { graphemeWidth, parseAnsiToSurface, type BijouContext, type Surface } fr
 import { layoutRasterText, rasterTextSurface } from '../../bijou-tui/src/index.js';
 import { FontRasterizer } from '../../../examples/markdown-font/font-rasterizer.js';
 
-const fontFile = new URL('../../../assets/fonts/bungee-hairline/BungeeHairline-Regular.ttf', import.meta.url);
-const rasterizer = new FontRasterizer(readFileSync(fontFile), 'Bungee Hairline');
+const fontFile = new URL('../../../assets/fonts/risque/Risque-Regular.ttf', import.meta.url);
+const rasterizer = new FontRasterizer(readFileSync(fontFile), 'Risque');
 
 /** Render a single diagram name, with legible text for small or plain-text views. */
 export function showcaseHeading(name: string, width: number, height: number, ctx: BijouContext): Surface {
@@ -15,12 +15,20 @@ export function showcaseHeading(name: string, width: number, height: number, ctx
   const font = rasterizer.forText(text);
   if (font === undefined) return plain();
   const layout = layoutRasterText(text, font);
-  const columnsPerRow = 2 * layout.width / layout.height;
-  const rows = Math.min(7, Math.floor(height / 4), Math.floor((width - 2) / columnsPerRow));
-  if (rows < 3) return plain();
+  const columnsPerDot = layout.width / (2 * layout.height);
+  const pixels = Math.min(26, Math.floor(height / 4) * 4, Math.floor((width - 2) / columnsPerDot));
+  if (pixels < 12) return plain();
+  const rows = Math.ceil(pixels / 4);
   return rasterTextSurface(text, font, {
-    columns: Math.ceil(rows * columnsPerRow),
+    columns: Math.ceil(pixels * columnsPerDot),
     rows,
+    lineBox: {
+      left: layout.left,
+      top: layout.top,
+      // Pad the last Braille row without increasing the glyph size.
+      bottom: layout.top + layout.height * (rows * 4 / pixels),
+      fractionalCoverage: true,
+    },
     renderer: { kind: 'braille' },
     fg: ctx.theme.noColor ? undefined : ctx.semantic('primary').hex,
   });
