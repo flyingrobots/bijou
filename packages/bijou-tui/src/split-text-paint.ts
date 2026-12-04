@@ -24,6 +24,58 @@ interface InkFrame {
   budget: number;
 }
 
+function spend(frame: InkFrame, samples: number): void {
+  frame.budget -= samples;
+  if (frame.budget < 0) throw new RangeError('Split text frame exceeds its glyph sampling budget.');
+}
+
+function visibleAt(col: number, row: number, opacity: number): boolean {
+  return ((BAYER_4X4[row % 4]?.[col % 4] ?? 0) + 0.5) / 16 < opacity;
+}
+
+/** Project each covered source texel into the Braille dots it overlaps. */
+function paintMinified(
+  frame: InkFrame, { glyph }: PositionedRasterGlyph, left: number, top: number, scale: number,
+  { cos, sin, squash, screenX, screenY, opacity }: ReturnType<typeof textTransform>,
+): void {
+  const g = glyph.geometry;
+  const texelWidth = g.width / g.columns;
+  const texelHeight = g.height / g.rows;
+  const halfWidth = texelWidth * scale / 2;
+  const halfHeight = texelHeight * scale * Math.abs(squash) / 2;
+  const radiusX = Math.abs(cos) * halfWidth + Math.abs(sin) * halfHeight;
+  const radiusY = Math.abs(sin) * halfWidth + Math.abs(cos) * halfHeight;
+  const dotRadius = (Math.abs(cos) + Math.abs(sin)) / 2;
+  spend(frame, g.columns * g.rows);
+  for (let sy = 0; sy < g.rows; sy++) {
+    const v = (sy + 0.5) * texelHeight;
+    for (let sx = 0; sx < g.columns; sx++) {
+      const u = (sx + 0.5) * texelWidth;
+      if (!glyph.sample(g.left + u, g.top + v)) continue;
+      const x = left + u * scale;
+      const y = top + v * scale * squash;
+      const cx = screenX + x * cos - y * sin;
+      const cy = screenY + x * sin + y * cos;
+      const x0 = Math.max(0, Math.floor(cx - radiusX));
+      const x1 = Math.min(frame.width, Math.ceil(cx + radiusX));
+      const y0 = Math.max(0, Math.floor(cy - radiusY));
+      const y1 = Math.min(frame.height, Math.ceil(cy + radiusY));
+      spend(frame, Math.max(0, x1 - x0) * Math.max(0, y1 - y0));
+      for (let row = y0; row < y1; row++) {
+        for (let col = x0; col < x1; col++) {
+          const dx = col + 0.5 - cx;
+          const dy = row + 0.5 - cy;
+          // Screen-axis bounds above and these two texel axes exclude corner-only misses.
+          if (Math.abs(dx * cos + dy * sin) < halfWidth + dotRadius
+            && Math.abs(dy * cos - dx * sin) < halfHeight + dotRadius && visibleAt(col, row, opacity)) {
+            frame.data[(row * frame.width + col) * 4 + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+}
+
 export function paintSplitGlyph(
   frame: InkFrame, positioned: PositionedRasterGlyph, scale: number, baseline: number,
   transform: ReturnType<typeof textTransform>,
@@ -43,14 +95,16 @@ export function paintSplitGlyph(
   const startY = Math.max(0, Math.floor(screenY + Math.min(...ys)));
   const endY = Math.min(frame.height, Math.ceil(screenY + Math.max(...ys)));
   if (startX >= endX || startY >= endY) return;
-  frame.budget -= (endX - startX) * (endY - startY);
-  if (frame.budget < 0) throw new RangeError('Split text frame exceeds its glyph sampling budget.');
+  if (geometry.width * scale < geometry.columns || geometry.height * scale * Math.abs(squash) < geometry.rows) {
+    paintMinified(frame, positioned, left, top, scale, transform);
+    return;
+  }
+  spend(frame, (endX - startX) * (endY - startY));
 
   for (let row = startY; row < endY; row++) {
     const dy = row + 0.5 - screenY;
-    const thresholds = BAYER_4X4[row % 4];
     for (let col = startX; col < endX; col++) {
-      if (((thresholds?.[col % 4] ?? 0) + 0.5) / 16 >= opacity) continue;
+      if (!visibleAt(col, row, opacity)) continue;
       const dx = col + 0.5 - screenX;
       const sourceX = (dx * cos + dy * sin + pivotX) / scale - x;
       const sourceY = ((dy * cos - dx * sin) / squash + pivotY - baseline) / scale - y;

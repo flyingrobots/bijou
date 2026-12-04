@@ -60,6 +60,8 @@ describe('SplitText', () => {
         expect(plain.get(0, row).char).toBe('A');
         expect(plain.get(2, row).char).toBe('A');
       }
+      const paragraphs = SplitText.create('A\r\n\nA', { font, size, columns: 4 }).render({ rows: 3, mode });
+      expect([0, 1, 2].map((row) => paragraphs.get(0, row).char)).toEqual(['A', ' ', 'A']);
     }
   });
 
@@ -76,6 +78,15 @@ describe('SplitText', () => {
     expect(visible(0.25)).toBe(true);
     tween.revert();
     expect(visible(0)).toBe(true);
+  });
+
+  it('projects minified ink onto exactly the covered Braille dots', () => {
+    for (const [bit, expected] of [[1, '⡇'], [8, '⢸'], [0, '⠀']] as const) {
+      const glyph = new RasterFontGlyph({ ...block.geometry, height: 8, top: -8, columns: 4 }, new Uint8Array([bit]));
+      const atlas = new RasterFont({ family: 'Stems', lineHeight: 8, glyphs: new Map([['I', glyph]]) });
+      const frame = SplitText.create('I', { font: atlas, size: 4, columns: 1 }).render({ rows: 1 });
+      expect(frame.get(0, 0).char).toBe(expected);
+    }
   });
 
   it('resolves per-target rotations once and restores resting text on revert', () => {

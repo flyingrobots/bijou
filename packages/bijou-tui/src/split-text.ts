@@ -1,4 +1,4 @@
-import { parseAnsiToSurface, type BijouContext, type ColorRef, type Surface } from '@flyingrobots/bijou';
+import { parseAnsiToSurface, wrapToWidth, type BijouContext, type ColorRef, type Surface } from '@flyingrobots/bijou';
 import type { RasterFont } from './raster-font.js';
 import { rasterToGlyphSurface } from './raster-glyph.js';
 import { layoutSplitText, type SplitTextTarget } from './split-text-layout.js';
@@ -36,6 +36,7 @@ function renderedTarget(kind: SplitKind, kinds: ReadonlySet<string>, targets: re
 /** Immutable text layout with optional character, word, and visual-line tween targets. */
 export class SplitText {
   readonly #layout: ReturnType<typeof layoutSplitText>;
+  readonly #text: string;
   readonly #scale: number;
   readonly #columns: number;
   readonly #baseline: number;
@@ -56,6 +57,7 @@ export class SplitText {
     this.#scale = size / font.lineHeight;
     if (!Number.isFinite(this.#scale)) throw new RangeError('Split text scale overflow.');
     this.#columns = columns;
+    this.#text = text.replace(/\r\n?/gu, '\n').replaceAll('\t', '    ');
     this.#layout = layoutSplitText(text, font, this.#scale, columns * 2);
     const words = this.#layout.flatMap((line) => line.words);
     const chars = words.flatMap((word) => word.chars);
@@ -88,7 +90,7 @@ export class SplitText {
       throw new RangeError('Split text frame exceeds its dimension budget or uses invalid coordinates.');
     }
     if (mode === 'accessible' || mode === 'pipe') {
-      return parseAnsiToSurface(this.#layout.map(({ target }) => target.text).join('\n'), columns, rows);
+      return parseAnsiToSurface(wrapToWidth(this.#text, columns).join('\n'), columns, rows);
     }
     const width = columns * 2;
     const height = rows * 4;
