@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "Use a shared SVG fill rule for the raster and geometry helpers",
+  "bytesConsumed": 5742,
+  "filesRead": [
+    "examples/docs/svg-geometry.ts",
+    "examples/docs/svg-raster.ts"
+  ],
+  "filesModified": [
+    "examples/docs/svg-raster.ts",
+    "examples/docs/svg-geometry.ts",
+    ".graft/receipts/mermaid-1054-svg-fill.json"
+  ],
+  "tripwires": [],
+  "validation": "The inventory returned to 2240 strings; all 23 focused raster, font and inventory tests passed."
+}

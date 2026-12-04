@@ -66,6 +66,8 @@ export interface CreateFramedAppOptions<PageModel, Msg> {
   readonly debug?: boolean;
   /** Optional stock shell-theme choices surfaced by the frame settings drawer. */
   readonly shellThemes?: readonly FrameShellThemeSpec[];
+  /** Enable F3 to cycle light/dark theme families while retaining the active mode. */
+  readonly enableShellThemeFamilyCycle?: boolean;
   /** Optional callback for syncing app-owned rendering with the stock shell theme. */
   readonly onShellThemeChange?: (change: FrameShellThemeChange) => void;
   /** Optional shell-owned settings drawer content. */

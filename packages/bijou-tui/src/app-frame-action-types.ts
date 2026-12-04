@@ -11,6 +11,7 @@ export type FrameAction =
   | { type: 'toggle-footer' }
   | { type: 'toggle-settings' }
   | { type: 'toggle-shell-theme-mode' }
+  | { type: 'cycle-shell-theme-family' }
   | { type: 'toggle-notifications' }
   | { type: 'push-notification'; notification: FrameNotificationSpec }
   | { type: 'prev-tab' }

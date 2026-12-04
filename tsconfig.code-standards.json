@@ -21,6 +21,7 @@
     "types": ["node", "vitest/globals"],
     "baseUrl": ".",
     "paths": {
+      "#pele/*": ["./node_modules/pele/src/*"],
       "@flyingrobots/bijou": ["./packages/bijou/src/index.ts"],
       "@flyingrobots/bijou/adapters/test": ["./packages/bijou/src/adapters/test/index.ts"],
       "@flyingrobots/bijou/perf": ["./packages/bijou/src/core/render/packed-cell.ts"],

@@ -1,0 +1,22 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): preserve graph containment and edge semantics",
+  "bytesConsumed": 19244,
+  "filesRead": [
+    "packages/bijou-mermaid/src/generic-graph-render.ts",
+    "packages/bijou-mermaid/src/graph-adapters-a.ts",
+    "packages/bijou-mermaid/src/graph-edges-draw.ts",
+    "packages/bijou-mermaid/src/terminal-render.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/graph-adapters-a.ts",
+    "packages/bijou-mermaid/src/generic-graph-render.ts",
+    "packages/bijou-mermaid/src/terminal-render.ts",
+    "packages/bijou-mermaid/src/graph-edges-draw.ts",
+    ".graft/receipts/mermaid-1054-graph.json"
+  ],
+  "tripwires": [],
+  "validation": "The block, C4, invisible-edge and bidirectional-edge regressions passed."
+}

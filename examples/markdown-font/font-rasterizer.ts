@@ -14,6 +14,33 @@ export class FontRasterizer {
     this.#family = family;
   }
 
+  /** Convert OpenType baseline metrics to the same units as the glyph atlas. */
+  public lineBox(): { readonly left: number; readonly top: number; readonly bottom: number } {
+    const scale = 48 / this.#font.unitsPerEm;
+    const head: unknown = this.#font.tables['head'];
+    const left = typeof head === 'object' && head !== null && 'xMin' in head
+      && typeof head.xMin === 'number' ? Math.min(0, head.xMin * scale) : 0;
+    return {
+      left,
+      top: -Math.max(1, this.#font.ascender * scale),
+      bottom: Math.max(0, -this.#font.descender * scale),
+    };
+  }
+
+  /** Show mapped glyphs individually when a font lacks the specimen alphabet. */
+  public sampleGlyphs(script?: RegExp): string {
+    const characters = new Set<string>();
+    for (let index = 1; index < this.#font.glyphs.length && characters.size < 12; index++) {
+      const code = this.#font.glyphs.get(index).unicode;
+      if (code === undefined) continue;
+      const character = String.fromCodePoint(code);
+      if (/[\p{Letter}\p{Symbol}]/u.test(character) && (script?.test(character) ?? true)) {
+        characters.add(character);
+      }
+    }
+    return [...characters].join(this.#font.charToGlyphIndex(' ') === 0 ? '' : ' ');
+  }
+
   /** Unsupported text stays readable through the normal Markdown heading renderer. */
   public forText(text: string): RasterFont | undefined {
     if (text.length > 20_000 || text.trim() === '') return undefined;
@@ -40,8 +67,9 @@ function compileGlyph(font: opentype.Font, character: string): RasterFontGlyph {
   const width = Math.max(1, bounds.x2 - bounds.x1);
   const height = Math.max(1, bounds.y2 - bounds.y1);
   if (![advance, width, height, bounds.x1, bounds.y1].every(Number.isFinite)) throw new Error('Invalid font geometry.');
-  const columns = Math.min(256, Math.ceil(width * 2));
-  const rows = Math.min(256, Math.ceil(height * 2));
+  // Resolve hairline strokes before projecting glyph coverage into terminal dots.
+  const columns = Math.min(256, Math.ceil(width * 4));
+  const rows = Math.min(256, Math.ceil(height * 4));
   const mask = new Uint8Array(Math.ceil(columns * rows / 8));
   if (glyph.path.commands.length > 0) {
     // Serialize coordinates directly: OpenType.js 2's numeric formatter can emit NaN.
@@ -66,7 +94,7 @@ function compileGlyph(font: opentype.Font, character: string): RasterFontGlyph {
         }).join('');
       }
     }).join('');
-    const frame = rasterizeSvgToRgba(`<svg viewBox="0 0 ${String(width)} ${String(height)}"><path d="${path}"/></svg>`, { width: columns, height: rows });
+    const frame = rasterizeSvgToRgba(`<svg viewBox="0 0 ${String(width)} ${String(height)}"><path d="${path}"/></svg>`, { width: columns, height: rows, fillRule: 'nonzero' });
     for (let index = 0; index < columns * rows; index++) {
       if ((frame.data[index * 4 + 3] ?? 0) === 0) continue;
       const byte = Math.floor(index / 8);

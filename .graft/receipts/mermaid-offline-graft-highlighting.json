@@ -1,0 +1,24 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "dc7f1b11-ab35-4a35-b224-ac53976850f2",
+  "agent": "codex",
+  "task": "Generate Graft syntax spans outside the offline runtime install",
+  "bytesConsumed": 6923,
+  "filesRead": [
+    "packages/bijou-mermaid/examples/showcase-code.ts",
+    "packages/bijou-mermaid/examples/generate-showcase-syntax.mjs",
+    "packages/bijou-mermaid/src/mermaid.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/examples/showcase-code.ts",
+    "packages/bijou-mermaid/examples/generate-showcase-syntax.mjs",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    "package-lock.json",
+    "packages/bijou-mermaid/package.json",
+    "packages/bijou-mermaid/examples/showcase-syntax.json",
+    "docs/guides/mermaid-and-fonts.md",
+    ".graft/receipts/mermaid-offline-graft-highlighting.json"
+  ],
+  "tripwires": [],
+  "validation": "Reproduced the install failure from GitHub job logs. Removed the native dependency from the lockfile, regenerated Graft syntax with the documented command, and passed 51 focused tests."
+}

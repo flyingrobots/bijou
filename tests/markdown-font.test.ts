@@ -71,6 +71,17 @@ describe('Markdown font demo', () => {
     expect(() => parseGoogleCatalog(null)).toThrow('catalog');
   });
 
+  it('orders the specimen catalog by newest additions with stable name ties', () => {
+    const catalog = { familyMetadataList: [
+      { family: 'Older', dateAdded: '2020-01-01' },
+      { family: 'Beta', dateAdded: '2025-02-01' },
+      { family: 'Alpha', dateAdded: '2025-02-01' },
+      { family: 'Beta', dateAdded: '2021-01-01' },
+      { family: 'Unknown' },
+    ] };
+    expect(parseGoogleCatalog(catalog, 'date')).toEqual(['Alpha', 'Beta', 'Older', 'Unknown']);
+  });
+
   it('selects a searched family through Bijou’s filter form', async () => {
     const ctx = createTestContext({ mode: 'pipe', io: { answers: ['Lora'] } });
     expect(await chooseGoogleFont(ctx, ['Lora', 'Roboto'])).toBe('Lora');

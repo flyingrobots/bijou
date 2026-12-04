@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "docs: identify unreleased showcase changes",
+  "bytesConsumed": 52453,
+  "filesRead": [
+    "README.md",
+    "docs/CHANGELOG.md"
+  ],
+  "filesModified": [
+    "docs/CHANGELOG.md",
+    "README.md",
+    ".graft/receipts/mermaid-1054-release-docs.json"
+  ],
+  "tripwires": [],
+  "validation": "Compared the release notes with origin/main and confirmed the dated 8.0.0 section is identical to its source on main."
+}

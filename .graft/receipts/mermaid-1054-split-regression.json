@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "test(tui): cover plain text wrapping and minified split glyphs",
+  "bytesConsumed": 4579,
+  "filesRead": [
+    "packages/bijou-tui/src/split-text.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-tui/src/split-text.test.ts",
+    ".graft/receipts/mermaid-1054-split-regression.json"
+  ],
+  "tripwires": [],
+  "validation": "Focused test run failed three new cases: two lost words and one missing stem. Five existing cases passed."
+}

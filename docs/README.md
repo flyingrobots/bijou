@@ -53,6 +53,8 @@ The glossary and topic finder support practical lookup.
 
 ## Getting started
 
+- [Feature inventory](features.md) groups the public packages, Component families, Blocks, tools, and runtime APIs by capability.
+
 - [Build your first Bijou app](./guides/getting-started.md): minimal app, packages, layouts, and DOGFOOD controls.
 - [Job Monitor tutorial](https://github.com/flyingrobots/bijou-job-monitor): a complete application and the teaching book.
 - [Developing Bijou](./development.md): toolchain, testing, localization, and contribution workflow.
@@ -86,6 +88,8 @@ The glossary and topic finder support practical lookup.
 - [V8 product witness replay](./releases/8.0.0/product-witness-replay.md)
 - [V8 stable acceptance packet](./releases/8.0.0/stable-acceptance.md)
 - [Framed app tutorial](./guides/framed-app-tutorial.md)
+- [Render Mermaid diagrams in the terminal](./guides/mermaid.md)
+- [Render and animate terminal fonts](./guides/terminal-fonts.md)
 
 GitHub issues and milestones own current scope. Historical proposals in the book
 retain their original status. Linear migration still requires a connected team.

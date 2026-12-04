@@ -6,6 +6,17 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ## [Unreleased]
 
+### Added
+
+- The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
+- The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
+- `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
+
+### Changed
+
+- The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
+- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
+
 ## [8.0.0] - 2026-12-03
 
 Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).

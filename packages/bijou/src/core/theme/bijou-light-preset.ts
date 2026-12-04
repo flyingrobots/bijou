@@ -1,10 +1,9 @@
-import { compileSapphirePreset } from './sapphire-preset.js';
+import { compileBijouPreset } from './bijou-preset.js';
 
 /**
- * BIJOU_LIGHT — the calm first-party light theme.
+ * BIJOU_LIGHT — the first-party light terminal theme.
  *
- * The light preset mirrors the dark theme's roles while using ink-forward
- * foregrounds instead of pastel text, so dense terminal surfaces remain
- * scannable on bright backgrounds.
+ * Uses the Theme Book survey's median light page and body ink with
+ * terminal-adjusted focus and status colors.
  */
-export const BIJOU_LIGHT = compileSapphirePreset('light');
+export const BIJOU_LIGHT = compileBijouPreset('light');

@@ -1,10 +1,9 @@
-import { compileSapphirePreset } from './sapphire-preset.js';
+import { compileBijouPreset } from './bijou-preset.js';
 
 /**
- * BIJOU_DARK — the calm first-party dark theme.
+ * BIJOU_DARK — the first-party dark terminal theme.
  *
- * This preset is intentionally less saturated than the legacy cyan/magenta
- * palette. It keeps neutral surfaces dominant, separates focus/brand/status
- * roles, and preserves readable foregrounds across dense product surfaces.
+ * Uses the Theme Book survey's median slate page and body ink with
+ * terminal-adjusted focus and status colors.
  */
-export const BIJOU_DARK = compileSapphirePreset('dark');
+export const BIJOU_DARK = compileBijouPreset('dark');

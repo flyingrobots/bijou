@@ -440,6 +440,8 @@ Empty text produces a transparent 1 × 1 RGBA frame, so it can pass directly
 through `rasterToGlyphSurface()`. Surface colors come from `fg` and `bg`;
 coverage is monochrome and does not use the image renderer’s color sampling.
 
+For editable specimens, pass `lineBox` with fixed `left`, `top`, and `bottom` coordinates in the same units as the glyph metrics. The renderer keeps the scale and baseline steady while the text changes and clips ink at the Surface edges.
+
 When reducing glyph coverage, the text rasterizer preserves every covered atlas
 texel by marking the output pixels it overlaps. Thin stems and bars therefore
 survive between output-pixel centers. At small sizes this can round a stroke

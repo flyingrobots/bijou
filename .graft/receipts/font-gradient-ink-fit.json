@@ -1,0 +1,19 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Fit specimen gradients to visible Braille columns",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/specimen-effects.ts",
+    "docs/guides/split-text.md",
+    "packages/bijou-tui/src/surface-gradient.ts",
+    "packages/bijou-tui/src/property-motion.test.ts",
+    ".graft/receipts/font-gradient-ink-fit.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "The new regression failed against the padded Surface before the fix. Eleven focused tests, workspace lint, and focused ESLint passed after it."
+}

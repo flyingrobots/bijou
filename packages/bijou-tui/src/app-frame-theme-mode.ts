@@ -33,6 +33,7 @@ export interface FrameThemeModeServices<PageModel, Msg> {
     row: FrameSettingRow<Msg>,
   ): Update<PageModel, Msg>;
   toggle(model: InternalFrameModel<PageModel, Msg>): Update<PageModel, Msg>;
+  cycleFamily(model: InternalFrameModel<PageModel, Msg>): Update<PageModel, Msg>;
 }
 
 export interface FrameThemeModeDependencies<PageModel, Msg> {
@@ -99,6 +100,24 @@ export function createFrameThemeModeServices<PageModel, Msg>(
         { ...model, activeShellThemeId: nextTheme.id },
         row,
       );
+    },
+    cycleFamily(model) {
+      const context = dependencies.resolveContext();
+      dependencies.ensureThemes(context);
+      const themes = dependencies.resolveThemes();
+      const current = resolveCurrentShellTheme(themes, model.activeShellThemeId);
+      const mode = current?.modeId ?? context?.theme.colorScheme;
+      const targetMode = mode === 'light' ? 'light' : 'dark';
+      const opposite = targetMode === 'light' ? 'dark' : 'light';
+      const choices = themes.filter((theme) =>
+        theme.modeId === targetMode
+          && theme.shellThemeSpec.modes?.some(({ id }) => id === opposite),
+      );
+      const index = choices.findIndex((theme) => theme.id === current?.id);
+      const next = choices[(index + 1) % choices.length];
+      if (next == null || next.id === current?.id) return [model, []];
+      dependencies.publishTheme(next);
+      return pushModeFeedback({ ...model, activeShellThemeId: next.id }, next, false);
     },
     toggle(model) {
       dependencies.ensureThemes(dependencies.resolveContext());

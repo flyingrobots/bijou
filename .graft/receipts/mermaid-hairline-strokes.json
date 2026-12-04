@@ -1,0 +1,12 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "D7EF5405-A334-47C8-8E82-A067270296F6",
+  "agent": "codex",
+  "task": "Preserve Bungee Hairline crossbars in Mermaid Braille headings",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": ["examples/markdown-font/font-rasterizer.ts", "packages/bijou-mermaid/src/mermaid.test.ts", ".graft/receipts/mermaid-hairline-strokes.json"],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "The F and H middle-stroke regressions failed at the previous atlas density, then passed. All 57 focused tests and workspace lint passed. Full Flowchart and XYChart headings were rendered and visually checked."
+}

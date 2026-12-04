@@ -33,7 +33,7 @@ function minRoleDistance(theme: Theme): number {
   return minimum;
 }
 
-describe.each([BIJOU_DARK, BIJOU_LIGHT])('$name Sapphire Noir behavior', (theme) => {
+describe.each([BIJOU_DARK, BIJOU_LIGHT])('$name terminal readability', (theme) => {
   it('keeps every semantic role readable on every first-party surface', () => {
     for (const role of ['primary', 'muted', ...SEMANTIC_ROLES] as const) {
       for (const bg of backgrounds(theme)) {
@@ -61,17 +61,27 @@ describe.each([BIJOU_DARK, BIJOU_LIGHT])('$name Sapphire Noir behavior', (theme)
   });
 });
 
-describe('Sapphire Noir character', () => {
-  it('uses sapphire for focus instead of warning gold', () => {
-    for (const theme of [BIJOU_DARK, BIJOU_LIGHT]) {
-      const accent = rgbToOklch(hexToRgb(theme.semantic.accent.hex));
-      const hueDistance = Math.min(Math.abs(accent.h - 255), 360 - Math.abs(accent.h - 255));
-      expect(hueDistance).toBeLessThan(2);
+describe('Bijou dark terminal readability', () => {
+  it('keeps both body text and muted labels readable on every surface', () => {
+    for (const bg of backgrounds(BIJOU_DARK)) {
+      expect(themeContrastRatio(BIJOU_DARK.semantic.primary.hex, bg)).toBeGreaterThanOrEqual(8);
+      expect(themeContrastRatio(BIJOU_DARK.semantic.muted.hex, bg)).toBeGreaterThanOrEqual(6);
     }
+    expect(BIJOU_DARK.semantic.muted.modifiers ?? []).not.toContain('dim');
   });
 
-  it('uses low-chroma ice rather than parchment for dark body text', () => {
+  it('uses low-chroma ink for dark body text', () => {
     expect(rgbToOklch(hexToRgb(BIJOU_DARK.semantic.primary.hex)).c).toBeLessThan(0.03);
+  });
+});
+
+describe('Theme Book survey medians', () => {
+  it.each([
+    [BIJOU_DARK, '#22262e', '#d2d4d7'],
+    [BIJOU_LIGHT, '#f9f9f9', '#424447'],
+  ])('keeps the survey page and body ink in $name', (theme, page, ink) => {
+    expect(theme.surface.primary).toMatchObject({ bg: page, hex: ink });
+    expect(theme.semantic.primary.hex).toBe(ink);
   });
 
   it('does not collapse light informational status onto brand chrome', () => {

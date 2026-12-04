@@ -1,0 +1,21 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "696D41DF-80EE-46EA-AA6B-953C459C3BD9",
+  "agent": "codex",
+  "task": "Render large Bungee Hairline headings on Mermaid slides",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "assets/fonts/bungee-hairline/BungeeHairline-Regular.ttf",
+    "assets/fonts/bungee-hairline/OFL.txt",
+    "assets/fonts/bungee-hairline/README.md",
+    "docs/CHANGELOG.md",
+    "packages/bijou-mermaid/examples/showcase-heading.ts",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    ".graft/receipts/mermaid-bungee-headings.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "Workspace lint and 26 focused tests passed. The live showcase rendered the heading before the pie and switched to plain text in accessible mode. All 33 diagram names fit as Braille headings at 120 by 46."
+}

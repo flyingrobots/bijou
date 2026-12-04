@@ -1,0 +1,26 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "9D9B97CA-0570-45CD-96CE-BBA932618423",
+  "agent": "codex",
+  "task": "Add Mermaid theme mode and family shortcuts",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "docs/CHANGELOG.md",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-tui/src/app-frame-action-types.ts",
+    "packages/bijou-tui/src/app-frame-actions-dispatch.ts",
+    "packages/bijou-tui/src/app-frame-controls-runtime.ts",
+    "packages/bijou-tui/src/app-frame-frame-action-update.ts",
+    "packages/bijou-tui/src/app-frame-i18n-catalog.ts",
+    "packages/bijou-tui/src/app-frame-keymap.ts",
+    "packages/bijou-tui/src/app-frame-notifications.part06.test.ts",
+    "packages/bijou-tui/src/app-frame-options.ts",
+    "packages/bijou-tui/src/app-frame-shell-command-interaction.ts",
+    "packages/bijou-tui/src/app-frame-theme-mode.ts",
+    ".graft/receipts/mermaid-theme-shortcuts.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "F3 mode-preservation regression failed before implementation and passed afterward. Twenty focused tests, workspace lint, and both shortcuts in the live Mermaid showcase passed."
+}

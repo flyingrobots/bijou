@@ -1,0 +1,25 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Expose SplitText and staggered text entrances for terminal Surfaces",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "docs/README.md",
+    "docs/guides/split-text.md",
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/animate.ts",
+    "package.json",
+    "packages/bijou-tui/src/index.part08.ts",
+    "packages/bijou-tui/src/split-text-layout.ts",
+    "packages/bijou-tui/src/split-text-motion.ts",
+    "packages/bijou-tui/src/split-text-paint.ts",
+    "packages/bijou-tui/src/split-text.test.ts",
+    "packages/bijou-tui/src/split-text.ts",
+    ".graft/receipts/split-text-motion.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "The red suite failed with the missing API. After implementation 19 focused tests passed, alongside workspace lint, focused ESLint, test typecheck, and strict demo typecheck."
+}

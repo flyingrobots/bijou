@@ -1,10 +1,11 @@
 import type { RgbaFrame } from '../../packages/bijou-tui/src/index.js';
-import { isFilledEvenOdd, parseSvgGeometry } from './svg-geometry.js';
+import { isFilled, parseSvgGeometry, type SvgFillRule } from './svg-geometry.js';
 
 interface RasterizeSvgOptions {
   readonly width: number;
   readonly height: number;
   readonly padding?: number;
+  readonly fillRule?: SvgFillRule;
 }
 
 export function rasterizeSvgToRgba(
@@ -38,7 +39,7 @@ export function rasterizeSvgToRgba(
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (!isFilledEvenOdd(x + 0.5, y + 0.5, transformed)) continue;
+      if (!isFilled(x + 0.5, y + 0.5, transformed, options.fillRule)) continue;
 
       const offset = (y * width + x) * 4;
       data[offset] = 0;

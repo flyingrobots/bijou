@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): distinguish annotations and sequence signals",
+  "bytesConsumed": 6407,
+  "filesRead": [
+    "packages/bijou-mermaid/src/seq-gantt-render.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    ".graft/receipts/mermaid-1054-sequences.json"
+  ],
+  "tripwires": [],
+  "validation": "All six sequence regressions passed, including open and cross-ended strokes and escaped labels."
+}
