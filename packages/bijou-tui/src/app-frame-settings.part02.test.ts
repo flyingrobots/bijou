@@ -1,3 +1,4 @@
+import { BIJOU_LIGHT } from '@flyingrobots/bijou';
 import { afterAll, beforeAll, createFramedApp, createTestContext, colorHex, describe, expect, it, makePage, normalizeViewOutput, QUIT, setDefaultContext, _resetDefaultContextForTesting, type Cmd, type FramedAppMsg, type Msg } from './app-frame.test-support.js';
 
 describe('createFramedApp', () => {
@@ -48,6 +49,29 @@ describe('createFramedApp', () => {
       expect(hasBg).toBe(true);
       expect(hasAccent).toBe(true);
     });
+  it('updates the Settings drawer background and border with the selected shell theme', () => {
+    const light = createTestContext({ theme: BIJOU_LIGHT });
+    const app = createFramedApp({
+      ctx: testCtx,
+      pages: [makePage('home', 'Home', 'main')],
+      shellThemes: [
+        { id: 'dark', label: 'Dark', theme: testCtx.theme.theme },
+        { id: 'light', label: 'Light', theme: BIJOU_LIGHT },
+      ],
+    });
+    let [model] = app.init();
+    const press = (key: string) => {
+      [model] = app.update({ type: 'key', key, ctrl: false, alt: false, shift: false }, model);
+    };
+    const drawer = () => normalizeViewOutput(app.view(model), { width: 80, height: 24 }).surface;
+    press('f2');
+    expect(colorHex(drawer().get(1, 20).bg)).toBe(testCtx.surface('overlay').bg);
+    press('enter');
+    expect(model.settingsOpen).toBe(true);
+    expect(colorHex(drawer().get(1, 20).bg)).toBe(light.surface('overlay').bg);
+    expect(colorHex(drawer().get(0, 0).fg)).toBe(light.border('primary').hex);
+  });
+
   it('opens a quit-confirm modal from the shell and quits on confirmation', async () => {
       const app = createFramedApp({
         pages: [makePage('home', 'Home', 'main')],
