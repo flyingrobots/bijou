@@ -52,6 +52,32 @@ describe('SplitText', () => {
     expect(split.render({ rows: 2, tween, time: 1 }).get(0, 0).char).toBe('⣿');
   });
 
+  it.each(['pipe', 'accessible'] as const)('wraps readable %s output by terminal columns at any font size', (mode) => {
+    for (const size of [1, 16]) {
+      const split = SplitText.create('A A A A', { font, size, columns: 4 });
+      const plain = split.render({ rows: 2, mode });
+      for (const row of [0, 1]) {
+        expect(plain.get(0, row).char).toBe('A');
+        expect(plain.get(2, row).char).toBe('A');
+      }
+    }
+  });
+
+  it('keeps a narrow stem visible at rest, during rotation, and after revert', () => {
+    const stem = new RasterFontGlyph({ ...block.geometry, columns: 4 }, new Uint8Array([1]));
+    const thin = new RasterFont({ family: 'Thin', lineHeight: 4, glyphs: new Map([['I', stem]]) });
+    const split = SplitText.create('I', { font: thin, size: 1, columns: 2 });
+    const tween = splitTextMotion.from(split.chars, { rotation: 45, duration: 1 });
+    const visible = (time: number): boolean => {
+      const frame = split.render({ rows: 1, x: 1, y: 1, tween, time });
+      return [0, 1].some((x) => /[⠁-⣿]/u.test(frame.get(x, 0).char));
+    };
+    expect(visible(1)).toBe(true);
+    expect(visible(0.25)).toBe(true);
+    tween.revert();
+    expect(visible(0)).toBe(true);
+  });
+
   it('resolves per-target rotations once and restores resting text on revert', () => {
     const split = SplitText.create('A\nA', { font, size: 4, columns: 12 });
     const tween = splitTextMotion.from(split.lines, {
