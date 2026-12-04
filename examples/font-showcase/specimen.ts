@@ -1,5 +1,5 @@
 import { createSurface, parseAnsiToSurface, type BijouContext, type Surface } from '@flyingrobots/bijou';
-import { layoutRasterText, rasterTextSurface, type RasterFont } from '../../packages/bijou-tui/src/index.js';
+import { rasterTextSurface, type RasterFont } from '../../packages/bijou-tui/src/index.js';
 import { previewColor, type SpecimenControls } from './controls.js';
 import type { FontRasterizer } from '../markdown-font/font-rasterizer.js';
 
@@ -35,18 +35,6 @@ export function prepareSpecimen(rasterizer: FontRasterizer, primaryScript = ''):
   const glyphs = rasterizer.sampleGlyphs();
   const font = rasterizer.forText(glyphs);
   return font === undefined ? undefined : { font, sample: glyphs };
-}
-
-function specimenLine(text: string, font: RasterFont, rows: number, fg: string | undefined, bg: string | undefined): Surface {
-  const layout = layoutRasterText(text, font);
-  const columns = Math.max(1, Math.ceil(rows * 2 * layout.width / layout.height));
-  return rasterTextSurface(text, font, {
-    columns,
-    rows,
-    renderer: { kind: 'braille' },
-    ...(fg === undefined ? {} : { fg }),
-    ...(bg === undefined ? {} : { bg }),
-  });
 }
 
 export type SpecimenState =
@@ -87,9 +75,15 @@ export function specimenSlide(
     } else {
       const bg = index === 0 && !ctx.theme.noColor ? ctx.surface('elevated').bg : undefined;
       const fg = ctx.theme.noColor ? undefined : color ?? ctx.semantic('primary').hex;
-      if (bg !== undefined) surface.fill({ char: ' ', bg }, margin, y, available, rows);
-      const line = specimenLine(text, font, rows, fg, bg);
-      surface.blit(line, margin, y, 0, 0, Math.min(line.width, available), line.height);
+      const line = rasterTextSurface(text, font, {
+        columns: Math.min(available, 4096),
+        rows,
+        lineBox: state.rasterizer.lineBox(),
+        renderer: { kind: 'braille' },
+        ...(fg === undefined ? {} : { fg }),
+        ...(bg === undefined ? {} : { bg }),
+      });
+      surface.blit(line, margin, y);
       y += rows;
     }
     y++;

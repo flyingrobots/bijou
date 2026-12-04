@@ -14,6 +14,19 @@ export class FontRasterizer {
     this.#family = family;
   }
 
+  /** Convert OpenType baseline metrics to the same units as the glyph atlas. */
+  public lineBox(): { readonly left: number; readonly top: number; readonly bottom: number } {
+    const scale = 48 / this.#font.unitsPerEm;
+    const head: unknown = this.#font.tables['head'];
+    const left = typeof head === 'object' && head !== null && 'xMin' in head
+      && typeof head.xMin === 'number' ? Math.min(0, head.xMin * scale) : 0;
+    return {
+      left,
+      top: -Math.max(1, this.#font.ascender * scale),
+      bottom: Math.max(0, -this.#font.descender * scale),
+    };
+  }
+
   /** Show mapped glyphs individually when a font lacks the specimen alphabet. */
   public sampleGlyphs(script?: RegExp): string {
     const characters = new Set<string>();

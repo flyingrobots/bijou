@@ -1,6 +1,6 @@
 # Google Fonts Specimens
 
-Run `npm run fonts:app` from the repository root to browse the live Google Fonts catalog, newest first. Each slide shows three labeled sizes. Specimens stay on one line at their selected size and clip at the right edge. The app requests font files as you visit slides or change faces.
+Run `npm run fonts:app` from the repository root to browse the live Google Fonts catalog, newest first. Each slide shows three labeled sizes. Specimens stay on one line at their selected size and clip at the right edge. The baseline and scale stay fixed as you edit. The app requests font files as you visit slides or change faces.
 
 - **← / →** moves between families.
 - **/** searches the catalog by name.

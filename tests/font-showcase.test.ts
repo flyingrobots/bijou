@@ -11,6 +11,29 @@ const key = (value: string, ctrl = false) => ({ type: 'edit-key' as const, key: 
 } });
 
 describe('Google Fonts specimen deck', () => {
+  it('keeps the leading letter in place when a descender is appended', () => {
+    const ctx = createTestContext();
+    const path = new URL('../assets/fonts/space-grotesk/SpaceGrotesk.ttf', import.meta.url);
+    const rasterizer = new FontRasterizer(readFileSync(path), 'Space Grotesk');
+    const specimen = prepareSpecimen(rasterizer);
+    if (specimen === undefined) throw new Error('Fixture has no specimen');
+    const render = (text: string) => specimenSlide(
+      'Space Grotesk', '1 / 1', '400', { kind: 'ready', rasterizer, specimen },
+      { size: 7, text }, 90, 32, ctx,
+    );
+    const first = render('H');
+    const extended = render('Hg');
+    const rows = Array.from({ length: 7 }, (_, index) => index + 4);
+    const inkColumns = Array.from({ length: first.width }, (_, x) => x)
+      .filter((x) => rows.some((y) => /[\u2801-\u28ff]/u.test(first.get(x, y).char)));
+    expect(inkColumns.length).toBeGreaterThan(0);
+    const right = Math.max(...inkColumns);
+    const region = (surface: typeof first) => rows.flatMap((y) =>
+      Array.from({ length: right + 1 }, (_, x) => surface.get(x, y).char),
+    );
+    expect(region(first)).toEqual(region(extended));
+  });
+
   it('keeps the requested size and clips a specimen without wrapping or shrinking', () => {
     const ctx = createTestContext();
     const path = new URL('../assets/fonts/bungee-hairline/BungeeHairline-Regular.ttf', import.meta.url);
@@ -30,7 +53,7 @@ describe('Google Fonts specimen deck', () => {
     for (let y = 4; y < 11; y++) {
       for (let x = 2; x < 38; x++) expect(narrow.get(x, y)).toEqual(wide.get(x, y));
     }
-    const cells = Array.from({ length: 36 }, (_, x) => narrow.get(x + 2, 4));
+    const cells = Array.from({ length: 36 * 7 }, (_, i) => narrow.get(2 + i % 36, 4 + Math.floor(i / 36)));
     expect(cells.some((cell) => /[\u2801-\u28ff]/u.test(cell.char) && cell.fg === '#ff3300')).toBe(true);
   });
 
