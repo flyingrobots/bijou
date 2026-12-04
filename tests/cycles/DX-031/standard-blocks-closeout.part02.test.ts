@@ -1,4 +1,7 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import { describe, expect, it, readRepoFile } from './standard-blocks-closeout.test-support.js';
+
+useDefaultTestContext();
 
 describe('DX-031 standard blocks closeout', () => {
   it('marks DX-031 landed in Method evidence after closing issue 181', () => {

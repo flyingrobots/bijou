@@ -1,11 +1,5 @@
 import {
-  binaryDecisionBlock,
-  describe,
-  expect,
-  it,
-  multipleChoiceBlock,
-  singleChoiceBlock,
-  textEntryBlock,
+  binaryDecisionBlock, describe, expect, it, multipleChoiceBlock, singleChoiceBlock, textEntryBlock, useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { drawnFrame, framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import {
@@ -78,6 +72,8 @@ describe.each(CHOICE_DRAW_SPECS)('$block.metadata.blockName interactive drawing 
     expect(witnesses).toBe(91);
   });
 });
+
+useDefaultTestContext();
 
 describe('TextEntryBlock input box (flyingrobots/bijou#937)', () => {
   it('shows the placeholder, dimmed, inside the input box when the value is empty', () => {

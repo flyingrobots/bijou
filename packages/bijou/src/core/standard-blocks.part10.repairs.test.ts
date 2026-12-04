@@ -1,4 +1,4 @@
-import { describe, expect, it } from './standard-blocks.test-support.js';
+import { describe, expect, it, useDefaultTestContext } from './standard-blocks.test-support.js';
 import { drawnFrame, framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import { CHOICE_DRAW_SPECS, cellModifiers, drawBlock, drawResult } from './standard-blocks-choice-drawn.test-support.js';
 import {
@@ -63,6 +63,8 @@ describe.each(CHOICE_REPAIR_SPECS)('$block.metadata.blockName drawing repairs (f
  * the value is empty.
  */
 const NOT_DRAWN_AS_TEXT: ReadonlySet<string> = new Set(['mode', 'results', 'placeholder']);
+
+useDefaultTestContext();
 
 describe('R2: missing-slot text wraps at width 30 (flyingrobots/bijou#937)', () => {
   it.each(CHOICE_DRAW_SPECS)('$block.metadata.blockName keeps every word of its missing-slot text', (spec) => {

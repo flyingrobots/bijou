@@ -7,6 +7,7 @@ import {
   it,
   renderBlockTree,
   spyMetadata,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { renderStandardSectionBlock } from './standard-blocks/render.js';
 import { drawnFrame, framedSlotTitles } from './standard-blocks-drawn.test-support.js';
@@ -20,6 +21,8 @@ function drawDivider(slots: Readonly<Record<string, unknown>>, width = 60) {
     config: { width },
   })));
 }
+
+useDefaultTestContext();
 
 describe('DividerBlock interactive drawing (flyingrobots/bijou#935)', () => {
   it('draws one separator row that carries the label at the requested width', () => {

@@ -12,7 +12,10 @@ import {
   readerSurfaceBlock,
   renderBlockTree,
   surfaceText,
+  useDefaultTestContext,
 } from './standard-blocks.test-support.js';
+
+useDefaultTestContext();
 
 describe('first-party standard block definitions', () => {
   it('renders nested standard blocks through the explicit block tree renderer', () => {

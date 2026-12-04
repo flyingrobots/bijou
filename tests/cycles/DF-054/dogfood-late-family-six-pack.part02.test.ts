@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   denseComparisonSchemaBlock,
@@ -14,6 +15,8 @@ import {
   selectedFactValue,
   slotsFor,
 } from './dogfood-late-family-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-054 to DF-059 DOGFOOD late-family Blocks', () => {
   it('accepts numeric dense-comparison values at the schema boundary', () => {

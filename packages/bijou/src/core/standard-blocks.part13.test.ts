@@ -1,12 +1,13 @@
 import {
   denseComparisonBlock, describe, expect, explorationListBlock, hierarchyBlock, it,
-  modeAwarePrimitiveBlock, temporalDependencyBlock,
+  modeAwarePrimitiveBlock, temporalDependencyBlock, useDefaultTestContext,
 } from './standard-blocks.test-support.js';
 import { framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import { controlCharacters, dataSlots, drawBlock, lcg, lowerModeOutput, markedRows, randomSlots, withoutSlots } from './standard-blocks-data-drawn.test-support.js';
 
 const DATA_BLOCKS = [denseComparisonBlock, hierarchyBlock, explorationListBlock, temporalDependencyBlock, modeAwarePrimitiveBlock];
 const draw = (name: string, block: typeof hierarchyBlock, width = 60) => drawBlock(block, dataSlots(name), width);
+useDefaultTestContext();
 
 describe('data blocks draw themselves in interactive mode (flyingrobots/bijou#940)', () => {
   it('draws DenseComparisonBlock as its title over a table with one header row and one data row', () => {

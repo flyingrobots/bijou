@@ -1,4 +1,4 @@
-import { describe, expect, it, linkDestinationBlock, pathProgressBlock, peerNavigationBlock, progressiveDisclosureBlock } from './standard-blocks.test-support.js';
+import { describe, expect, it, linkDestinationBlock, pathProgressBlock, peerNavigationBlock, progressiveDisclosureBlock, useDefaultTestContext } from './standard-blocks.test-support.js';
 import { framedSlotTitles } from './standard-blocks-drawn.test-support.js';
 import {
   DISCLOSURE, LINK, NAVIGATION_CASES, PATH, PEER, drawFrame, randomSlots, seededRandom, underRightToLeft, without,
@@ -6,7 +6,7 @@ import {
 
 const at60 = (text: string): string => text.padEnd(60);
 const endAt60 = (text: string): string => text.padStart(60);
-
+useDefaultTestContext();
 describe('navigation blocks draw themselves in interactive mode (flyingrobots/bijou#938)', () => {
   it('draws PeerNavigation as previous, current and next on one row with route and status below', () => {
     expect(drawFrame(peerNavigationBlock, PEER).rows).toEqual([
