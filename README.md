@@ -16,6 +16,27 @@ DOGFOOD is built with Bijou: a component explorer, live documentation, and a pla
 
 The Components Library shows every Bijou component one slide at a time, with its variants and its output in each mode. Run it with `npm run components`.
 
+## What's new in v8.0.0
+
+### Mermaid, terminal fonts, and motion
+
+These changes are available in this checkout as previews after the latest prerelease tag, `v8.0.0-alpha.4`.
+
+- **Render Mermaid in the terminal.** The experimental workspace package renders diagrams to terminal text or a Bijou Surface. Run `npm run mermaid:app` for the animated slide deck with Risque headings, a progress bar, and a toggleable TypeScript example for each diagram. [Mermaid guide](docs/guides/mermaid.md)
+- **Explore Google Fonts in Braille.** Run `npm run fonts:app` to edit the specimen text live, try available weights and italics, add custom sizes, or pick a random family or color. The rasterizer keeps the baseline steady as you type and preserves overlapping glyph strokes. [Fonts guide](docs/guides/terminal-fonts.md)
+- **Animate text and numeric properties.** Use `SplitText` for staggered character, word, and line entrances. Use `tween.to()` for GSAP-style easing, repeats, yoyo, and grid stagger. Surface gradients can sweep across the Braille cells inside a single letter. Try it with `npm run fonts:animate`. [Animation examples](docs/guides/terminal-fonts.md#animate-with-splittext)
+- **Browse themes while an app is open.** The showcase includes ten light and dark theme pairs. Framed apps can opt into the same **F3** family switcher, and the Settings drawer uses the active shell theme. The first-party light and dark palettes use Theme Book survey colors.
+
+### More changes since v7.2.0
+
+- **Run Bijou in a browser.** `@flyingrobots/bijou-web` includes a Canvas2D presenter for Bijou Surfaces. Try DOGFOOD, the soak bench, and the generative demos in the browser. [Browser rendering guide](docs/topics/bijou-web/README.md) · [Demo gallery](https://flyingrobots.github.io/bijou/gallery.html)
+- **Build screens from Blocks that draw their own controls.** Standard form, navigation, status, document, and data Blocks now draw controls such as radio rows, steppers, alerts, and trees in `interactive` and `static` output. Reader and inspector layouts stack on narrow terminals.
+- **Lay out multilingual text more reliably.** Surface text supports wide characters such as `漢` and emoji, and clipping and wrapping keep wide graphemes whole. Split panes follow the inline direction in right-to-left apps.
+- **Inspect shortcuts and record replay events.** Framed apps report conflicting bindings at startup and expose a key inspector on **F9**. `ReplayOutbox` records ordered events with canonical serialization. [Replay events](docs/topics/replay-events/README.md)
+- **Configure Markdown typography and honor output preferences.** Try `npm run markdown-font -- examples/markdown-font/sample.md --configure` to choose fonts. DOGFOOD adds an animated title and broader theme overrides. `NO_COLOR` suppresses color while preserving the detected output mode, and transitions run only in `interactive` mode.
+
+See the [changelog](docs/CHANGELOG.md) for the full list and compatibility details.
+
 ## Try Bijou
 
 Use Node.js 22.12 or newer and npm, then run the application shown above:
@@ -72,16 +93,6 @@ Follow the **[Job Monitor tutorial](https://github.com/flyingrobots/bijou-job-mo
 - **Motion and typography:** springs, transitions, gradients, and raster fonts.
 - **Themes and localization:** semantic colour tokens, dark and light themes, and translation tooling.
 - **Output for different environments:** interactive terminals, pipes, and accessible text.
-
-## What's New in v8.0.0
-
-Configurable Markdown fonts, an animated DOGFOOD title, book-inspired dark and light themes, broader theme overrides, and corrected `NO_COLOR` behaviour. Try the typography demo with:
-
-```sh
-npm run markdown-font -- examples/markdown-font/sample.md --configure
-```
-
-See the [changelog](docs/CHANGELOG.md) for release details and compatibility changes.
 
 ## Platform support
 
