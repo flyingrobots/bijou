@@ -64,8 +64,8 @@ describe.each([BIJOU_DARK, BIJOU_LIGHT])('$name terminal readability', (theme) =
 describe('Bijou dark terminal readability', () => {
   it('keeps both body text and muted labels readable on every surface', () => {
     for (const bg of backgrounds(BIJOU_DARK)) {
-      expect(themeContrastRatio(BIJOU_DARK.semantic.primary.hex, bg)).toBeGreaterThanOrEqual(12);
-      expect(themeContrastRatio(BIJOU_DARK.semantic.muted.hex, bg)).toBeGreaterThanOrEqual(9);
+      expect(themeContrastRatio(BIJOU_DARK.semantic.primary.hex, bg)).toBeGreaterThanOrEqual(8);
+      expect(themeContrastRatio(BIJOU_DARK.semantic.muted.hex, bg)).toBeGreaterThanOrEqual(6);
     }
     expect(BIJOU_DARK.semantic.muted.modifiers ?? []).not.toContain('dim');
   });
@@ -75,11 +75,13 @@ describe('Bijou dark terminal readability', () => {
   });
 });
 
-describe('Sapphire Noir light character', () => {
-  it('uses sapphire for focus', () => {
-    const accent = rgbToOklch(hexToRgb(BIJOU_LIGHT.semantic.accent.hex));
-    const hueDistance = Math.min(Math.abs(accent.h - 255), 360 - Math.abs(accent.h - 255));
-    expect(hueDistance).toBeLessThan(2);
+describe('Theme Book survey medians', () => {
+  it.each([
+    [BIJOU_DARK, '#22262e', '#d2d4d7'],
+    [BIJOU_LIGHT, '#f9f9f9', '#424447'],
+  ])('keeps the survey page and body ink in $name', (theme, page, ink) => {
+    expect(theme.surface.primary).toMatchObject({ bg: page, hex: ink });
+    expect(theme.semantic.primary.hex).toBe(ink);
   });
 
   it('does not collapse light informational status onto brand chrome', () => {

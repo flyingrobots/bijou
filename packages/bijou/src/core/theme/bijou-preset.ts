@@ -1,64 +1,75 @@
-import type { TextModifier, Theme } from './tokens.js';
+import type { Theme } from './tokens.js';
 import { compileRuleAuthoredPreset } from './preset-authoring.js';
-import { createSapphireReferencePalette } from './sapphire-palette.js';
 import { minContrastWith, mostVivid, scope } from './theme-rules.js';
 
-// Theme Book 0.6.0 high-contrast palette, Rampensau, lavender seed #b7a0ff.
-// The terminal book sets the canvas to the fourth-darkest neutral and mixes
-// foreground ink into it for Surface depth, muted labels, and chrome.
+// Generated with Theme Book 0.6.0 from the Theme Survey medians (deck-data.json).
+// Keep the median page and ink. Mix them for Surface depth and chrome, and
+// adapt the syntax colors to distinct ANSI slots and readable terminal roles.
 const darkTokens = {
-  ink: { primary: '#f8f8f9', secondary: '#f0f0f0', elevated: '#ffffff', muted: '#d4d4d5' },
+  ink: {
+    primary: '#d2d4d7',
+    secondary: '#d2d4d7',
+    elevated: '#d2d4d7',
+    muted: '#b4b8be',
+  },
   brand: {
-    primary: '#d4d4d5',
-    accent: '#b7a0ff',
-    success: '#13cc61',
-    warning: '#df9c01',
-    error: '#ff6e6a',
-    info: '#00bde8',
+    primary: '#b4b8be',
+    accent: '#f363d8',
+    success: '#3fea69',
+    warning: '#ed9c48',
+    error: '#f6753f',
+    info: '#5dc9ed',
   },
   surfaceBase: {
-    primary: '#141415',
-    secondary: '#212122',
-    elevated: '#2a2a2b',
-    overlay: '#09090a',
-    muted: '#1a1a1b',
+    primary: '#22262e',
+    secondary: '#292d35',
+    elevated: '#2f333b',
+    overlay: '#191c22',
+    muted: '#262a32',
   },
-  borderBase: { muted: '#7e7e7f', scrollTrack: '#8a8a8b' },
-  uiBase: { trackEmpty: '#585859' },
+  borderBase: {
+    muted: '#8f9297',
+    scrollTrack: '#96999e',
+  },
+  uiBase: {
+    trackEmpty: '#86898e',
+  },
 };
 
-// Generated light tokens from theme-book 0.6.0.
-// theme-book theme --seed "#0f4f95" --seed "#228044" --preset shadcn --mood editorial --generator poline --hex --audit
 const lightTokens = {
-  ink: { primary: '#1c2024', muted: '#4f565e' },
+  ink: {
+    primary: '#424447',
+    secondary: '#424447',
+    elevated: '#424447',
+    muted: '#575a5c',
+  },
   brand: {
-    accent: '#0f4f95',  // primary
-    success: '#007838', // chart-1
-    info: '#6b4cae',    // chart-3
-    warning: '#7a6000', // chart-5
-    error: '#af3433',   // destructive
+    primary: '#575a5c',
+    accent: '#a53f99',
+    success: '#3c752a',
+    warning: '#81603f',
+    error: '#ab3f3f',
+    info: '#3c6f7e',
   },
   surfaceBase: {
-    primary: '#fcfdff',   // background
-    secondary: '#ecf0f8', // secondary
-    elevated: '#ffffff',  // card
-    overlay: '#f7f8fa',   // sidebar
-    muted: '#e4edf7',     // accent
+    primary: '#f9f9f9',
+    secondary: '#efefef',
+    elevated: '#fafafa',
+    overlay: '#e8e8e8',
+    muted: '#f4f4f4',
   },
-  uiBase: { trackEmpty: '#dedfe1' },
+  borderBase: {
+    muted: '#7d7f81',
+    scrollTrack: '#76787a',
+  },
+  uiBase: {
+    trackEmpty: '#868789',
+  },
 };
 
-/** Compile a first-party mode with its own reference colors and shared token roles. */
-export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
-  const reference = mode === 'light' ? createSapphireReferencePalette('light') : darkTokens;
-  const palette = mode === 'light' ? {
-    ...reference,
-    ink: { ...reference.ink, ...lightTokens.ink },
-    brand: { ...reference.brand, ...lightTokens.brand },
-    surfaceBase: lightTokens.surfaceBase,
-    uiBase: lightTokens.uiBase,
-  } : reference;
-  const subdued: TextModifier[] = mode === 'light' ? ['dim'] : [];
+/** Compile the survey median colors with Bijou's shared token roles. */
+export function compileBijouPreset(mode: 'dark' | 'light'): Theme {
+  const palette = mode === 'dark' ? darkTokens : lightTokens;
   return compileRuleAuthoredPreset({
     name: `bijou-${mode}`,
     mode,
@@ -76,9 +87,9 @@ export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
         error: { ref: 'brand.error' },
         warning: { ref: 'brand.warning' },
         info: { ref: 'brand.info' },
-        pending: { fg: { ref: 'ink.muted' }, modifiers: subdued },
+        pending: { fg: { ref: 'ink.muted' } },
         active: { ref: 'semantic.accent' },
-        muted: { fg: { ref: 'ink.muted' }, modifiers: [...subdued, 'strikethrough'] },
+        muted: { fg: { ref: 'ink.muted' }, modifiers: ['strikethrough'] },
       },
       semantic: {
         success: { ref: 'status.success' },
@@ -90,7 +101,7 @@ export function compileSapphirePreset(mode: 'dark' | 'light'): Theme {
           minContrast: 4.5,
           not: ['brand.success', 'brand.warning', 'brand.error', 'brand.info'],
         }),
-        muted: { fg: { ref: 'ink.muted' }, modifiers: subdued },
+        muted: { fg: { ref: 'ink.muted' } },
         primary: { fg: { ref: 'decision.primaryText' }, modifiers: ['bold'] },
       },
       border: {

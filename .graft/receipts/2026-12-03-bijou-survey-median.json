@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "4188FB65-FEF3-42C6-A4A7-89733023A85B",
+  "agent": "codex",
+  "task": "Adopt the Theme Book survey median palettes in the Bijou presets",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "packages/bijou/src/core/theme/sapphire-preset.ts",
+    "packages/bijou/src/core/theme/bijou-preset.ts",
+    "packages/bijou/src/core/theme/bijou-dark-preset.ts",
+    "packages/bijou/src/core/theme/bijou-light-preset.ts",
+    "packages/bijou/src/core/theme/sapphire-presets.test.ts",
+    "docs/CHANGELOG.md",
+    ".graft/receipts/2026-12-03-bijou-survey-median.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "Exact page and ink assertions failed against both previous presets. Theme Book WCAG AA audit, 100 focused local tests, and workspace lint passed after adoption. Both official Mermaid Braille pie previews were inspected."
+}

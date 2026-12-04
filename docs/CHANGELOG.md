@@ -81,9 +81,7 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
-- The `bijou-dark` preset uses near-white text on charcoal Surfaces, lavender focus, and distinct green, cyan, amber, and coral status colors. Muted labels and pending status use a legible gray without terminal dimming.
-
-- The `bijou-light` preset uses cool near-white Surfaces with sapphire focus and brighter green, violet, ochre, and red status colors. The Mermaid pie chart draws its slices with colored Braille dots and uses matching colors in the legend.
+- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors are adjusted for contrast and separation in terminal palettes. The Mermaid pie chart draws its slices with colored Braille dots and uses matching colors in the legend.
 
 - `isWideChar()` and every width built on it (`graphemeClusterWidth()`,
   `graphemeWidth()`, wrapping, truncation and table widths) follow UAX #11
