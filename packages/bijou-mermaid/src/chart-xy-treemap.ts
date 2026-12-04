@@ -1,9 +1,9 @@
 import { graphemeWidth } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { XyChartDb } from './vendor/pele/diagrams/xychart/db.js';
-import { parseXyChart } from './vendor/pele/diagrams/xychart/parser.js';
-import { buildTreemap, type TreemapNode } from './vendor/pele/diagrams/treemap/model.js';
-import { parseTreemap } from './vendor/pele/diagrams/treemap/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { XyChartDb } from '#pele/diagrams/xychart/db.js';
+import { parseXyChart } from '#pele/diagrams/xychart/parser.js';
+import { buildTreemap, type TreemapNode } from '#pele/diagrams/treemap/model.js';
+import { parseTreemap } from '#pele/diagrams/treemap/parser.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';

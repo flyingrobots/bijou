@@ -1,10 +1,10 @@
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { buildGit } from './vendor/pele/diagrams/git/db.js';
-import { parseGit } from './vendor/pele/diagrams/git/parser.js';
-import { JourneyDb } from './vendor/pele/diagrams/journey/db.js';
-import { parseJourney } from './vendor/pele/diagrams/journey/parser.js';
-import { TimelineDb } from './vendor/pele/diagrams/timeline/db.js';
-import { parseTimeline } from './vendor/pele/diagrams/timeline/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { buildGit } from '#pele/diagrams/git/db.js';
+import { parseGit } from '#pele/diagrams/git/parser.js';
+import { JourneyDb } from '#pele/diagrams/journey/db.js';
+import { parseJourney } from '#pele/diagrams/journey/parser.js';
+import { TimelineDb } from '#pele/diagrams/timeline/db.js';
+import { parseTimeline } from '#pele/diagrams/timeline/parser.js';
 import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';

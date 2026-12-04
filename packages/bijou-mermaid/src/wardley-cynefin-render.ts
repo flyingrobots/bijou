@@ -1,8 +1,8 @@
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { buildCynefin } from './vendor/pele/diagrams/cynefin/model.js';
-import { parseCynefin } from './vendor/pele/diagrams/cynefin/parser.js';
-import { buildWardley } from './vendor/pele/diagrams/wardley/model.js';
-import { parseWardley } from './vendor/pele/diagrams/wardley/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { buildCynefin } from '#pele/diagrams/cynefin/model.js';
+import { parseCynefin } from '#pele/diagrams/cynefin/parser.js';
+import { buildWardley } from '#pele/diagrams/wardley/model.js';
+import { parseWardley } from '#pele/diagrams/wardley/parser.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';

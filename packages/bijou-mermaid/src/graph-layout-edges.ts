@@ -1,5 +1,5 @@
 import { graphemeWidth } from '@flyingrobots/bijou';
-import type { CEdge } from './vendor/pele/layout/compound.js';
+import type { CEdge } from '#pele/layout/compound.js';
 
 export interface RoutedEdge<T> {
   readonly edge: T;

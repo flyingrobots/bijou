@@ -1,10 +1,10 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { KanbanDb } from './vendor/pele/diagrams/kanban/db.js';
-import { parseKanban } from './vendor/pele/diagrams/kanban/parser.js';
-import { MindmapDb, type MindmapNode } from './vendor/pele/diagrams/mindmap/db.js';
-import { parseMindmap } from './vendor/pele/diagrams/mindmap/parser.js';
-import { buildTreeView, readTreeView, type TreeNode } from './vendor/pele/diagrams/treeview/model.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { KanbanDb } from '#pele/diagrams/kanban/db.js';
+import { parseKanban } from '#pele/diagrams/kanban/parser.js';
+import { MindmapDb, type MindmapNode } from '#pele/diagrams/mindmap/db.js';
+import { parseMindmap } from '#pele/diagrams/mindmap/parser.js';
+import { buildTreeView, readTreeView, type TreeNode } from '#pele/diagrams/treeview/model.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 

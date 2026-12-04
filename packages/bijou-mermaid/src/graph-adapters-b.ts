@@ -1,15 +1,15 @@
-import { direction } from './vendor/pele/layout/compound.js';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { AgentflowDb } from './vendor/pele/diagrams/agentflow/db.js';
-import { buildAgentGraph } from './vendor/pele/diagrams/agentflow/graph.js';
-import { parseAgentflow } from './vendor/pele/diagrams/agentflow/parser.js';
-import { buildEventModel } from './vendor/pele/diagrams/eventmodeling/model.js';
-import { parseEventModel } from './vendor/pele/diagrams/eventmodeling/parser.js';
-import { RequirementDb } from './vendor/pele/diagrams/requirement/db.js';
-import { buildRequirementGraph } from './vendor/pele/diagrams/requirement/graph.js';
-import { parseRequirement } from './vendor/pele/diagrams/requirement/parser.js';
-import { buildUsecaseGraph } from './vendor/pele/diagrams/usecase/graph.js';
-import { parseUsecase } from './vendor/pele/diagrams/usecase/parser.js';
+import { direction } from '#pele/layout/compound.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { AgentflowDb } from '#pele/diagrams/agentflow/db.js';
+import { buildAgentGraph } from '#pele/diagrams/agentflow/graph.js';
+import { parseAgentflow } from '#pele/diagrams/agentflow/parser.js';
+import { buildEventModel } from '#pele/diagrams/eventmodeling/model.js';
+import { parseEventModel } from '#pele/diagrams/eventmodeling/parser.js';
+import { RequirementDb } from '#pele/diagrams/requirement/db.js';
+import { buildRequirementGraph } from '#pele/diagrams/requirement/graph.js';
+import { parseRequirement } from '#pele/diagrams/requirement/parser.js';
+import { buildUsecaseGraph } from '#pele/diagrams/usecase/graph.js';
+import { parseUsecase } from '#pele/diagrams/usecase/parser.js';
 import {
   renderGenericGraphToSurface,
   type GraphTerminalOptions,

@@ -13,9 +13,13 @@
       "default": "./dist/index.js"
     }
   },
+  "imports": {
+    "#pele/*": "./dist/pele/*"
+  },
   "scripts": {
     "build": "tsc -b",
     "lint": "tsc --noEmit",
+    "predemo": "tsc -b tsconfig.pele.json",
     "demo": "node --import tsx examples/demo.ts"
   },
   "peerDependencies": {
@@ -26,5 +30,8 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "pele": "https://codeload.github.com/obsidianmd/pele/tar.gz/3a2f075ee0c3d914f0fad3545fc0f193693975ac"
+  }
 }

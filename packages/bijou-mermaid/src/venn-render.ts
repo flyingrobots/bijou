@@ -1,8 +1,8 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { VennDb } from './vendor/pele/diagrams/venn/db.js';
-import { findSpot, layoutCircles } from './vendor/pele/diagrams/venn/layout.js';
-import { parseVenn } from './vendor/pele/diagrams/venn/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { VennDb } from '#pele/diagrams/venn/db.js';
+import { findSpot, layoutCircles } from '#pele/diagrams/venn/layout.js';
+import { parseVenn } from '#pele/diagrams/venn/parser.js';
 import { BrailleCanvas } from './braille.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';

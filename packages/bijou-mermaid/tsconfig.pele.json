@@ -1,0 +1,13 @@
+{
+  "extends": "../../node_modules/pele/tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "rootDir": "../../node_modules/pele/src",
+    "outDir": "./dist/pele",
+    "tsBuildInfoFile": "./dist/pele.tsbuildinfo"
+  },
+  "include": ["../../node_modules/pele/src/**/*.ts"],
+  "exclude": []
+}

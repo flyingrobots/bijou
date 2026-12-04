@@ -63,6 +63,6 @@ export {
   renderSwimlaneToSurface,
 } from './graph-adapters-b.js';
 export { resolveMermaidPalette, formatSurfaceForOptions, type BijouRenderOptions, type MermaidPalette } from './theme.js';
-export { FlowDb } from './vendor/pele/diagrams/flowchart/db.js';
-export { buildFlowGraph } from './vendor/pele/diagrams/flowchart/graph.js';
-export { compoundLayout, cnode, direction, shiftLayout } from './vendor/pele/layout/compound.js';
+export { FlowDb } from '#pele/diagrams/flowchart/db.js';
+export { buildFlowGraph } from '#pele/diagrams/flowchart/graph.js';
+export { compoundLayout, cnode, direction, shiftLayout } from '#pele/layout/compound.js';

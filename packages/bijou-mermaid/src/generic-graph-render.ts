@@ -1,6 +1,6 @@
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { cnode, compoundLayout, shiftLayout, type CNode, type Dir } from './vendor/pele/layout/compound.js';
+import { cnode, compoundLayout, shiftLayout, type CNode, type Dir } from '#pele/layout/compound.js';
 import { drawGraphEdges } from './graph-edges-draw.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';

@@ -1,7 +1,7 @@
 import { graphemeWidth } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { SankeyDb } from './vendor/pele/diagrams/sankey/db.js';
-import { parseSankey, prepareTextForParsing } from './vendor/pele/diagrams/sankey/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { SankeyDb } from '#pele/diagrams/sankey/db.js';
+import { parseSankey, prepareTextForParsing } from '#pele/diagrams/sankey/parser.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';

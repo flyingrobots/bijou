@@ -1,7 +1,7 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { buildRadar } from './vendor/pele/diagrams/radar/model.js';
-import { parseRadar } from './vendor/pele/diagrams/radar/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { buildRadar } from '#pele/diagrams/radar/model.js';
+import { parseRadar } from '#pele/diagrams/radar/parser.js';
 import { BrailleCanvas } from './braille.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';

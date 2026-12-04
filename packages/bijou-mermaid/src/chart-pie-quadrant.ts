@@ -1,9 +1,9 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { buildPie } from './vendor/pele/diagrams/pie/model.js';
-import { parsePie } from './vendor/pele/diagrams/pie/parser.js';
-import { QuadrantDb } from './vendor/pele/diagrams/quadrant/db.js';
-import { parseQuadrant } from './vendor/pele/diagrams/quadrant/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { buildPie } from '#pele/diagrams/pie/model.js';
+import { parsePie } from '#pele/diagrams/pie/parser.js';
+import { QuadrantDb } from '#pele/diagrams/quadrant/db.js';
+import { parseQuadrant } from '#pele/diagrams/quadrant/parser.js';
 import { BrailleCanvas } from './braille.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';

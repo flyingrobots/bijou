@@ -38,6 +38,10 @@ Run `npm run --silent mermaid -- --list` to list the bundled examples. Run `npm 
 
 See the [screenshot gallery](../../assets/screenshots/mermaid-fonts/README.md) for title, chart, and closing slides.
 
+## How the renderer uses Pele
+
+Pele parses Mermaid and computes graph layouts. Bijou draws the resulting nodes, labels, and edges on terminal Surfaces. The workspace depends on the official source archive for Pele 1.13.0 because its published JavaScript exports omit the layout functions Bijou calls. The lockfile pins the archive by commit and SHA-512 digest. The build compiles it into `packages/bijou-mermaid/dist/pele` with the workspace TypeScript compiler. The installed dependency includes its license and third-party notices. [Pele source and license](https://github.com/obsidianmd/pele/tree/3a2f075ee0c3d914f0fad3545fc0f193693975ac)
+
 ## Refresh the TypeScript highlighting
 
 Graft generates syntax spans for the Mermaid examples. The showcase reads the checked-in spans and applies the current theme at render time. After editing a displayed snippet, regenerate the spans with the pinned Graft tool outside the offline test lane.

@@ -1,10 +1,10 @@
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { cnode, compoundLayout, direction, shiftLayout, type CNode } from './vendor/pele/layout/compound.js';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { ErDb } from './vendor/pele/diagrams/er/db.js';
-import { buildErGraph, type ErGraphNode } from './vendor/pele/diagrams/er/graph.js';
-import { parseEr } from './vendor/pele/diagrams/er/parser.js';
+import { cnode, compoundLayout, direction, shiftLayout, type CNode } from '#pele/layout/compound.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { ErDb } from '#pele/diagrams/er/db.js';
+import { buildErGraph, type ErGraphNode } from '#pele/diagrams/er/graph.js';
+import { parseEr } from '#pele/diagrams/er/parser.js';
 import { junctionChar, rasterizeOrthoRoute } from './ortho-route.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';

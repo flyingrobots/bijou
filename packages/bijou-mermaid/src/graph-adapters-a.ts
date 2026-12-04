@@ -1,18 +1,18 @@
-import { direction } from './vendor/pele/layout/compound.js';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { ArchitectureDb, populate as populateArch } from './vendor/pele/diagrams/architecture/db.js';
-import { parseArchitecture } from './vendor/pele/diagrams/architecture/parser.js';
-import type { Block } from './vendor/pele/diagrams/block/types.js';
-import { BlockDb } from './vendor/pele/diagrams/block/db.js';
-import { parseBlock } from './vendor/pele/diagrams/block/parser.js';
-import { C4Db } from './vendor/pele/diagrams/c4/db.js';
-import { parseC4 } from './vendor/pele/diagrams/c4/parser.js';
-import { ClassDb } from './vendor/pele/diagrams/class/db.js';
-import { buildClassGraph } from './vendor/pele/diagrams/class/graph.js';
-import { parseClassDiagram } from './vendor/pele/diagrams/class/parser.js';
-import { StateDb } from './vendor/pele/diagrams/state/db.js';
-import { buildStateGraph } from './vendor/pele/diagrams/state/graph.js';
-import { parseState } from './vendor/pele/diagrams/state/parser.js';
+import { direction } from '#pele/layout/compound.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { ArchitectureDb, populate as populateArch } from '#pele/diagrams/architecture/db.js';
+import { parseArchitecture } from '#pele/diagrams/architecture/parser.js';
+import type { Block } from '#pele/diagrams/block/types.js';
+import { BlockDb } from '#pele/diagrams/block/db.js';
+import { parseBlock } from '#pele/diagrams/block/parser.js';
+import { C4Db } from '#pele/diagrams/c4/db.js';
+import { parseC4 } from '#pele/diagrams/c4/parser.js';
+import { ClassDb } from '#pele/diagrams/class/db.js';
+import { buildClassGraph } from '#pele/diagrams/class/graph.js';
+import { parseClassDiagram } from '#pele/diagrams/class/parser.js';
+import { StateDb } from '#pele/diagrams/state/db.js';
+import { buildStateGraph } from '#pele/diagrams/state/graph.js';
+import { parseState } from '#pele/diagrams/state/parser.js';
 import {
   renderGenericGraphToSurface,
   type GenericNode,

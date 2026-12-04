@@ -1,11 +1,11 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { GanttDb } from './vendor/pele/diagrams/gantt/db.js';
-import { parseGantt } from './vendor/pele/diagrams/gantt/parser.js';
-import { decodeEntities } from './vendor/pele/text/entities.js';
-import { LINETYPE, PLACEMENT } from './vendor/pele/diagrams/sequence/types.js';
-import { SeqDb } from './vendor/pele/diagrams/sequence/db.js';
-import { parseSequence } from './vendor/pele/diagrams/sequence/parser.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { GanttDb } from '#pele/diagrams/gantt/db.js';
+import { parseGantt } from '#pele/diagrams/gantt/parser.js';
+import { decodeEntities } from '#pele/text/entities.js';
+import { LINETYPE, PLACEMENT } from '#pele/diagrams/sequence/types.js';
+import { SeqDb } from '#pele/diagrams/sequence/db.js';
+import { parseSequence } from '#pele/diagrams/sequence/parser.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 

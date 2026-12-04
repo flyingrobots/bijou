@@ -1,13 +1,13 @@
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
-import { direction } from './vendor/pele/layout/compound.js';
-import { encodeEntities, preprocess } from './vendor/pele/preprocess.js';
-import { FlowDb } from './vendor/pele/diagrams/flowchart/db.js';
-import { buildFlowGraph } from './vendor/pele/diagrams/flowchart/graph.js';
-import { parseFlowchart } from './vendor/pele/diagrams/flowchart/parser.js';
-import { canonicalShape } from './vendor/pele/diagrams/flowchart/shapes.js';
-import { decodeEntities } from './vendor/pele/text/entities.js';
-import { layoutLabel } from './vendor/pele/text/label.js';
-import type { TextMeasurer } from './vendor/pele/text/measurer.js';
+import { direction } from '#pele/layout/compound.js';
+import { encodeEntities, preprocess } from '#pele/preprocess.js';
+import { FlowDb } from '#pele/diagrams/flowchart/db.js';
+import { buildFlowGraph } from '#pele/diagrams/flowchart/graph.js';
+import { parseFlowchart } from '#pele/diagrams/flowchart/parser.js';
+import { canonicalShape } from '#pele/diagrams/flowchart/shapes.js';
+import { decodeEntities } from '#pele/text/entities.js';
+import { layoutLabel } from '#pele/text/label.js';
+import type { TextMeasurer } from '#pele/text/measurer.js';
 import { renderGenericGraphToSurface } from './generic-graph-render.js';
 import { formatSurfaceForOptions, type BijouRenderOptions } from './theme.js';
 
