@@ -21,12 +21,10 @@ import {
 import { DOGFOOD_LIGHT_THEME, DOGFOOD_SHELL_THEMES } from '../../../examples/docs/dogfood-shell-themes.js';
 import { DEMOS_A } from './demo-samples-a.js';
 import { DEMOS_B } from './demo-samples-b.js';
-
 const DEMOS = [...DEMOS_A, ...DEMOS_B];
 const MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
 const lightPreview = process.argv.includes('--dark-colors-on-light');
 const previewTheme = renameRuleAuthoredTheme(DOGFOOD_LIGHT_THEME, 'mermaid-dark-on-light');
-
 interface ShowcaseModel {
   index: number;
   modeIndex: number;
@@ -34,7 +32,6 @@ interface ShowcaseModel {
   openTs: boolean;
   scroll: number;
 }
-
 type ShowcaseMsg =
   | { type: 'step'; delta: number }
   | { type: 'mode'; index: number }
@@ -42,7 +39,6 @@ type ShowcaseMsg =
   | { type: 'toggle-mermaid' }
   | { type: 'toggle-ts' }
   | { type: 'scroll'; delta: number };
-
 const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('right', 'Next diagram', { type: 'step', delta: 1 })
   .bind('l', 'Next diagram', { type: 'step', delta: 1 })
@@ -61,7 +57,6 @@ const keyMap = createKeyMap<ShowcaseMsg>()
   .bind('2', 'Static mode', { type: 'mode', index: 1 })
   .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
   .bind('4', 'Accessible mode', { type: 'mode', index: 3 });
-
 const baseCtx = initDefaultContext(lightPreview ? { theme: previewTheme, themeMode: 'light' } : {});
 let activeCtx: BijouContext = baseCtx;
 
@@ -82,7 +77,6 @@ function renderSlide(model: ShowcaseModel, width: number, height: number) {
       }
     }
   }
-
   const tsCode = `import { ${entry.apiName} } from '@flyingrobots/bijou-mermaid';\n\nconst { surface, text } = ${entry.apiName}(source, { ctx });`;
   const accStr = accordion(
     [
@@ -141,10 +135,16 @@ const framed = createFramedApp<ShowcaseModel, ShowcaseMsg>({
   initialRows: baseCtx.runtime.rows,
   keyPriority: 'page-first',
   enableCommandPalette: true,
-  helpLineSource: () => '←/→: slide • m/t: accordion • j/k: scroll • 1-4: mode • /: search • F2: theme • q/Esc: quit',
-  shellThemes: [...DOGFOOD_SHELL_THEMES, { id: 'dark-on-light', label: 'Dark chart on light', theme: previewTheme }],
+  helpLineSource: () => '←/→: slide • m/t: source • 1–4: output • Ctrl+T: light/dark • F3: theme • F2: settings • q: quit',
+  enableShellThemeFamilyCycle: true,
+  shellThemes: [...DOGFOOD_SHELL_THEMES, {
+    id: 'dark-on-light', label: 'Dark chart',
+    modes: [
+      { id: 'dark', label: 'on dark', theme: BIJOU_DARK },
+      { id: 'light', label: 'on light', theme: previewTheme },
+    ],
+  }],
   onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
   pages: [page],
 });
-
 await run(framed, { ctx: baseCtx });

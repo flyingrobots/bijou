@@ -47,6 +47,7 @@ export function applyFrameAction<PageModel, Msg>(
     case 'toggle-settings':
       return [toggleSettings(model, options, pagesById), []];
     case 'toggle-shell-theme-mode':
+    case 'cycle-shell-theme-family':
       return [model, []];
     case 'toggle-notifications':
       return [toggleNotificationCenter(model, options, pagesById), []];

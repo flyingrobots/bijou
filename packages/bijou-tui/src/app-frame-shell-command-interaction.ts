@@ -82,6 +82,11 @@ export function applyFrameShellInteractionCommand<PageModel, Msg>(
       return next;
     }
     case 'apply-frame-action': {
+      if (command.action.type === 'cycle-shell-theme-family') {
+        const [next, cmds] = dependencies.themeMode.cycleFamily(model);
+        teaCmds.push(...cmds);
+        return next;
+      }
       const [next, cmds] = applyFrameAction(
         command.action,
         model,
@@ -100,10 +105,11 @@ export function applyFrameShellInteractionCommand<PageModel, Msg>(
         dependencies.paletteKeys,
         options,
         pagesById,
-        (action, closed) =>
-          action.type === 'toggle-shell-theme-mode'
-            ? dependencies.themeMode.toggle(closed)
-            : applyFrameAction(action, closed, options, pagesById, undefined, dependencies.resolveFrameCtx()),
+        (action, closed) => {
+          if (action.type === 'toggle-shell-theme-mode') return dependencies.themeMode.toggle(closed);
+          if (action.type === 'cycle-shell-theme-family') return dependencies.themeMode.cycleFamily(closed);
+          return applyFrameAction(action, closed, options, pagesById, undefined, dependencies.resolveFrameCtx());
+        },
       );
       teaCmds.push(...cmds);
       return next;
