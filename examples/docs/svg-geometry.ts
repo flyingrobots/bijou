@@ -1,5 +1,7 @@
 import { parsePathPolygons, type SvgPolygon } from './svg-path.js';
 
+export type SvgFillRule = 'evenodd' | 'nonzero';
+
 export interface SvgGeometry {
   readonly width: number;
   readonly height: number;
@@ -37,7 +39,7 @@ export function isFilled(
   x: number,
   y: number,
   polygons: readonly SvgPolygon[],
-  fillRule: 'evenodd' | 'nonzero',
+  fillRule?: SvgFillRule,
 ): boolean {
   let crossings = 0;
   for (const { points } of polygons) {
@@ -49,5 +51,9 @@ export function isFilled(
       if (crossingX > x) crossings += right.y > left.y ? 1 : -1;
     }
   }
-  return fillRule === 'nonzero' ? crossings !== 0 : Math.abs(crossings) % 2 === 1;
+  switch (fillRule) {
+    case 'nonzero': return crossings !== 0;
+    case 'evenodd':
+    case undefined: return Math.abs(crossings) % 2 === 1;
+  }
 }
