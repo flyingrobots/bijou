@@ -40,8 +40,9 @@ function compileGlyph(font: opentype.Font, character: string): RasterFontGlyph {
   const width = Math.max(1, bounds.x2 - bounds.x1);
   const height = Math.max(1, bounds.y2 - bounds.y1);
   if (![advance, width, height, bounds.x1, bounds.y1].every(Number.isFinite)) throw new Error('Invalid font geometry.');
-  const columns = Math.min(256, Math.ceil(width * 2));
-  const rows = Math.min(256, Math.ceil(height * 2));
+  // Resolve hairline strokes before projecting glyph coverage into terminal dots.
+  const columns = Math.min(256, Math.ceil(width * 4));
+  const rows = Math.min(256, Math.ceil(height * 4));
   const mask = new Uint8Array(Math.ceil(columns * rows / 8));
   if (glyph.path.commands.length > 0) {
     // Serialize coordinates directly: OpenType.js 2's numeric formatter can emit NaN.

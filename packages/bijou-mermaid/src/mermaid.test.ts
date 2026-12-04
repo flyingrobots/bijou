@@ -17,6 +17,13 @@ import {
 } from './index.js';
 
 describe('@flyingrobots/bijou-mermaid', () => {
+  it.each(['H', 'F'])('preserves the middle stroke of the Bungee Hairline %s', (name) => {
+    const heading = showcaseHeading(name, 100, 35, createTestContext());
+    const middle = Math.floor(heading.width / 2);
+    const stroke = [2, 3, 4].map((y) => heading.get(middle, y).char).join('');
+    expect(stroke).toMatch(/[\u2801-\u28ff]/u);
+  });
+
   it('renders a big Braille heading and keeps a plain diagram name in accessible mode', () => {
     const heading = showcaseHeading('pie', 100, 35, createTestContext());
     expect(heading.height).toBe(7);
