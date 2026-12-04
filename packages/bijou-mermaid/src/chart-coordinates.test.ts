@@ -37,6 +37,44 @@ describe('terminal chart coordinates and labels', () => {
     expect(Math.min(...negative)).toBeGreaterThan(Math.max(...positive));
   });
 
+  it('keeps both bar series visible in each category', () => {
+    const { surface } = renderXyChartToSurface('xychart-beta\n x-axis [A]\n bar [1]\n bar [10]');
+    const bars = new Map<string | undefined, Set<number>>();
+    for (let y = 0; y < surface.height; y++) {
+      for (let x = 0; x < surface.width; x++) {
+        const cell = surface.get(x, y);
+        if (cell.char !== '█') continue;
+        const columns = bars.get(cell.fg) ?? new Set<number>();
+        columns.add(x);
+        bars.set(cell.fg, columns);
+      }
+    }
+    expect(bars.size).toBe(2);
+    const [left, right] = [...bars.values()];
+    expect([...left ?? []].some(x => right?.has(x))).toBe(false);
+  });
+
+  it('preserves explicit value-axis limits with out-of-range data', () => {
+    const { text } = renderXyChartToSurface('xychart-beta\n x-axis [A,B]\n y-axis 0 --> 10\n line [-5,20]');
+    expect(text.split('\n')[0]).toMatch(/^\s*10 /u);
+    expect(text).toMatch(/^\s*0 └/mu);
+  });
+
+  it('draws category rows with horizontal bars proportional to their values', () => {
+    const { text } = renderXyChartToSurface('xychart-beta horizontal\n x-axis [Alpha,Beta]\n bar [2,5]');
+    const rows = text.split('\n');
+    const lengths = ['Alpha', 'Beta'].map(label => rows.find(row => row.includes(label))?.match(/█+/u)?.[0].length ?? 0);
+    expect(lengths[0]).toBeGreaterThan(0);
+    expect(lengths[1]).toBeGreaterThan(lengths[0] ?? 0);
+  });
+
+  it('keeps each source in a crowded, uneven Sankey column visible', () => {
+    const sources = ['A','B','C','D','E','F','Last'];
+    const source = 'sankey-beta\n' + sources.map((id, i) => id + ',Target,' + (i === 0 ? '100' : '1')).join('\n');
+    const rows = renderSankeyToSurface(source).text.split('\n');
+    for (const id of sources) expect(rows.some(row => row.includes('▌' + id))).toBe(true);
+  });
+
   it('aligns every packet field divider with the bit ruler', () => {
     const { surface } = renderPacketToSurface('packet-beta\n 0-15: "A"\n 16-31: "B"');
     expect(surface.get(33, 2).char).toBe('│');

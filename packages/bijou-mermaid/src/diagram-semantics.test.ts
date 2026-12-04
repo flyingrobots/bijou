@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { renderBlockToSurface, renderC4ToSurface, renderMermaid, renderSequenceToSurface } from './index.js';
+import { renderBlockToSurface, renderC4ToSurface, renderClassToSurface, renderMermaid, renderSequenceToSurface } from './index.js';
 
 describe('terminal diagram relationships', () => {
   it('draws bidirectional flowcharts with both arrowheads', () => {
     expect(renderMermaid('flowchart LR\n A <--> B')).toMatch(/◀.*▶/u);
   });
+
+  it('retains a front-matter title wider than a single node', () => {
+    expect(renderMermaid('---\ntitle: Deployment overview 界\n---\nflowchart LR\n A')).toContain('Deployment overview 界');
+  });
+
+  it.each([['<|--', '◁'], ['--|>', '▷'], ['o--', '◇'], ['--*', '◆'], ['--', '']])(
+    'retains the class relationship marker for %s', (edge, marker) => {
+      const { text } = renderClassToSurface('classDiagram\n direction LR\n Animal ' + edge + ' Duck');
+      expect(text.match(/[◀▶◁▷◇◆]/gu) ?? []).toEqual(marker ? [marker] : []);
+    },
+  );
+
+  it.each([['-x', '×'], ['--x', '×'], ['<<->>', '◀▶'], ['->', ''], ['-)', '▷']])(
+    'renders the sequence endpoints of %s', (signal, markers) => {
+      const { text } = renderSequenceToSurface('sequenceDiagram\n A' + signal + 'B: message');
+      expect(text.match(/[◀▶×▷]/gu)?.join('') ?? '').toBe(markers);
+    },
+  );
 
   it('positions nodes along invisible edges and leaves the gap empty', () => {
     const text = renderMermaid('flowchart LR\n A ~~~ B');
@@ -29,7 +47,7 @@ describe('terminal diagram relationships', () => {
     'draws the declared stroke for %s',
     (signal, stroke) => {
       const { text } = renderSequenceToSurface('sequenceDiagram\n A' + signal + 'B: message');
-      expect(text.split('\n').find(line => line.includes('▶'))).toContain(stroke.repeat(3));
+      expect(text.split('\n').find(line => line.includes(stroke.repeat(3)))).toContain(stroke.repeat(3));
     },
   );
 

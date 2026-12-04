@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "test(mermaid): cover chart layout and relationship markers",
+  "bytesConsumed": 17519,
+  "filesRead": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/diagram-semantics.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/diagram-semantics.test.ts",
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    ".graft/receipts/mermaid-1054-chart-semantics-red.json"
+  ],
+  "tripwires": [],
+  "validation": "Focused local run: 15 failures and 18 passed. Failures exercised missing endpoint markers, chart scale, grouping, orientation, title and Sankey labels."
+}
