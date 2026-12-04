@@ -1,43 +1,22 @@
 import { graphemeWidth, parseAnsiToSurface, stripAnsi, wrapToWidth, type BijouContext, type Surface } from '@flyingrobots/bijou';
-import { createProjectionBundle, ensureParserReady, type SyntaxClass, type SyntaxSpan } from '@flyingrobots/graft';
+import { createHash } from 'node:crypto';
+import generatedSyntax from './showcase-syntax.json' with { type: 'json' };
 
-await ensureParserReady();
+type SyntaxTone = 'accent' | 'success' | 'info' | 'muted';
 
-const tones: Partial<Record<SyntaxClass, 'accent' | 'success' | 'info' | 'muted'>> = {
-  keyword: 'accent',
-  string: 'success',
-  number: 'info',
-  function: 'info',
-  type: 'info',
-  comment: 'muted',
-};
-const cachedSpans = new Map<string, readonly SyntaxSpan[]>();
+function isSyntaxTone(value: string | number | undefined): value is SyntaxTone {
+  return value === 'accent' || value === 'success' || value === 'info' || value === 'muted';
+}
+
+const syntax = new Map(Object.entries(generatedSyntax));
 
 function highlight(source: string, ctx: BijouContext): string {
   if (ctx.theme.noColor) return source;
-  let spans = cachedSpans.get(source);
-  if (spans === undefined) {
-    spans = createProjectionBundle('diagram.ts', source).syntax.spans;
-    cachedSpans.set(source, spans);
-  }
-
-  let length = 0;
-  const lineStarts = source.split('\n').map((line) => {
-    const offset = length;
-    length += line.length + 1;
-    return offset;
-  });
+  const spans = syntax.get(createHash('sha256').update(source).digest('hex')) ?? [];
   let cursor = 0;
   let output = '';
-  for (const { className, range } of spans) {
-    const tone = tones[className];
-    const { start, end } = range;
-    const first = lineStarts[start.row];
-    const last = lineStarts[end.row];
-    if (tone === undefined || first === undefined || last === undefined) continue;
-    const from = first + start.column;
-    const to = last + end.column;
-    if (from < cursor) continue;
+  for (const [from, to, tone] of spans) {
+    if (typeof from !== 'number' || typeof to !== 'number' || !isSyntaxTone(tone) || from < cursor) continue;
     const token = ctx.semantic(tone);
     output += source.slice(cursor, from) + source.slice(from, to).split('\n')
       .map((line) => line === '' ? '' : ctx.style.styled(token, line)).join('\n');

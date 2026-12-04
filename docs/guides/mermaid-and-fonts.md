@@ -25,3 +25,14 @@ _Figure 2. Risque with custom specimen text and an added 26 px sample._
 Press **E** to edit the text live. **A** adds an exact sample size from 16 to 96 px, measured in raster dots. **↑ / ↓** scrolls through the samples. Use **B**, **I**, and **Shift+↑ / Shift+↓** to try weights and styles the family provides. **C** sets a hex color, and **X** picks a random color. The text stays on one line and clips at the viewport edge.
 
 Press **1** to sweep the theme gradient across the occupied Braille columns or **2** to play the center-out grid stagger. For per-character, word, and line entrances, run `npm run fonts:animate`. See the [SplitText, gradients, and tween guide](split-text.md) for the APIs and [the showcase gallery](../../assets/screenshots/mermaid-fonts/README.md) for more captures.
+
+## Refresh the TypeScript highlighting
+
+Graft generates syntax spans for the Mermaid examples. The showcase reads the checked-in spans and applies the current theme at render time. After editing a displayed snippet, regenerate the spans with the pinned Graft tool outside the offline test lane.
+
+```sh
+npm exec --yes --package=@flyingrobots/graft@0.14.0 -c \
+  'node --import tsx packages/bijou-mermaid/examples/generate-showcase-syntax.mjs "$(command -v graft)"'
+```
+
+_Listing 1. Regenerate the showcase’s TypeScript syntax spans._
