@@ -4,11 +4,21 @@ import { DOGFOOD_SHELL_THEMES } from '../docs/dogfood-shell-themes.js';
 import { googleFontCatalog } from '../markdown-font/google-fonts.js';
 import { EDITOR_KEYS } from './controls.js';
 import { createDeck, specimenKey, type Deck, type Message } from './deck.js';
-import { specimenSlide } from './specimen.js';
+import { SPECIMEN_BUTTONS, specimenMargin, specimenSlide } from './specimen.js';
+
+const randomFont = { type: 'random-font' } satisfies Message;
+const randomColor = { type: 'random-color' } satisfies Message;
+const addSize = { type: 'edit', field: 'sample-size' } satisfies Message;
+const buttonActions = [randomFont, randomColor, addSize];
 
 const keys = createKeyMap<Message>()
   .bind('right', 'Next font', { type: 'step', delta: 1 })
   .bind('left', 'Previous font', { type: 'step', delta: -1 })
+  .bind('f', 'Random font', randomFont)
+  .bind('x', 'Random color', randomColor)
+  .bind('a', 'Add sample size', addSize)
+  .bind('up', 'Previous sample size', { type: 'scroll-samples', delta: -1 })
+  .bind('down', 'Next sample size', { type: 'scroll-samples', delta: 1 })
   .bind('e', 'Edit specimen text', { type: 'edit', field: 'text' })
   .bind('c', 'Edit specimen color', { type: 'edit', field: 'color' })
   .bind('=', 'Increase font size', { type: 'size', delta: 1 })
@@ -44,6 +54,22 @@ async function main(args: readonly string[]): Promise<void> {
     init: deck.init,
     keyMap: keys,
     modalKeyMap: (model) => model.controls.editor === undefined ? undefined : EDITOR_KEYS,
+    inputAreas: () => [{
+      paneId: 'specimen',
+      mouse: ({ msg, model, rect }) => {
+        if (model.controls.editor !== undefined) return undefined;
+        if (msg.action === 'scroll-up') return { type: 'scroll-samples', delta: -1 };
+        if (msg.action === 'scroll-down') return { type: 'scroll-samples', delta: 1 };
+        if (msg.action !== 'press' || msg.button !== 'left' || msg.row !== rect.row + 1) return undefined;
+        const column = msg.col - rect.col - specimenMargin(rect.width);
+        let start = 0;
+        for (const [index, label] of SPECIMEN_BUTTONS.entries()) {
+          if (column >= start && column < start + label.length) return buttonActions[index];
+          start += label.length + 2;
+        }
+        return undefined;
+      },
+    }],
     searchTitle: 'Find a font',
     searchItems: () => searchItems,
     update(msg, model) {
@@ -76,8 +102,8 @@ async function main(args: readonly string[]): Promise<void> {
     onShellThemeChange: ({ ctx }) => { activeCtx = ctx; },
     observeKey: (key, route): Message | undefined => route === 'page' ? { type: 'edit-key', key } : undefined,
     helpLineSource: ({ model }) => model.pageModels['specimens']?.controls.editor === undefined
-      ? '←/→ font • / search • E text • C color • −/= size • ⇧↑/↓ weight • B bold • I italic • q quit'
-      : 'Type to preview • Ctrl+U clear • Enter apply • Esc cancel',
+      ? '←/→ font • ↑/↓ samples • / search • E text • C color • −/= size • ⇧↑/↓ weight • B bold • I italic • q quit'
+      : 'Ctrl+U clear • Enter apply • Esc cancel',
     pages: [page],
   }), { ctx: baseCtx });
 }

@@ -18,7 +18,7 @@ export type Message = ControlMessage
   | { readonly type: 'select'; readonly index: number }
   | { readonly type: 'loaded'; readonly key: string; readonly state: SettledSpecimen }
   | { readonly type: 'style'; readonly change: 'lighter' | 'heavier' | 'bold' | 'italic' }
-  | { readonly type: 'retry' };
+  | { readonly type: 'retry' | 'random-font' | 'random-color' };
 
 export const specimenKey = (entry: GoogleFontFamily, style: string): string => `${entry.family}:${style}`;
 
@@ -80,6 +80,15 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
           return activate(model, (model.index + msg.delta + catalog.length) % catalog.length);
         case 'select':
           return activate(model, msg.index);
+        case 'random-font':
+          return catalog.length < 2 ? [model, []] : [model, [() => ({
+            type: 'step', delta: 1 + Math.floor(Math.random() * (catalog.length - 1)),
+          })]];
+        case 'random-color':
+          return [model, [() => ({
+            type: 'set-color',
+            color: '#' + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, '0'),
+          })]];
         case 'retry': {
           if (model.cache.get(key)?.kind !== 'error') return [model, []];
           const cache = new Map(model.cache);
@@ -101,6 +110,8 @@ export function createDeck(catalog: readonly GoogleFontFamily[], first: number) 
         }
         case 'edit':
         case 'edit-key':
+        case 'set-color':
+        case 'scroll-samples':
         case 'size': {
           const current = model.cache.get(key);
           const sample = current?.kind === 'ready' ? current.specimen.sample : '';

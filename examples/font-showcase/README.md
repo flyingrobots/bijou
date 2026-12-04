@@ -1,8 +1,11 @@
 # Google Fonts Specimens
 
-Run `npm run fonts:app` from the repository root to browse the live Google Fonts catalog, newest first. Each slide shows three labeled sizes. Specimens stay on one line at their selected size and clip at the right edge. The baseline and scale stay fixed as you edit. The app requests font files as you visit slides or change faces.
+Run `npm run fonts:app` from the repository root to browse the live Google Fonts catalog, newest first. Each slide starts with three labeled sizes. Specimens stay on one line at their selected size and clip at the right edge. The baseline and scale stay fixed as you edit. The app requests font files as you visit slides or change faces.
 
-- **← / →** moves between families.
+- **← / →** moves between families. **F** picks a random family.
+- **X** picks a random specimen color.
+- **A** adds a sample at any whole size from 16 to 96 px and scrolls to it. Use **↑ / ↓** or the mouse wheel to browse the samples.
+- Click **Random font**, **Random color**, or **Add size** to run the same actions.
 - **/** searches the catalog by name.
 - **E** edits the specimen text live. **Ctrl+U** clears it, **Enter** applies it, and **Esc** cancels.
 - **− / =** changes the specimen sizes.

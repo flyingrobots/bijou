@@ -72,6 +72,30 @@ describe('Google Fonts specimen deck', () => {
     expect(updateControls(controls, key('enter'), 'Sample').color).toBe('#e630ac');
   });
 
+  it('opens a custom sample at its exact size and scrolls back to the presets', () => {
+    const ctx = createTestContext();
+    let controls: SpecimenControls = { size: 7 };
+    controls = updateControls(controls, { type: 'edit', field: 'sample-size' }, 'Sample');
+    for (const char of '37') controls = updateControls(controls, key(char), 'Sample');
+    controls = updateControls(controls, key('enter'), 'Sample');
+    expect(controls.extraSizes).toEqual([37]);
+
+    const path = new URL('../assets/fonts/space-grotesk/SpaceGrotesk.ttf', import.meta.url);
+    const rasterizer = new FontRasterizer(readFileSync(path), 'Space Grotesk');
+    const specimen = prepareSpecimen(rasterizer);
+    if (specimen === undefined) throw new Error('Expected a specimen from Space Grotesk.');
+    const render = (settings: SpecimenControls) => {
+      const surface = specimenSlide(
+        'Space Grotesk', '1 / 1', '400', { kind: 'ready', specimen, rasterizer },
+        settings, 80, 32, ctx,
+      );
+      return Array.from({ length: 12 }, (_, col) => surface.get(col, 3).char).join('');
+    };
+    expect(render(controls)).toContain('37 px');
+    controls = updateControls(controls, { type: 'scroll-samples', delta: -1 }, 'Sample');
+    expect(render(controls)).toContain('16 px');
+  });
+
   it('chooses real weight and italic variants and reports unavailable faces', () => {
     const deck = createDeck([{
       family: 'Example', dateAdded: '', primaryScript: '', style: '400', styles: ['400', '500', '700', '700i'],
