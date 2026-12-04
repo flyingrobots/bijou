@@ -33,8 +33,13 @@ export function renderSpecimenEffect(
   if (playback.effect === 'gradient') {
     const brand = ctx.gradient('brand');
     if (ctx.theme.noColor || brand.length === 0) return line;
-    return gradientSurface(line, createGradient(brand), {
-      offset: sweep.sample(playback.elapsed, 0, 'offset'), wrap: true,
+    // Mirror the stops so the color stays continuous across the wrap point.
+    const gradient = createGradient(brand.flatMap(({ pos, color }) => [
+      { pos: pos / 2, color },
+      { pos: 1 - pos / 2, color },
+    ]));
+    return gradientSurface(line, gradient, {
+      fit: 'ink', scale: 0.5, offset: sweep.sample(playback.elapsed, 0, 'offset'), wrap: true,
     });
   }
 

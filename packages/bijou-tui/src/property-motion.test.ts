@@ -38,6 +38,18 @@ describe('property motion', () => {
 });
 
 describe('Surface gradients', () => {
+  it('fits the gradient to the visible Braille columns inside a padded specimen', () => {
+    const gradient = createGradient([{ pos: 0, color: [0, 0, 0] }, { pos: 1, color: [240, 120, 60] }]);
+    const source = createSurface(100, 2);
+    source.fill({ char: '⠿', empty: false }, 12, 0, 9, 1);
+    source.set(99, 1, { char: '⠀', empty: false });
+    const painted = gradientSurface(source, gradient, { fit: 'ink' });
+    expect(painted.get(12, 0).fg).toBe('#000000');
+    expect(painted.get(16, 0).fg).toBe('#783c1e');
+    expect(painted.get(20, 0).fg).toBe('#f0783c');
+    expect(painted.get(99, 1).fg).toBeUndefined();
+  });
+
   it('moves color across ink without changing the Braille mask or the original Surface', () => {
     const gradient = createGradient([{ pos: 0, color: [0, 0, 0] }, { pos: 1, color: [200, 100, 50] }]);
     const source = createSurface(3, 1);

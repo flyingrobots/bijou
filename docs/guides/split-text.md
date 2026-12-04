@@ -43,7 +43,7 @@ The `static` output mode and `reducedMotion: true` render the final pose. The `p
 
 ## Sweep a gradient across the letters
 
-Press **4** in `npm run fonts:animate` to sweep the active theme's brand gradient across the Braille text. `createGradient()` accepts RGB stops at normalized positions. `gradientSurface()` applies the sampled color to the visible glyphs on a copy of a Surface, retaining their dot patterns and backgrounds.
+Press **4** in `npm run fonts:animate` to sweep the active theme's brand gradient across the Braille text. `createGradient()` accepts RGB stops at normalized positions. `gradientSurface()` applies the sampled color to the visible glyphs on a copy of a Surface, retaining their dot patterns and backgrounds. Set `fit: 'ink'` to fit the gradient to the visible glyphs inside a padded Surface.
 
 ```ts
 import { createGradient, gradientSurface, tween } from '@flyingrobots/bijou-tui';

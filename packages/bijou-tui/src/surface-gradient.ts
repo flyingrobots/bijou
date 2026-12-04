@@ -1,4 +1,4 @@
-import { lerp3, type GradientStop, type RGB, type Surface } from '@flyingrobots/bijou';
+import { lerp3, type Cell, type GradientStop, type RGB, type Surface } from '@flyingrobots/bijou';
 
 export interface SurfaceGradientStop {
   readonly pos: number;
@@ -33,6 +33,8 @@ export function createGradient(stops: readonly SurfaceGradientStop[]): ColorGrad
 
 export interface GradientSurfaceOptions {
   readonly axis?: 'x' | 'y';
+  /** Normalize positions over the full Surface or the bounds of visible glyphs. */
+  readonly fit?: 'surface' | 'ink';
   /** Added to the normalized position along the chosen axis. */
   readonly offset?: number;
   /** Multiplier on the normalized position before the offset is added. */
@@ -41,25 +43,45 @@ export interface GradientSurfaceOptions {
   readonly noColor?: boolean;
 }
 
+function hasInk(cell: Cell): boolean {
+  return !cell.empty && cell.char !== '⠀' && cell.char.trim() !== '';
+}
+
+function inkRange(source: Surface, axis: 'x' | 'y', length: number): readonly [number, number] {
+  let first = length;
+  let last = -1;
+  for (let y = 0; y < source.height; y++) {
+    for (let x = 0; x < source.width; x++) {
+      if (!hasInk(source.get(x, y))) continue;
+      const coordinate = axis === 'x' ? x : y;
+      first = Math.min(first, coordinate);
+      last = Math.max(last, coordinate);
+    }
+  }
+  return [first, last];
+}
+
 /** Paint the foreground of visible glyphs without changing the source Surface. */
 export function gradientSurface(
   source: Surface, gradient: ColorGradient, options: GradientSurfaceOptions = {},
 ): Surface {
-  const { axis = 'x', offset = 0, scale = 1, wrap = false, noColor = false } = options;
+  const { axis = 'x', fit = 'surface', offset = 0, scale = 1, wrap = false, noColor = false } = options;
   if (!Number.isFinite(offset) || !Number.isFinite(scale)) throw new RangeError('Gradient offset and scale must be finite.');
   const output = source.clone();
   if (noColor) return output;
 
   const length = axis === 'x' ? source.width : source.height;
-  const colors = Array.from({ length }, (_, i) => {
-    const position = i / Math.max(1, length - 1) * scale + offset;
+  const [first, last] = fit === 'ink' ? inkRange(source, axis, length) : [0, length - 1];
+  if (last < first) return output;
+  const colors = Array.from({ length: last - first + 1 }, (_, i) => {
+    const position = i / Math.max(1, last - first) * scale + offset;
     return gradient.sample(wrap ? position - Math.floor(position) : position);
   });
   for (let y = 0; y < source.height; y++) {
     for (let x = 0; x < source.width; x++) {
       const cell = source.get(x, y);
-      const color = colors[axis === 'x' ? x : y];
-      if (cell.empty || cell.char === '⠀' || cell.char.trim() === '' || color === undefined) continue;
+      const color = colors[(axis === 'x' ? x : y) - first];
+      if (!hasInk(cell) || color === undefined) continue;
       output.set(x, y, { char: cell.char, fgRGB: color }, { fg: true });
     }
   }
