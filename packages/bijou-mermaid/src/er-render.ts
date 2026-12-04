@@ -20,10 +20,10 @@ export interface ErTerminalResult {
 }
 
 function cardinalityGlyph(card: string): string {
-  if (card === 'ONLY_ONE') return '‖';
-  if (card === 'ZERO_OR_ONE') return 'o';
-  if (card === 'ONE_OR_MORE') return '┼';
-  if (card === 'ZERO_OR_MORE') return '✳';
+  if (card === 'only_one') return '‖';
+  if (card === 'zero_or_one') return 'o';
+  if (card === 'one_or_more') return '┼';
+  if (card === 'zero_or_more') return '✳';
   return '•';
 }
 

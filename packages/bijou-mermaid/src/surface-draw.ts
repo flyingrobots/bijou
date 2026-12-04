@@ -1,4 +1,4 @@
-import { createSurface, graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { createSurface, graphemeClusterWidth, segmentGraphemes, type Surface } from '@flyingrobots/bijou';
 
 export function makeSurface(w: number, h: number): Surface {
   return createSurface(Math.max(1, w), Math.max(1, h));
@@ -16,17 +16,17 @@ export function writeSurfaceText(
   let col = Math.round(x);
   const row = Math.round(y);
   if (row < 0 || row >= surface.height) return;
-  for (const ch of text) {
-    const w = Math.max(1, graphemeWidth(ch));
-    if (col >= 0 && col < surface.width) {
-      surface.set(col, row, {
-        char: ch,
-        fg,
-        bg,
-        modifiers: modifiers ? [...modifiers] : undefined,
-      });
+  const style = { fg, bg, modifiers: modifiers ? [...modifiers] : undefined };
+  for (const char of segmentGraphemes(text)) {
+    const width = graphemeClusterWidth(char);
+    if (col >= surface.width) break;
+    if (width > 0 && col >= 0 && col + width <= surface.width) {
+      surface.set(col, row, { char, ...style });
+      for (let offset = 1; offset < width; offset++) {
+        surface.set(col + offset, row, { char: '', ...style });
+      }
     }
-    col += w;
+    col += width;
   }
 }
 

@@ -48,7 +48,7 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
 
 export function renderTreeViewToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
   const pre = preprocess(source);
-  const model = buildTreeView(readTreeView(source), pre.title);
+  const model = buildTreeView(readTreeView(pre.text), pre.title);
   const pal = resolveMermaidPalette(options.ctx);
 
   const lines: Array<{ text: string; color: string }> = [];

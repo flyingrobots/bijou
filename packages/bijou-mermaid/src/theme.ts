@@ -57,10 +57,11 @@ export function formatSurfaceForOptions(
   surface: Surface,
   options: BijouRenderOptions = {},
 ): string {
-  const style = options.ctx
-    ? renderByMode(options.ctx.mode, {
-        interactive: () => options.ctx!.style,
-        static: () => options.ctx!.style,
+  const ctx = options.ctx;
+  const style = ctx
+    ? renderByMode(ctx.mode, {
+        interactive: () => ctx.style,
+        static: () => ctx.style,
         pipe: () => undefined,
         accessible: () => undefined,
       }, options)
@@ -73,7 +74,7 @@ export function formatSurfaceForOptions(
   for (let r = 0; r < surface.height; r++) {
     let row = '';
     for (let c = 0; c < surface.width; c++) {
-      row += surface.get(c, r).char || ' ';
+      row += surface.get(c, r).char;
     }
     lines.push(row.replace(/\s+$/, ''));
   }
