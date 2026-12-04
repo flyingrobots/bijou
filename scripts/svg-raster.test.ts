@@ -33,6 +33,13 @@ describe('svg rasterizer', () => {
     expect(alphaAt(frame, 10, 10)).toBe(0);
   });
 
+  it('keeps overlapping strokes filled under nonzero winding and preserves counters', () => {
+    const svg = '<svg viewBox="0 0 10 10"><path d="M0 0 L6 0 L6 10 L0 10 Z M4 0 L10 0 L10 10 L4 10 Z M1 3 L1 7 L3 7 L3 3 Z"/></svg>';
+    const frame = rasterizeSvgToRgba(svg, { width: 20, height: 20, fillRule: 'nonzero' });
+    expect(alphaAt(frame, 10, 10)).toBe(255);
+    expect(alphaAt(frame, 4, 10)).toBe(0);
+  });
+
   it('rejects relative path commands instead of treating them as absolute', () => {
     const svg = '<svg viewBox="0 0 10 10"><path d="m 0 0 l 10 0 l 0 10 z"/></svg>';
 

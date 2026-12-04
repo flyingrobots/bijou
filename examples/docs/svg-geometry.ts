@@ -33,10 +33,11 @@ export function parseSvgGeometry(svg: string): SvgGeometry {
   return { width, height, polygons };
 }
 
-export function isFilledEvenOdd(
+export function isFilled(
   x: number,
   y: number,
   polygons: readonly SvgPolygon[],
+  fillRule: 'evenodd' | 'nonzero',
 ): boolean {
   let crossings = 0;
   for (const { points } of polygons) {
@@ -45,8 +46,8 @@ export function isFilledEvenOdd(
       if (right == null || left.y > y === right.y > y) continue;
       const crossingX =
         left.x + ((y - left.y) * (right.x - left.x)) / (right.y - left.y);
-      if (crossingX > x) crossings++;
+      if (crossingX > x) crossings += right.y > left.y ? 1 : -1;
     }
   }
-  return crossings % 2 === 1;
+  return fillRule === 'nonzero' ? crossings !== 0 : Math.abs(crossings) % 2 === 1;
 }

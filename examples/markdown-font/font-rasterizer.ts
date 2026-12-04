@@ -94,7 +94,7 @@ function compileGlyph(font: opentype.Font, character: string): RasterFontGlyph {
         }).join('');
       }
     }).join('');
-    const frame = rasterizeSvgToRgba(`<svg viewBox="0 0 ${String(width)} ${String(height)}"><path d="${path}"/></svg>`, { width: columns, height: rows });
+    const frame = rasterizeSvgToRgba(`<svg viewBox="0 0 ${String(width)} ${String(height)}"><path d="${path}"/></svg>`, { width: columns, height: rows, fillRule: 'nonzero' });
     for (let index = 0; index < columns * rows; index++) {
       if ((frame.data[index * 4 + 3] ?? 0) === 0) continue;
       const byte = Math.floor(index / 8);
