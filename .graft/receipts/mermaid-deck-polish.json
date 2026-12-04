@@ -1,0 +1,24 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "6b9bd39f-9a97-4799-9819-eb807a2edf80",
+  "agent": "codex",
+  "task": "Add bookends, dissolve transitions, and a progress bar to the Mermaid deck",
+  "bytesConsumed": 19721,
+  "filesRead": [
+    "examples/README.md",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/examples/showcase-deck.ts",
+    "packages/bijou-mermaid/examples/showcase-diagram.ts",
+    "packages/bijou-mermaid/src/showcase-deck.test.ts"
+  ],
+  "filesModified": [
+    "examples/README.md",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/examples/showcase-deck.ts",
+    "packages/bijou-mermaid/examples/showcase-diagram.ts",
+    "packages/bijou-mermaid/src/showcase-deck.test.ts",
+    ".graft/receipts/mermaid-deck-polish.json"
+  ],
+  "tripwires": [],
+  "validation": "All 17 focused tests, workspace lint, focused ESLint, and strict Mermaid example typecheck passed."
+}
