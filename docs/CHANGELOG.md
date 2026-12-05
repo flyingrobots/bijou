@@ -16,6 +16,7 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 - The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
+- A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.
 
 ## [8.0.0] - 2026-12-03
 
