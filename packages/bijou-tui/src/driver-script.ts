@@ -36,20 +36,18 @@ function isFlushableClock(clock: ClockPort): clock is ClockPort & FlushableClock
   return 'flushMicrotasks' in clock && typeof clock.flushMicrotasks === 'function';
 }
 
-async function settleScript(
+function settleScript(
   bus: { drain(): Promise<void> },
   clock: ClockPort,
   drainTimers: boolean,
 ): Promise<void> {
   if (drainTimers) {
-    await bus.drain();
-    return;
+    return bus.drain();
   }
   if (isFlushableClock(clock)) {
     clock.flushMicrotasks();
   }
-  await Promise.resolve();
-  await Promise.resolve();
+  return Promise.resolve().then(() => Promise.resolve());
 }
 
 export async function runScript<Model, M>(

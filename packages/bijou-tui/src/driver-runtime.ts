@@ -82,7 +82,7 @@ export async function dispatchScriptStep<M>(
     return !isStopped(state);
   }
   if (step.delay != null && step.delay > 0) {
-    await waitForClock(clock, step.delay);
+    await sleep(clock, step.delay);
   }
   if (isStopped(state)) return false;
   if ('key' in step) {
