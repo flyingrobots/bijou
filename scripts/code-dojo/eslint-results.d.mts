@@ -2,7 +2,12 @@ export interface EslintFileResult {
   readonly filePath: string;
   readonly errorCount?: number;
   readonly warningCount?: number;
-  readonly messages?: readonly { readonly ruleId?: string | null }[];
+  readonly messages?: readonly {
+    readonly ruleId?: string | null;
+    readonly line?: number;
+    readonly column?: number;
+    readonly message?: string;
+  }[];
 }
 
 export interface EslintSummary {
@@ -29,3 +34,9 @@ export function summarizeEslintFiles(
   results: readonly EslintFileResult[],
   root: string,
 ): { path: string; count: number }[];
+
+export function formatEslintRatchetFailures(
+  results: readonly EslintFileResult[],
+  baseline: EslintSummary,
+  root: string,
+): string[];
