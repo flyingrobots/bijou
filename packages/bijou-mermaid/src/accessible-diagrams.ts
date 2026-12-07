@@ -21,8 +21,10 @@ export function accessibleSequence(db: SeqDb, options: BijouRenderOptions = {}):
     const to = msg.to ?? '';
     if (msg.type === LINETYPE.NOTE) {
       lines.push(`- Note (${from}): ${text}`);
-    } else {
+    } else if (from && to) {
       lines.push(`- ${from} -> ${to}: ${text}`);
+    } else if (text) {
+      lines.push(`- ${text}`);
     }
   }
   return renderAccessibleLines(lines, options);
