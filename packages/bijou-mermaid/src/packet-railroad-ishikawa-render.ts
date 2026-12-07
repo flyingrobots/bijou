@@ -9,6 +9,7 @@ import { buildPacket } from '#pele/diagrams/packet/model.js';
 import { parsePacket } from '#pele/diagrams/packet/parser.js';
 import { parseRailroad } from '#pele/diagrams/railroad/db.js';
 import type { RailroadNode } from '#pele/diagrams/railroad/types.js';
+import { accessibleInfo, accessibleIshikawa, accessiblePacket, accessibleRailroad } from './accessible-structured.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 import type { TreeBoardOptions, TreeBoardResult } from './tree-kanban-render.js';
@@ -16,6 +17,7 @@ import type { TreeBoardOptions, TreeBoardResult } from './tree-kanban-render.js'
 export function renderPacketToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
   const pre = preprocess(source);
   const model = buildPacket(parsePacket(encodeEntities(pre.text) + '\n'), pre.config, pre.title);
+  if (options.ctx?.mode === 'accessible') return accessiblePacket(model, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const bitsPerRow = model.bitsPerRow || 32;
@@ -45,6 +47,7 @@ export function renderPacketToSurface(source: string, options: TreeBoardOptions 
 export function renderRailroadToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
   const pre = preprocess(source);
   const db = parseRailroad(encodeEntities(pre.text) + '\n', pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleRailroad(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const fmt = (node: RailroadNode): string => {
@@ -75,6 +78,7 @@ export function renderIshikawaToSurface(source: string, options: TreeBoardOption
   const db = new IshikawaDb();
   if (pre.title) db.title = pre.title;
   parseIshikawa(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleIshikawa(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const root = db.root;
@@ -114,6 +118,7 @@ export function renderIshikawaToSurface(source: string, options: TreeBoardOption
 export function renderInfoToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
   const pre = preprocess(source);
   const model = buildInfo(parseInfo(encodeEntities(pre.text) + '\n'), pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleInfo(model, options);
   const pal = resolveMermaidPalette(options.ctx);
   const title = model.title ?? 'Pele + Bijou Info';
   const lines = [`Diagram Engine : Pele Layout + Bijou Surface`, `Title          : ${title}`, `Supported      : 33 / 33 Mermaid Types`];

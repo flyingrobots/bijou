@@ -6,6 +6,7 @@ import { JourneyDb } from '#pele/diagrams/journey/db.js';
 import { parseJourney } from '#pele/diagrams/journey/parser.js';
 import { TimelineDb } from '#pele/diagrams/timeline/db.js';
 import { parseTimeline } from '#pele/diagrams/timeline/parser.js';
+import { accessibleGitGraph, accessibleJourney, accessibleTimeline } from './accessible-diagrams.js';
 import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
@@ -15,6 +16,7 @@ export function renderTimelineToSurface(source: string, options: LaneTerminalOpt
   const db = new TimelineDb();
   if (pre.title) db.title = pre.title;
   parseTimeline(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleTimeline(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const periods = db.periods;
@@ -48,6 +50,7 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
   const db = new JourneyDb();
   if (pre.title) db.title = pre.title;
   parseJourney(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleJourney(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const tasks = db.tasks;
@@ -72,6 +75,7 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
 export function renderGitGraphToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
   const pre = preprocess(source);
   const db = buildGit(parseGit(encodeEntities(pre.text) + '\n'), pre.config, pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleGitGraph(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const commits = [...db.commits.values()].sort((a, b) => a.seq - b.seq);

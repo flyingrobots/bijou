@@ -1,3 +1,4 @@
+import { accessibleGenericGraph } from './accessible-graphs.js';
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { cnode, compoundLayout, shiftLayout, type CNode, type Dir } from '#pele/layout/compound.js';
@@ -51,6 +52,7 @@ export function renderGenericGraphToSurface(
   spec: GenericGraphSpec,
   options: GraphTerminalOptions = {},
 ): GraphTerminalResult {
+  if (options.ctx?.mode === 'accessible') return accessibleGenericGraph(spec, options);
   const pad = options.padding ?? 1;
   const dir = spec.dir ?? 'TB';
   const pal = resolveMermaidPalette(options.ctx);

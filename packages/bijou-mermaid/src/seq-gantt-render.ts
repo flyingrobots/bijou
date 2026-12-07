@@ -8,6 +8,7 @@ import { sequenceStroke, sequenceHeads } from './sequence-markers.js';
 import { LINETYPE, PLACEMENT } from '#pele/diagrams/sequence/types.js';
 import { SeqDb } from '#pele/diagrams/sequence/db.js';
 import { parseSequence } from '#pele/diagrams/sequence/parser.js';
+import { accessibleGantt, accessibleSequence } from './accessible-diagrams.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
@@ -27,6 +28,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
   const db = new SeqDb({});
   if (pre.title) db.title = pre.title;
   parseSequence(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleSequence(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const actors = [...db.actors.values()];
@@ -91,6 +93,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   const db = new GanttDb();
   if (pre.title) db.title = pre.title;
   parseGantt(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleGantt(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const tasks = db.getTasks().flatMap(t => t.startTime && t.endTime

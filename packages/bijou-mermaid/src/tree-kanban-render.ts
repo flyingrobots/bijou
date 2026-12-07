@@ -5,6 +5,7 @@ import { parseKanban } from '#pele/diagrams/kanban/parser.js';
 import { MindmapDb, type MindmapNode } from '#pele/diagrams/mindmap/db.js';
 import { parseMindmap } from '#pele/diagrams/mindmap/parser.js';
 import { buildTreeView, readTreeView, type TreeNode } from '#pele/diagrams/treeview/model.js';
+import { accessibleKanban, accessibleMindmap, accessibleTreeView } from './accessible-diagrams.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
@@ -24,6 +25,7 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
   const db = new MindmapDb();
   if (pre.title) db.title = pre.title;
   parseMindmap(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleMindmap(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const lines: { text: string; color: string; bold?: boolean }[] = [];
@@ -49,6 +51,7 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
 export function renderTreeViewToSurface(source: string, options: TreeBoardOptions = {}): TreeBoardResult {
   const pre = preprocess(source);
   const model = buildTreeView(readTreeView(pre.text), pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleTreeView(model, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const lines: { text: string; color: string }[] = [];
@@ -76,6 +79,7 @@ export function renderKanbanToSurface(source: string, options: TreeBoardOptions 
   const db = new KanbanDb();
   if (pre.title) db.title = pre.title;
   parseKanban(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleKanban(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const colW = 24;

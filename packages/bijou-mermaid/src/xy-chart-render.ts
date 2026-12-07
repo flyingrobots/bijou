@@ -2,6 +2,7 @@ import { clipToWidth, graphemeWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { XyChartDb } from '#pele/diagrams/xychart/db.js';
 import { parseXyChart } from '#pele/diagrams/xychart/parser.js';
+import { accessibleXyChart } from './accessible-charts.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
@@ -24,6 +25,7 @@ export function renderXyChartToSurface(source: string, options: ChartTerminalOpt
   const db = new XyChartDb();
   if (pre.title) db.title = pre.title;
   parseXyChart(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleXyChart(db, options);
   const pal = resolveMermaidPalette(options.ctx);
   const horizontal = db.orientation === 'horizontal';
   const axis = db.xAxis;

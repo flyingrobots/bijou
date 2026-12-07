@@ -19,4 +19,16 @@ describe('Mermaid accessible lowering', () => {
       expect(text).not.toMatch(BOX_DRAWING_RE);
     },
   );
+
+  it('includes structured semantic labels for charts, graphs, and sequences', () => {
+    const ctx = createTestContext({ mode: 'accessible' });
+    const byName = new Map(ALL_DEMOS.map((demo) => [demo.name, demo]));
+
+    expect(byName.get('pie')?.render(ctx).text).toContain('%');
+    expect(byName.get('xychart')?.render(ctx).text).toContain('X-axis:');
+    expect(byName.get('flowchart')?.render(ctx).text).toContain('Edges:');
+    expect(byName.get('sequence')?.render(ctx).text).toContain('Participants:');
+    expect(byName.get('er')?.render(ctx).text).toContain('Relationships:');
+    expect(byName.get('journey')?.render(ctx).text).toContain('score:');
+  });
 });
