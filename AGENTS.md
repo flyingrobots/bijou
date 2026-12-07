@@ -114,8 +114,9 @@ This guide is for AI agents and human operators recovering context in the Bijou 
 ## Work Tracking
 
 - GitHub Issues and milestones are the roadmap and release-scope authority.
-- Linear is the chosen execution tracker. Migration is pending connection and
-  selection of the workspace/team; until then, existing GitHub issues remain live.
+- [Taskalisk](https://github.com/flyingrobots/taskalisk) (`issue-dag/2` frontmatter
+  in `.github/ISSUE_TEMPLATE/`) is the live execution tracker for dependency edges,
+  frontiers, and dispatch.
 - Do not create repository backlog files or maintain release-count mirrors.
 - Keep one observable outcome per issue and one independently mergeable PR per
   outcome. Link the issue, PR, and resulting integration commit.
@@ -159,10 +160,9 @@ Roadmap and release scope remain in GitHub issues and milestones.
 
 When starting a new session or recovering from context loss:
 
-1. Inspect open GitHub issues, milestones, and pull requests for current scope.
-2. Inspect the linked Linear work item once the migration is connected.
-3. Read the relevant design or release evidence and latest changelog section.
-4. Check `git log -n 5`, `git status`, and worktrees before changing anything.
+1. Inspect open GitHub issues, milestones, pull requests, and the compiled Taskalisk frontier for current scope.
+2. Read the relevant design or release evidence and latest changelog section.
+3. Check `git log -n 5`, `git status`, and worktrees before changing anything.
 
 ## End of Turn Checklist
 
