@@ -14,10 +14,7 @@ covers the workflow, expectations, and resources for contributors.
 
 ## Development Workflow
 
-Use GitHub issues and milestones for roadmap and release scope. Linear is the
-chosen execution tracker; the connection and workspace/team migration are still
-pending. Existing GitHub issues remain live until verified Linear links exist.
-See [the workflow](docs/book/bijou-designs.pdf#page=1467) for the current process.
+Use GitHub issues and milestones for roadmap and release scope, and [Taskalisk](https://github.com/flyingrobots/taskalisk) (`issue-dag/2` frontmatter in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/)) as the execution tracker. See [the workflow](docs/book/bijou-designs.pdf#page=1467) for the historical process record.
 
 - Name one observable outcome, its scope, acceptance checks, and prerequisites.
 - Use a descriptive branch and one coherent PR per outcome.
@@ -73,9 +70,10 @@ of the Docker-only policy. Publishing credentials stay outside test containers.
 
 The [GitHub issue tracker](https://github.com/flyingrobots/bijou/issues) and
 [milestones](https://github.com/flyingrobots/bijou/milestones) replace repository
-roadmap files. During the Linear migration, preserve source issue links and
-verify imported scope, acceptance criteria, status, and dependencies before
-changing ownership. Do not close source issues just because they were exported.
+roadmap files, with [Taskalisk](https://github.com/flyingrobots/taskalisk) `issue-dag/2`
+frontmatter in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) tracking execution
+dependencies, acceptance checks, and dispatch order. Keep source issue links intact and
+never close or delete issues merely because a tracker format evolves.
 
 The [documentation book](docs/book/bijou-designs.pdf) preserves historical
 design, METHOD, and release evidence. Record new technical decisions and release
