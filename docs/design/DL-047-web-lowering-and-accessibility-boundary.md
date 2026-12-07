@@ -11,7 +11,7 @@ authors:
   - Gemini 4 Hydrogen (Medium)
 editor: ChatGPT
 created: 2026-12-06T18:31:09-08:00
-updated: 2026-12-06T18:55:00-08:00
+updated: 2026-12-06T19:15:00-08:00
 related:
   - ../adr/ADR-DL-047-accept-web-lowering-and-accessibility-boundary.md
   - flyingrobots/bijou#871
@@ -45,6 +45,10 @@ keywords:
 - [8. Follow-up roadmap and cool ideas](#8-follow-up-roadmap-and-cool-ideas)
 - [9. Alternatives and consequences](#9-alternatives-and-consequences)
 - [Appendices](#appendices)
+  - [Glossary](#glossary)
+  - [Prior art](#prior-art)
+  - [Citations](#citations)
+  - [Colophon](#colophon)
 
 The mind map in Figure 0.1 outlines the five pillars of this boundary decision before the executive summary and detailed requirements.
 
@@ -481,11 +485,11 @@ Consequences include intentional migration effort, a possible major-version API 
 
 ## Appendices
 
-The appendices record terminology definitions, external references and provenance, and how this document was produced.
+The appendices record canonical terminology, architectural prior art, IEEE-style citations, and the production colophon for this RFC.
 
 ### Glossary
 
-Table A.1 defines the canonical terms used across this RFC and its companion ADR.
+Table A.1 defines the canonical terms used across this RFC and its companion ADR, combining Bijou's design vocabulary with the browser-lowering boundary terms.
 
 | Term | Meaning |
 | --- | --- |
@@ -494,19 +498,42 @@ Table A.1 defines the canonical terms used across this RFC and its companion ADR
 | Semantic profile | Browser target profile that promises interactive or static accessibility semantics |
 | Paint-only profile | Visualization surface profile that omits interactive accessibility realization unless paired with an accessible companion |
 | Independent witness | Observation extracted from realized target output (DOM, browser accessibility tree, terminal Surface) rather than source intent |
+| Lowering | Translating portable UI meaning to fit a specific target or output mode (`interactive`, `static`, `pipe`, `accessible`) |
+| Surface | Grid of styled terminal cells used by `@flyingrobots/bijou` and `@flyingrobots/bijou-tui` for terminal rendering |
+| Component | Primitive UI unit in Bijou's design system that lowers across output modes |
 
-_Table A.1. Key terms used in DL-047._
+_Table A.1. Key terms used in DL-047 and its companion ADR._
 
-### References and provenance
+Using one canonical term per concept prevents browser mechanisms (such as `aria-label` or `role="switch"`) from being conflated with portable semantic intent.
 
-- [Bijou issue #871](https://github.com/flyingrobots/bijou/issues/871) and [PR #1079](https://github.com/flyingrobots/bijou/pull/1079), accessible-name contribution by `@attilayener`.
-- [DL-038 Wesley Boundary](./DL-038-wesley-boundary.md), architectural boundary precedent cited by the original RFC.
-- [ADR — Accept DL-047](../adr/ADR-DL-047-accept-web-lowering-and-accessibility-boundary.md), companion decision record.
-- Profunctor Optics website, `packages/page-contract/README.md` and `packages/page-html/README.md`, architectural prior art cited by the original RFC.
-- W3C, *WAI-ARIA 1.2*, role and state constraints. [Online]. Available: https://www.w3.org/TR/wai-aria-1.2/
-- W3C, *APG: Providing Accessible Names and Descriptions*, native naming and accessible text guidance. [Online]. Available: https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/
-- W3C, *Accessible Name and Description Computation*, platform name/description computation reference. [Online]. Available: https://www.w3.org/TR/accname-1.1/
-- Playwright, *Accessibility testing*, browser scan guidance. [Online]. Available: https://playwright.dev/docs/accessibility-testing
+### Prior art
+
+Several existing architectures and Bijou design records shaped this boundary split. Table A.2 summarizes what each precedent contributed and where DL-047 diverges or stays bounded.
+
+| Precedent | What it did | What DL-047 adopts or does differently |
+| --- | --- | --- |
+| Profunctor Optics website (`page-contract` / `page-compiler` / `page-html`) | Separated portable page declarations from compilation and HTML emission | Adopts the declaration-vs-target split architecturally without introducing a new compiler package |
+| [DL-038 Wesley Boundary](./DL-038-wesley-boundary.md) | Separated generated schema contracts from target host execution | Adopts the acyclic dependency rule and explicit contract boundary |
+| Bijou terminal lowering (`@flyingrobots/bijou-tui`) | Lowered portable Components across `interactive`, `static`, `pipe`, and `accessible` modes outside core | Aligns `@flyingrobots/bijou-web` with the same target-owned lowering model without forcing visual parity |
+| [PR #1079](https://github.com/flyingrobots/bijou/pull/1079) (issue [#871](https://github.com/flyingrobots/bijou/issues/871)) | Derived accessible names for textbox and switch controls from targeted action labels | Preserves the landed naming behavior and regression tests as a compatibility rule during relocation, while deferring first-class naming fields to a versioned schema follow-up |
+
+_Table A.2. Prior art and architectural precedents informing DL-047._
+
+Each precedent reinforces the same rule: portable contracts express what an interface means, while target packages decide how a platform realizes it.
+
+### Citations
+
+The numbered citations below record the standards, repository artifacts, and guidance that anchor the requirements in this RFC.
+
+- [1] A. Yener (`@attilayener`), "fix(web): name textbox and switch controls from action labels," *GitHub Pull Request #1079* (for Issue #871), Dec. 6, 2026. [Online]. Available: https://github.com/flyingrobots/bijou/pull/1079 — Supports the motivation, legacy action-label fallback rule, and contributor regression witnesses in §§1.1, 4.2, 6.2, and 7.
+- [2] J. Ross, "DL-038 Wesley Boundary," *Bijou Design Library*, 2026. [Online]. Available: ./DL-038-wesley-boundary.md — Supports the acyclic package boundary and contract-vs-target separation in §§2.2 and 2.3.
+- [3] J. Ross, ChatGPT, and Gemini 4 Hydrogen (Medium), "ADR — Accept DL-047: Web Lowering and Accessibility Boundary," *Bijou Architecture Decision Records*, Dec. 6, 2026. [Online]. Available: ../adr/ADR-DL-047-accept-web-lowering-and-accessibility-boundary.md — Records the binding MUST/SHOULD/COULD/DON'T acceptance ruling for this RFC.
+- [4] W3C, "Accessible Rich Internet Applications (WAI-ARIA) 1.2," *W3C Recommendation*, Jun. 2023. [Online]. Available: https://www.w3.org/TR/wai-aria-1.2/ — Supports native-first semantics, role/state constraints, and `aria-disabled` / `aria-expanded` rules in §3.3.
+- [5] W3C, "Providing Accessible Names and Descriptions," *ARIA Authoring Practices Guide (APG)*, 2026. [Online]. Available: https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/ — Supports distinguishing visible labels, accessible names, and descriptions in §§3.3, 4.1, and 4.2.
+- [6] W3C, "Accessible Name and Description Computation 1.1," *W3C Recommendation*, Dec. 2018. [Online]. Available: https://www.w3.org/TR/accname-1.1/ — Supports relying on browser-computed accessible names rather than custom name algorithms in §§1.3, 4.2, and 5.2.
+- [7] Microsoft Playwright, "Accessibility testing," *Playwright Documentation*, 2026. [Online]. Available: https://playwright.dev/docs/accessibility-testing — Supports real-browser role/name locators and `@axe-core/playwright` verification gates in §5.2.
+
+Together, these sources ground both the package-boundary architecture and the browser accessibility invariants without conflating automated scans with full assistive-technology certification.
 
 ### Colophon
 
