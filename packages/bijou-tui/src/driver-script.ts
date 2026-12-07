@@ -1,5 +1,6 @@
 import {
   resolveClock,
+  type ClockPort,
   type Surface,
 } from '@flyingrobots/bijou';
 import { installBCSSResolver } from './css/install.js';
@@ -27,6 +28,30 @@ import {
  * @param options - Optional callbacks and runtime configuration.
  * @returns The final model, rendered frames, and elapsed time.
  */
+interface FlushableClock {
+  flushMicrotasks(): void;
+}
+
+function isFlushableClock(clock: ClockPort): clock is ClockPort & FlushableClock {
+  return 'flushMicrotasks' in clock && typeof clock.flushMicrotasks === 'function';
+}
+
+async function settleScript(
+  bus: { drain(): Promise<void> },
+  clock: ClockPort,
+  drainTimers: boolean,
+): Promise<void> {
+  if (drainTimers) {
+    await bus.drain();
+    return;
+  }
+  if (isFlushableClock(clock)) {
+    clock.flushMicrotasks();
+  }
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
 export async function runScript<Model, M>(
   app: App<Model, M>,
   steps: ScriptStep<M>[],
@@ -71,13 +96,14 @@ export async function runScript<Model, M>(
     frames.push(initialFrame);
     options?.onFrame?.(initialFrame, 0);
     for (const command of initialCommands) bus.runCmd(command);
-    await bus.drain();
+    const drainTimers = options?.drainTimers ?? true;
+    await settleScript(bus, clock, drainTimers);
     for (const step of steps) {
       if (isStopped(state)) break;
       if (!await dispatchScriptStep(bus, clock, state, step)) break;
-      await bus.drain();
+      await settleScript(bus, clock, drainTimers);
     }
-    await bus.drain();
+    await settleScript(bus, clock, drainTimers);
     return { model, frames, elapsed: clock.now() - start };
   } finally {
     bus.stopPulse();

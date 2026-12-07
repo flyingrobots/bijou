@@ -13,7 +13,7 @@ interface PageModel {
   readonly count: number;
 }
 
-type Msg = { readonly type: 'ping' };
+interface Msg { readonly type: 'ping' }
 
 function surfaceText(surface: { height: number; getRow: (y: number) => readonly { char: string }[] }): string {
   return Array.from({ length: surface.height }, (_, y) =>

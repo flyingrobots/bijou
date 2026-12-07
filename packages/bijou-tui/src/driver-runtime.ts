@@ -53,6 +53,23 @@ export function normalizeFrame<Model, M>(
     : normalized.surface;
 }
 
+interface AdvanceableClock {
+  advanceByAsync(ms: number): Promise<void>;
+}
+
+function isAdvanceableClock(clock: ClockPort): clock is ClockPort & AdvanceableClock {
+  return 'advanceByAsync' in clock && typeof clock.advanceByAsync === 'function';
+}
+
+async function waitForClock(clock: ClockPort, ms: number): Promise<void> {
+  if (ms <= 0) return;
+  if (isAdvanceableClock(clock)) {
+    await clock.advanceByAsync(ms);
+    return;
+  }
+  await sleep(clock, ms);
+}
+
 export async function dispatchScriptStep<M>(
   bus: EventBus<M>,
   clock: ClockPort,
@@ -60,8 +77,12 @@ export async function dispatchScriptStep<M>(
   step: ScriptStep<M>,
 ): Promise<boolean> {
   if (isStopped(state)) return false;
+  if ('waitMs' in step) {
+    await waitForClock(clock, step.waitMs);
+    return !isStopped(state);
+  }
   if (step.delay != null && step.delay > 0) {
-    await sleep(clock, step.delay);
+    await waitForClock(clock, step.delay);
   }
   if (isStopped(state)) return false;
   if ('key' in step) {
