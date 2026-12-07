@@ -1,10 +1,56 @@
-import { createSurface, graphemeWidth, parseAnsiToSurface, type BijouContext, type Surface } from '@flyingrobots/bijou';
-import { dissolveShader } from '@flyingrobots/bijou-tui';
+import {
+  createSurface,
+  graphemeWidth,
+  parseAnsiToSurface,
+  renameRuleAuthoredTheme,
+  type BijouContext,
+  type OutputMode,
+  type Surface,
+} from '@flyingrobots/bijou';
+import { createKeyMap, dissolveShader } from '@flyingrobots/bijou-tui';
+import { DOGFOOD_LIGHT_THEME } from '../../../examples/docs/dogfood-shell-themes.js';
 import { applyTransition } from '../../../examples/hero/transition.js';
 import { showcaseHeading } from './showcase-heading.js';
 import { showcaseLayout } from './showcase-layout.js';
 
 export const SLIDE_TRANSITION_SECONDS = 0.32;
+export const SHOWCASE_MODES: readonly OutputMode[] = ['interactive', 'static', 'pipe', 'accessible'];
+export const PREVIEW_THEME = renameRuleAuthoredTheme(DOGFOOD_LIGHT_THEME, 'mermaid-dark-on-light');
+
+export interface ShowcaseModel {
+  index: number;
+  modeIndex: number;
+  showCode: boolean;
+  scroll: number;
+  elapsed?: number | undefined;
+}
+
+export type ShowcaseMsg =
+  | { type: 'step'; delta: number }
+  | { type: 'mode'; index: number }
+  | { type: 'jump'; index: number }
+  | { type: 'continue' }
+  | { type: 'toggle-code' }
+  | { type: 'scroll'; delta: number };
+
+export const showcaseKeyMap = createKeyMap<ShowcaseMsg>()
+  .bind('enter', 'Continue or restart', { type: 'continue' })
+  .bind('right', 'Next slide', { type: 'step', delta: 1 })
+  .bind('l', 'Next diagram', { type: 'step', delta: 1 })
+  .bind('n', 'Next diagram', { type: 'step', delta: 1 })
+  .bind(' ', 'Next diagram', { type: 'step', delta: 1 })
+  .bind('left', 'Previous diagram', { type: 'step', delta: -1 })
+  .bind('h', 'Previous diagram', { type: 'step', delta: -1 })
+  .bind('p', 'Previous diagram', { type: 'step', delta: -1 })
+  .bind('t', 'Toggle TypeScript listing', { type: 'toggle-code' })
+  .bind('down', 'Scroll down', { type: 'scroll', delta: 2 })
+  .bind('j', 'Scroll down', { type: 'scroll', delta: 2 })
+  .bind('up', 'Scroll up', { type: 'scroll', delta: -2 })
+  .bind('k', 'Scroll up', { type: 'scroll', delta: -2 })
+  .bind('1', 'Interactive mode', { type: 'mode', index: 0 })
+  .bind('2', 'Static mode', { type: 'mode', index: 1 })
+  .bind('3', 'Pipe mode', { type: 'mode', index: 2 })
+  .bind('4', 'Accessible mode', { type: 'mode', index: 3 });
 
 export function stepShowcaseSlide(index: number, delta: number, total: number): number {
   return Math.max(0, Math.min(total - 1, index + delta));
