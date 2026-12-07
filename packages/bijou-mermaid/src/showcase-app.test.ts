@@ -47,9 +47,10 @@ describe('Mermaid showcase app', () => {
   it.each(
     SHOWCASE_MODES.map((mode, index) => ({
       key: String(index + 1),
+      index,
       mode,
     })),
-  )('shows a notification naming $mode when pressing $key', async ({ key, mode }) => {
+  )('shows a notification naming $mode when pressing $key', async ({ key, index, mode }) => {
     const ctx = createTestContext({ mode: 'interactive' });
     const app = createMermaidShowcaseApp({ ctx, reducedMotion: true });
     const [initialModel] = app.init();
@@ -65,6 +66,8 @@ describe('Mermaid showcase app', () => {
       return nextCmds;
     });
 
+    expect(model.pageModels['mermaid']?.modeIndex).toBe(index);
+
     const notifications = model.runtimeNotifications.items;
     expect(notifications).toHaveLength(1);
     expect(notifications[0]?.message).toContain(mode);
@@ -73,6 +76,12 @@ describe('Mermaid showcase app', () => {
     expect(isSurfaceOutput(view)).toBe(true);
     if (isSurfaceOutput(view)) {
       expect(surfaceText(view)).toContain(mode);
+      const progressRow = view.getRow(0).map(({ char }) => char).join('');
+      if (mode === 'pipe' || mode === 'accessible') {
+        expect(progressRow).toMatch(/^\s*1 of \d+/);
+      } else {
+        expect(progressRow).toMatch(/\s{10,}1 of \d+/);
+      }
     }
   });
 });
