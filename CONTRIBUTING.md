@@ -72,7 +72,7 @@ The [GitHub issue tracker](https://github.com/flyingrobots/bijou/issues) and
 [milestones](https://github.com/flyingrobots/bijou/milestones) replace repository
 roadmap files, with [Taskalisk](https://github.com/flyingrobots/taskalisk) `issue-dag/2`
 frontmatter in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) tracking execution
-dependencies, acceptance checks, and dispatch order. Keep source issue links intact and
+dependencies and dispatch order, and the issue body recording scope and acceptance checks. Keep source issue links intact and
 never close or delete issues merely because a tracker format evolves.
 
 The [documentation book](docs/book/bijou-designs.pdf) preserves historical
