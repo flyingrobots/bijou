@@ -10,7 +10,7 @@ created: 2026-12-07T04:45:00-08:00
 related:
   - flyingrobots/bijou#1225
   - flyingrobots/bijou#1224
-  - ./DL-047-web-lowering-and-accessibility-boundary.md
+  - flyingrobots/bijou#1220
 ---
 
 # DL-049: Bijou agent skill for app authoring, MCP example lookup, and enriched terminal output
@@ -33,6 +33,7 @@ The sections below move from the executive decision and gap analysis to the prop
 - [Rollout and reversibility](#rollout-and-reversibility)
 - [Open questions](#open-questions)
 - [Prior art and references](#prior-art-and-references)
+- [Acknowledgments](#acknowledgments)
 - [Appendices](#appendices)
 
 Jump directly to [Alternatives and trade-offs](#alternatives-and-trade-offs) and [Open questions](#open-questions) if you are reviewing the distribution choice.
@@ -120,7 +121,7 @@ Explicitly bounding this RFC keeps the decision focused on the skill's architect
 
 - Writing the updated `.claude/skills/bijou/SKILL.md` and `references/*.md` files in this change (tracked as follow-up implementation tasks blocked on this RFC).
 - Implementing `bijou_mermaid` inside `@flyingrobots/bijou-mcp` (tracked separately in `flyingrobots/bijou#1224`).
-- Replacing `docs/topics/design-vocabulary.md` or `docs/design-system/component-families.md` as the repository's canonical documentation authority.
+- Replacing `docs/topics/design-vocabulary.md`, `MCP_DOCS_CATALOG`, or `docs/book/source-corpus.json` as the repository's canonical documentation authority.
 - Generating a static copy of all 40 `MCP_DOCS_CATALOG` entries inside `references/components.md`.
 
 None of these exclusions reject future automation; they ensure the RFC settles the design before implementation PRs touch skill or MCP files.
@@ -159,6 +160,8 @@ _Figure 2. Agent routing flow across app authoring, MCP example lookup, and term
 
 _Table 3. Proposed file layout under `.claude/skills/bijou/`. Adding `references/mcp-enrichment.md` keeps chat-enrichment rules separate from TUI/Web app-authoring details._
 
+Splitting `references/mcp-enrichment.md` from the app-authoring references lets agents outside the Bijou repository load output-enrichment rules without wading through TEA runtime details.
+
 ### Authoring curriculum updates
 
 The authoring curriculum preserves the existing six-step flow (`Pick the app shape`, `Choose each component by its job`, `Stay on the Surface path`, `Style through tokens`, `Add motion only where it clarifies`, `Prove every mode`) while closing the three authoring gaps:
@@ -182,6 +185,8 @@ Instead of embedding large component signatures in Markdown, `references/compone
 
 _Listing 1. Representative `bijou_docs` query payload. Requesting `includeExamples: true` returns a runnable `exampleInput` and its rendered `exampleOutput` directly from the MCP server._
 
+This live lookup replaces guesswork and keeps the skill decoupled from individual component option signatures.
+
 ### Agent output enrichment via `bijou-mcp`
 
 `references/mcp-enrichment.md` teaches agents how to replace ad-hoc ASCII art in terminal or chat replies with deterministic, plain-text Unicode visuals rendered by `@flyingrobots/bijou-mcp`. Each tool in `packages/bijou-mcp/src/server.ts` renders with a plain-style interactive context (Unicode box-drawing, no ANSI escape codes) and supports `output: 'text' | 'data' | 'both'` via `withOutputMode` in `packages/bijou-mcp/src/output.ts`.
@@ -199,6 +204,8 @@ _Listing 1. Representative `bijou_docs` query payload. Requesting `includeExampl
 | Flowcharts, sequence, state, ER, or architecture diagrams | `bijou_mermaid` | Contingent on `flyingrobots/bijou#1224` implementation |
 
 _Table 4. Mapping agent output needs to `@flyingrobots/bijou-mcp` tools. Agents use `output: 'text'` for chat/terminal display and `'both'` when downstream tooling also consumes structured `data`._
+
+Using these tools gives agents consistent box-drawing and layout geometry across terminal and chat surfaces.
 
 ### Distribution and sync model
 
@@ -232,6 +239,8 @@ We evaluated three distribution and packaging architectures against the status q
 
 ### Comparison of options
 
+The table below compares the status quo against the three candidate skill architectures.
+
 | Alternative | Benefits | Costs or risks | Assessment |
 | --- | --- | --- | --- |
 | Status quo (no skill update) | Zero authoring or maintenance effort | Agents miss `bijou-mcp`, `bijou-web`, `bijou-mermaid`, and Standard Blocks; continued API guesswork | Reject |
@@ -240,6 +249,8 @@ We evaluated three distribution and packaging architectures against the status q
 | Option C: Split into `bijou-authoring` (in-repo) + `bijou-output` (`agent-hub`) | Decouples app-authoring guidance from generic chat/terminal enrichment | Two skill files to maintain; risk of inconsistent terminology between authoring and enrichment | Defer |
 
 _Table 6. Alternatives and trade-offs for structuring and distributing the Bijou skill._
+
+Option A is the only option that preserves single-repository CI validation while still supporting cross-repository enrichment.
 
 ### Why Option A wins and what would flip it
 
@@ -275,9 +286,13 @@ The updated skill rolls out incrementally through follow-up Taskalisk implementa
 
 ### Phased delivery
 
+The skill update lands in three incremental phases so each slice is independently verifiable.
+
 1. **Phase 1 (immediate after RFC acceptance)**: Expand `.claude/skills/bijou/SKILL.md` and `references/*.md` with `bijou_docs`, the 23 existing `bijou-mcp` tools, Standard Blocks, `bijou-web` (`DL-047`), and `bijou-mermaid` (package usage), plus add `references/mcp-enrichment.md` and the catalog consistency test.
 2. **Phase 2 (after `flyingrobots/bijou#1224` merges)**: Add `bijou_mermaid` examples and routing to `references/mcp-enrichment.md`.
 3. **Phase 3 (hub sync)**: Mirror or project the skill into `.agents/skills/bijou/` and `flyingrobots/agents` (`agent-hub`) so external sessions gain `bijou-mcp` enrichment guidance.
+
+Phasing separates the unblocked skill expansion from `flyingrobots/bijou#1224` and cross-repository hub syncing.
 
 ### Reversibility
 
