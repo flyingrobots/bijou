@@ -115,3 +115,36 @@ export function summarizeEslintFiles(results, root) {
   }
   return files.sort((a, b) => b.count - a.count || a.path.localeCompare(b.path));
 }
+
+const MAX_LOCATIONS_PER_FAILURE = 20;
+
+export function formatEslintRatchetFailures(results, baseline, root) {
+  const summary = summarizeEslintResults(results);
+  const failures = [];
+  if (summary.total > baseline.total) failures.push(`total: ${summary.total} > ${baseline.total}`);
+  if (summary.errors > baseline.errors) failures.push(`errors: ${summary.errors} > ${baseline.errors}`);
+  if (summary.warnings > baseline.warnings) failures.push(`warnings: ${summary.warnings} > ${baseline.warnings}`);
+  const regressedRules = new Set();
+  for (const [ruleId, count] of [...summary.rules.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const baselineCount = baseline.rules.get(ruleId) ?? 0;
+    if (count > baselineCount) {
+      regressedRules.add(ruleId);
+      failures.push(`${ruleId}: ${count} > ${baselineCount}`);
+    }
+  }
+  if (failures.length === 0) return [];
+  const locations = [];
+  for (const result of results) {
+    const relative = path.relative(root, result.filePath).split(path.sep).join("/");
+    for (const msg of result.messages ?? []) {
+      const ruleId = msg.ruleId ?? "fatal";
+      if (regressedRules.size > 0 && !regressedRules.has(ruleId)) continue;
+      locations.push(`  ${relative}:${msg.line ?? 0}:${msg.column ?? 0} [${ruleId}] ${msg.message ?? ""}`);
+    }
+  }
+  const shown = locations.slice(0, MAX_LOCATIONS_PER_FAILURE);
+  if (locations.length > MAX_LOCATIONS_PER_FAILURE) {
+    shown.push(`  ... and ${locations.length - MAX_LOCATIONS_PER_FAILURE} more`);
+  }
+  return [...failures, ...shown];
+}

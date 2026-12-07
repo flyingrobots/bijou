@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { repoRoot } from "./git.mjs";
-import { runEslintJson, summarizeEslintResults } from "./eslint-results.mjs";
+import { formatEslintRatchetFailures, runEslintJson, summarizeEslintResults } from "./eslint-results.mjs";
 
 const baselinePath = "scripts/code-dojo/baselines/eslint.json";
 const schema = "code-dojo.eslint-baseline.v1";
@@ -20,24 +20,12 @@ function readBaseline(root) {
   };
 }
 
-function formatRule(ruleId, count, baselineCount) {
-  return `${ruleId}: ${count} > ${baselineCount}`;
-}
-
 function main() {
   const root = repoRoot();
   const baseline = readBaseline(root);
-  const summary = summarizeEslintResults(runEslintJson(root));
-  const failures = [];
-
-  if (summary.total > baseline.total) failures.push(`total: ${summary.total} > ${baseline.total}`);
-  if (summary.errors > baseline.errors) failures.push(`errors: ${summary.errors} > ${baseline.errors}`);
-  if (summary.warnings > baseline.warnings) failures.push(`warnings: ${summary.warnings} > ${baseline.warnings}`);
-
-  for (const [ruleId, count] of [...summary.rules.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    const baselineCount = baseline.rules.get(ruleId) ?? 0;
-    if (count > baselineCount) failures.push(formatRule(ruleId, count, baselineCount));
-  }
+  const results = runEslintJson(root);
+  const summary = summarizeEslintResults(results);
+  const failures = formatEslintRatchetFailures(results, baseline, root);
 
   if (failures.length > 0) {
     process.stderr.write("\nCode Dojo: ESLint ratchet failed\n\n");
