@@ -2,6 +2,7 @@ import { clipToWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildTreemap, type TreemapNode } from '#pele/diagrams/treemap/model.js';
 import { parseTreemap } from '#pele/diagrams/treemap/parser.js';
+import { accessibleTreemap } from './accessible-charts.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
@@ -11,6 +12,7 @@ export { renderXyChartToSurface } from './xy-chart-render.js';
 export function renderTreemapToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
   const model = buildTreemap(parseTreemap(encodeEntities(pre.text) + '\n'), pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleTreemap(model, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const w = options.width ?? 68;

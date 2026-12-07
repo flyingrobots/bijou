@@ -1,3 +1,4 @@
+import { accessibleEr } from './accessible-graphs.js';
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { cnode, compoundLayout, direction, shiftLayout, type CNode } from '#pele/layout/compound.js';
@@ -35,6 +36,7 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
   parseEr(encodeEntities(pre.text) + '\n', db);
 
   const graph = buildErGraph(db);
+  if (options.ctx?.mode === 'accessible') return accessibleEr(db, graph, options);
   const pad = options.padding ?? 1;
   const pal = resolveMermaidPalette(options.ctx);
   const index = new Map<string, number>();

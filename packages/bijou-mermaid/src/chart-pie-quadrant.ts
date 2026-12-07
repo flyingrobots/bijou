@@ -4,6 +4,7 @@ import { buildPie } from '#pele/diagrams/pie/model.js';
 import { parsePie } from '#pele/diagrams/pie/parser.js';
 import { QuadrantDb } from '#pele/diagrams/quadrant/db.js';
 import { parseQuadrant } from '#pele/diagrams/quadrant/parser.js';
+import { accessiblePie, accessibleQuadrant } from './accessible-charts.js';
 import { BrailleCanvas } from './braille.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
@@ -23,6 +24,7 @@ export interface ChartTerminalResult {
 export function renderPieToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
   const model = buildPie(parsePie(encodeEntities(pre.text) + '\n'), pre.title);
+  if (options.ctx?.mode === 'accessible') return accessiblePie(model, options);
   const pal = resolveMermaidPalette(options.ctx);
   const entries = [...model.sections.entries()];
   const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
@@ -77,6 +79,7 @@ export function renderQuadrantToSurface(source: string, options: ChartTerminalOp
   const db = new QuadrantDb();
   if (pre.title) db.title = pre.title;
   parseQuadrant(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleQuadrant(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const w = options.width ?? 64;

@@ -3,6 +3,7 @@ import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { VennDb } from '#pele/diagrams/venn/db.js';
 import { findSpot, layoutCircles } from '#pele/diagrams/venn/layout.js';
 import { parseVenn } from '#pele/diagrams/venn/parser.js';
+import { accessibleVenn } from './accessible-spatial.js';
 import { BrailleCanvas } from './braille.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
@@ -24,6 +25,7 @@ export function renderVennToSurface(source: string, options: VennTerminalOptions
   const db = new VennDb();
   if (pre.title) db.title = pre.title;
   parseVenn(encodeEntities(pre.text) + '\n', db);
+  if (options.ctx?.mode === 'accessible') return accessibleVenn(db, options);
 
   const pal = resolveMermaidPalette(options.ctx);
   const circles = layoutCircles(db.subsets);

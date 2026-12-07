@@ -2,6 +2,7 @@ import { graphemeWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { SankeyDb } from '#pele/diagrams/sankey/db.js';
 import { parseSankey, prepareTextForParsing } from '#pele/diagrams/sankey/parser.js';
+import { accessibleSankey } from './accessible-spatial.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
@@ -13,6 +14,7 @@ export function renderSankeyToSurface(source: string, options: ChartTerminalOpti
   const db = new SankeyDb();
   if (pre.title) db.title = pre.title;
   parseSankey(prepareTextForParsing(encoded), db, encoded);
+  if (options.ctx?.mode === 'accessible') return accessibleSankey(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const depth = new Map<string, number>();

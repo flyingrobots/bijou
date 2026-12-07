@@ -2,6 +2,7 @@ import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { buildRadar } from '#pele/diagrams/radar/model.js';
 import { parseRadar } from '#pele/diagrams/radar/parser.js';
+import { accessibleRadar } from './accessible-charts.js';
 import { BrailleCanvas } from './braille.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
@@ -21,6 +22,7 @@ export interface RadarTerminalResult {
 export function renderRadarToSurface(source: string, options: RadarTerminalOptions = {}): RadarTerminalResult {
   const pre = preprocess(source);
   const model = buildRadar(parseRadar(encodeEntities(pre.text) + '\n'), pre.title);
+  if (options.ctx?.mode === 'accessible') return accessibleRadar(model, options);
 
   const pal = resolveMermaidPalette(options.ctx);
   const cellW = options.width ?? 64;
