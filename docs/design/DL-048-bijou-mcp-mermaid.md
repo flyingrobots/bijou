@@ -12,6 +12,7 @@ authors:
 created: 2026-12-07T04:45:00-08:00
 related:
   - flyingrobots/bijou#1224
+  - flyingrobots/bijou#1229
   - flyingrobots/bijou#1054
   - flyingrobots/bijou#1215
 ---
@@ -62,7 +63,7 @@ Achieving these goals resolves the packaging blocker while keeping the MCP serve
 The boundaries below keep this decision focused on the MCP tool contract and packaging boundary rather than unrelated refactors.
 
 - Publishing `@flyingrobots/bijou-mermaid` as a standalone public npm package before upstream `pele` ships a versioned npm release (tracked separately from this RFC).
-- Implementing `packages/bijou-mcp/src/tools/mermaid.ts` or its test suite in this PR (follow-up implementation will be filed as a Taskalisk feature issue blocked on this decision).
+- Implementing `packages/bijou-mcp/src/tools/mermaid.ts` or its test suite in this PR (tracked in follow-up Taskalisk feature issue `flyingrobots/bijou#1229`, marked `blocked_by: [flyingrobots/bijou#1224]`).
 - Adding ANSI color-escape output to `@flyingrobots/bijou-mcp`, which intentionally uses `plainStyle()` via `createTestContext` (`packages/bijou-mcp/src/context.ts`).
 - Redesigning `@flyingrobots/bijou-mermaid`'s internal layout algorithms or adding new Mermaid diagram types beyond the 33 already exported.
 
@@ -74,7 +75,7 @@ The proposed design adds a `bijou_mermaid` tool to `@flyingrobots/bijou-mcp` tha
 
 ```mermaid
 flowchart LR
-  In["MCP call: source, kind, mode, terminalWidth, output"] --> Guard["Validate limits: <=50 KB, width 20..240"]
+  In["MCP call: source, kind, mode, terminalWidth, output"] --> Guard["Validate limits: <=50,000 UTF-16 code units, width 20..240"]
   Guard -->|exceeds bounds| Err["Return isError: true"]
   Guard -->|valid| Detect{"kind === 'auto'?"}
   Detect -->|yes| Header["Detect diagram header from source"]
@@ -110,7 +111,7 @@ const mermaidKindSchema = z.enum([
 const bijouModeSchema = z.enum(['interactive', 'static', 'pipe', 'accessible']);
 
 const inputShape = {
-  source: z.string().min(1).max(50_000).describe('Mermaid diagram source text.'),
+  source: z.string().min(1).max(50_000).describe('Mermaid diagram source text (max 50,000 UTF-16 code units).'),
   kind: mermaidKindSchema.optional().describe('Diagram kind, or "auto" (default) to detect from the source header.'),
   mode: bijouModeSchema.optional().describe('Bijou output mode: "interactive" (default), "static", "pipe", or "accessible".'),
   terminalWidth: z.number().int().min(20).max(240).optional().describe('Target terminal width in columns (default 80).'),
@@ -127,7 +128,9 @@ Today, `renderMermaidToSurface` in `packages/bijou-mermaid/src/terminal-render.t
 
 ### Output-mode lowering
 
-Existing tools in `@flyingrobots/bijou-mcp` call `mcpContext(columns)` (`packages/bijou-mcp/src/context.ts`), which returns `createTestContext({ mode: 'interactive', runtime: { columns } })` with `plainStyle()` (Unicode box-drawing, no ANSI color escapes). For `bijou_mermaid`, `mode` defaults to `'interactive'` to match every sibling tool, and callers may also select `'static'`, `'pipe'`, or `'accessible'`. Because `formatSurfaceForOptions` in `packages/bijou-mermaid/src/theme.ts` already dispatches on `ctx.mode` via `renderByMode`, and every renderer in `@flyingrobots/bijou-mermaid` short-circuits to its `accessible*` helper when `ctx.mode === 'accessible'`, passing `createTestContext({ mode, runtime: { columns: terminalWidth } })` gives consistent behavior across all four Bijou output modes. Note that the MCP `output` parameter (`text`, `data`, `both` in `packages/bijou-mcp/src/output.ts`) remains orthogonal: `output: 'both'` or `'data'` returns `structuredContent.data` with the resolved `kind`, `mode`, `width`, `height`, and stripped input arguments alongside or instead of `rendered`.
+Existing tools in `@flyingrobots/bijou-mcp` call `mcpContext(columns)` (`packages/bijou-mcp/src/context.ts`), which returns `createTestContext({ mode: 'interactive', runtime: { columns } })` with `plainStyle()` (Unicode box-drawing, no ANSI color escapes). For `bijou_mermaid`, `mode` defaults to `'interactive'` to match every sibling tool, and callers may also select `'static'`, `'pipe'`, or `'accessible'`. Because `formatSurfaceForOptions` in `packages/bijou-mermaid/src/theme.ts` already dispatches on `ctx.mode` via `renderByMode`, and every renderer in `@flyingrobots/bijou-mermaid` short-circuits to its `accessible*` helper when `ctx.mode === 'accessible'`, the dispatcher must pass `ctx: createTestContext({ mode, runtime: { columns: terminalWidth } })` alongside `width: terminalWidth` in the renderer options (so renderers such as `renderXyChartToSurface` do not fall back to their internal default `options.width`, e.g., `64`). For renderers that derive surface width from content rather than `options.width`, the dispatcher must enforce `terminalWidth` as an upper width bound while preserving the selected `mode` lowering via `formatSurfaceForOptions` / `renderByMode` (and leaving `accessible` plain-text lowering intact).
+
+For the MCP `output` parameter (`'text'`, `'data'`, or `'both'` in `packages/bijou-mcp/src/output.ts`), `withStructuredToolOutput` only falls back to populating `structuredContent.data` from `stripOutputMode(args)` when the handler returns no `structuredContent`. Consequently, the `bijou_mermaid` handler must explicitly build and return its result via `buildStructuredToolResult(rendered, data, output)`, passing the resolved metadata (`kind`, `mode`, `width`, `height`) merged with `stripOutputMode(args)` as `data` and the requested `output` mode; `withStructuredToolOutput` preserves that returned `structuredContent` unchanged.
 
 ### Package and publishing boundary
 
@@ -139,9 +142,10 @@ Unbounded Mermaid input or pathological graphs can exhaust memory or stall the s
 
 | Parameter or resource | Proposed bound | Enforcement point | Failure behavior |
 | --- | --- | --- | --- |
-| `source` length | 50,000 characters | Zod `.max(50_000)` before parsing | Structured MCP error (`isError: true`) |
-| `terminalWidth` | 20 to 240 columns (default 80) | Zod `.int().min(20).max(240)` | Structured MCP error (`isError: true`) |
+| `source` length | 50,000 UTF-16 code units (`string.length`) | Zod `.max(50_000)` before parsing | Structured MCP error (`isError: true`) |
+| `terminalWidth` | 20 to 240 columns (default 80) | Zod `.int().min(20).max(240)` and dispatcher width enforcement | Structured MCP error (`isError: true`) |
 | Graph edges (`FlowDb` / graph adapters) | 500 edges default cap | Passed to parser / layout guard | Structured MCP error (`isError: true`) |
+| Non-graph surface allocation (e.g., mindmap, tree, board) | 250,000 cells max (`width * height`) | Pre-allocation cell-count check before `makeSurface` | Structured MCP error (`isError: true`) |
 | Uncaught parser or layout throws | Caught per tool invocation | `try/catch` in `mermaidTool.handler` | Return `{ isError: true, content: [{ type: 'text', text }] }` |
 
 _Table 1. Proposed input and resource bounds for `bijou_mermaid`. Enforcing these limits at the tool boundary prevents malformed or oversized diagrams from crashing the stdio server._
@@ -158,9 +162,9 @@ The table below lists the candidate requirements for `DL-048`; these are proposa
 | R-002 | MUST | `bijou_mermaid` MUST support all 33 diagram and chart types exported by `@flyingrobots/bijou-mermaid` via `kind: 'auto'` (default) and explicit `kind` selection. |
 | R-003 | MUST | `bijou_mermaid` MUST honor Bijou's four output modes (`interactive`, `static`, `pipe`, `accessible`), defaulting to `interactive` with `plainStyle()` (no ANSI escapes). |
 | R-004 | MUST | `packages/bijou-mcp/package.json` MUST NOT list `@flyingrobots/bijou-mermaid` or any git-tarball package in published `dependencies` while `@flyingrobots/bijou-mermaid` remains `"private": true`. |
-| R-005 | MUST | `bijou_mermaid` MUST reject inputs exceeding 50,000 characters, `terminalWidth` outside `20..240`, or parser/layout failures with a structured `isError: true` MCP tool result rather than an uncaught exception. |
+| R-005 | MUST | `bijou_mermaid` MUST reject inputs exceeding 50,000 UTF-16 code units, `terminalWidth` outside `20..240`, graphs exceeding the edge cap, pre-allocation surface sizes exceeding the cell-count bound (e.g., 250,000 cells), or parser/layout failures with a structured `isError: true` MCP tool result rather than an uncaught exception. |
 | R-006 | SHOULD | Diagram-type header detection SHOULD live in `@flyingrobots/bijou-mermaid` so non-MCP callers can reuse the unified dispatcher without duplicating parser routing. |
-| R-007 | SHOULD | The bundled `packages/bijou-mcp` tarball SHOULD include MIT license notices for bundled `@flyingrobots/bijou-mermaid` and `pele` code. |
+| R-007 | MUST | The bundled `packages/bijou-mcp` tarball MUST include MIT license notices for bundled `@flyingrobots/bijou-mermaid` and `pele` code. |
 
 _Table 2. Candidate requirements for DL-048. Identifiers are preserved across revisions and never reused if retired._
 
@@ -189,7 +193,7 @@ Adding `bijou_mermaid` affects packaging, bundle size, licensing compliance, and
 | npm publish rejection | `npm publish` fails if `dependencies` references a private package or git tarball | Keep `@flyingrobots/bijou-mermaid` out of `dependencies`; bundle into `dist/` and verify with `npm pack --dry-run` |
 | `#pele/*` subpath imports during bundling | Bundler fails to resolve `#pele/*` (`packages/bijou-mermaid/package.json`) | Configure the bundler or TypeScript build to resolve `#pele/*` to `packages/bijou-mermaid/dist/pele/*` and smoke-test the packed tarball |
 | License attribution | `@flyingrobots/bijou-mermaid` and `pele` are MIT while `bijou-mcp` is Apache-2.0 | Include third-party MIT license notices in the packed `bijou-mcp` artifact |
-| Oversized or cyclic diagrams | High CPU or memory usage on the stdio server | Enforce 50,000-char limit, 500-edge cap, and `try/catch` error boundary |
+| Oversized or cyclic diagrams | High CPU or memory usage on the stdio server | Enforce 50,000 UTF-16 code-unit limit, 500-edge cap, 250,000-cell pre-allocation bound, and `try/catch` error boundary |
 
 _Table 4. Impact and risk register for DL-048. Packaging resolution and tarball verification are the highest-priority risks to monitor._
 
@@ -197,11 +201,11 @@ The highest-priority risk is bundler resolution of `#pele/*` inside a standalone
 
 ## Validation strategy
 
-Because this document is a design decision (`type: decision`), validation covers both document conformance now and concrete acceptance gates for the follow-up implementation issue. Before this RFC is accepted, `wide-md --check docs/design/DL-048-bijou-mcp-mermaid.md` must pass and a fresh-context Baker Street review must confirm all grounded claims. For the follow-up implementation PR, acceptance requires: unit tests covering `kind: 'auto'` detection across all 33 diagram types, explicit `kind` mismatch errors, all four Bijou modes (`interactive`, `static`, `pipe`, `accessible`), `output: 'text' | 'data' | 'both'` structured payloads, input/edge limit rejection, and an end-to-end stdio test plus an isolated `npm pack` install check proving `@flyingrobots/bijou-mcp` runs without workspace links. Ratification requires maintainer sign-off on the open questions below.
+Because this document is a design decision (`type: decision`), validation covers both document conformance now and concrete acceptance gates for the follow-up implementation issue (`flyingrobots/bijou#1229`). Before this RFC is accepted, `wide-md --check docs/design/DL-048-bijou-mcp-mermaid.md` must pass and a fresh-context Baker Street review must confirm all grounded claims. For the follow-up implementation PR, acceptance requires: unit tests covering `kind: 'auto'` detection across all 33 diagram types, explicit `kind` mismatch errors, all four Bijou modes (`interactive`, `static`, `pipe`, `accessible`), `terminalWidth` propagation across renderers (including `renderXyChartToSurface` with `terminalWidth: 20` and content-sized renderers), `output: 'text' | 'data' | 'both'` payloads built via `buildStructuredToolResult` (with resolved `kind`, `mode`, `width`, `height`, and stripped input arguments), input/edge limit rejection, a non-graph resource-bound test (a mindmap with 3,999 short children and one 25,900-character child rejected before allocating excessive surface cells), an end-to-end stdio test, and an isolated `npm pack` install check proving `@flyingrobots/bijou-mcp` runs without workspace links and includes the MIT license notices for bundled `@flyingrobots/bijou-mermaid` and `pele` code in the packed tarball. Ratification requires maintainer sign-off on the open questions below.
 
 ## Rollout and reversibility
 
-This RFC changes only `docs/design/DL-048-bijou-mcp-mermaid.md`, leaving `@flyingrobots/bijou-mcp` and `@flyingrobots/bijou-mermaid` untouched on `main`. Once approved, implementation proceeds in a single follow-up Taskalisk feature issue (`blocked_by: [flyingrobots/bijou#1224]`) behind a standard PR. If bundling proves problematic or `pele` ships to npm sooner than expected, the packaging mechanism can be swapped without changing the `bijou_mermaid` tool name or Zod schema. The safe rollback boundary is reverting the follow-up implementation PR before a `@flyingrobots/bijou-mcp` npm release.
+This RFC changes only `docs/design/DL-048-bijou-mcp-mermaid.md`, leaving `@flyingrobots/bijou-mcp` and `@flyingrobots/bijou-mermaid` untouched on `main`. Once approved, implementation proceeds in follow-up Taskalisk feature issue `flyingrobots/bijou#1229` (`blocked_by: [flyingrobots/bijou#1224]`) behind a standard PR. If bundling proves problematic or `pele` ships to npm sooner than expected, the packaging mechanism can be swapped without changing the `bijou_mermaid` tool name or Zod schema. The safe rollback boundary is reverting the follow-up implementation PR before a `@flyingrobots/bijou-mcp` npm release.
 
 ## Open questions
 
@@ -240,7 +244,7 @@ Table 6 defines the Bijou and MCP terms used throughout this decision record.
 | --- | --- |
 | `Surface` | Bijou's 2D cell grid abstraction rendered to terminal strings via `surfaceToString` or `formatSurfaceForOptions`. |
 | `interactive`, `static`, `pipe`, `accessible` | Bijou's four canonical output modes; `accessible` lowers all 33 Mermaid types to plain-text descriptions without Braille or box-drawing characters. |
-| `withStructuredToolOutput` | Helper in `packages/bijou-mcp/src/output.ts` that adds `output: 'text' | 'data' | 'both'` and `structuredContent` to MCP tools. |
+| `withStructuredToolOutput` | Helper in `packages/bijou-mcp/src/output.ts` that adds the `output` parameter (`'text'`, `'data'`, or `'both'`) and `structuredContent` to MCP tools. |
 | `pele` | Upstream Mermaid layout and parsing library currently consumed by `@flyingrobots/bijou-mermaid` as a GitHub commit tarball. |
 
 _Table 6. Glossary of key terms used in DL-048._
