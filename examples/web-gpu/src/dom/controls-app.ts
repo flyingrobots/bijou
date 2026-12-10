@@ -22,6 +22,8 @@ const ROWS: readonly (readonly [id: string, role: string | undefined, command: s
   ['app.enabled', 'switch', 'toggle'],
 ];
 
+const ACTION_LABELS: Readonly<Record<string, string>> = { increment: 'Increment', rename: 'Name', toggle: 'Switch' };
+
 function text(model: ControlsModel, id: string): string {
   if (id === 'app.count') return `Count ${String(model.count)}`;
   if (id === 'app.increment') return 'Increment';
@@ -38,7 +40,9 @@ export function controlsScene(model: ControlsModel): UiSceneIr {
     ...(id === 'app.enabled' ? { state: { checked: model.enabled } } : {}),
     text: { kind: 'literal', value: text(model, id) },
   }));
-  const actions = ROWS.flatMap(([id, , command]): UiAction[] => (command === undefined ? [] : [{ id, command, targetNodeId: id }]));
+  const actions = ROWS.flatMap(([id, , command]): UiAction[] => (command === undefined ? [] : [
+    { id, command, targetNodeId: id, label: { kind: 'literal', value: ACTION_LABELS[command] ?? command } },
+  ]));
   return {
     irVersion: 'ui-scene-ir/1',
     id: 'web-gpu.dom-check',
