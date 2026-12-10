@@ -38,8 +38,11 @@ export default tseslint.config(
       "generated/**",
       "**/*.d.ts",
       "*.min.*",
+      // Bun package tests import bun:test; they are typechecked/run under Bun, not Node ESLint.
+      "packages/bijou-bun/src/**/*.test.ts",
     ],
   },
+
   {
     files: typeCheckedFiles,
     extends: [

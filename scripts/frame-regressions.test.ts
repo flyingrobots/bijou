@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { must, createTestContext, type TestContext  } from '@flyingrobots/bijou/adapters/test';
+import { setDefaultContext } from '@flyingrobots/bijou';
+import {
+  must,
+  createTestContext,
+  _resetDefaultContextForTesting,
+} from '@flyingrobots/bijou/adapters/test';
 import { chalkStyle } from '@flyingrobots/bijou-node';
 import type { App, KeyMsg } from '@flyingrobots/bijou-tui';
 import { runScript } from '@flyingrobots/bijou-tui';
@@ -10,50 +15,13 @@ import {
   renderFrameText,
   renderFrameTexts,
 } from './frame-assertions.js';
-
-interface ExampleModule<Model, M = never> {
-  readonly app: App<Model, M>;
-  readonly css?: string;
-}
+import { isExampleModule, loadExample } from './frame-regressions-load.js';
 
 afterEach(() => {
   vi.resetModules();
   vi.doUnmock('@flyingrobots/bijou-node');
+  _resetDefaultContextForTesting();
 });
-
-async function loadExample<Model, M = never>(
-  modulePath: string,
-  runtime: { columns: number; rows: number },
-  options: { style?: TestContext['style'] } = {},
-): Promise<{ module: ExampleModule<Model, M>; ctx: TestContext }> {
-  vi.resetModules();
-  vi.doUnmock('@flyingrobots/bijou-node');
-  const ctx = createTestContext({
-    mode: 'interactive',
-    runtime,
-    ...(options.style === undefined ? {} : { style: options.style }),
-  });
-
-  vi.doMock('@flyingrobots/bijou-node', async () => {
-    const actual = await vi.importActual<typeof import('@flyingrobots/bijou-node')>('@flyingrobots/bijou-node');
-    return {
-      ...actual,
-      initDefaultContext: () => ctx,
-    };
-  });
-
-  const loaded: unknown = await import(modulePath);
-  if (!isExampleModule<Model, M>(loaded)) {
-    throw new Error(`Example module ${modulePath} did not export an app`);
-  }
-  const module = loaded;
-  return { module, ctx };
-}
-
-function isExampleModule<Model, M>(value: unknown): value is ExampleModule<Model, M> {
-  return typeof value === 'object' && value !== null && 'app' in value
-    && (value as { readonly app?: unknown }).app !== undefined;
-}
 
 describe('frame regressions', () => {
   it('rejects modules with undefined app exports', () => {
@@ -65,6 +33,7 @@ describe('frame regressions', () => {
       mode: 'interactive',
       runtime: { columns: 64, rows: 18 },
     });
+    setDefaultContext(ctx);
     const app = createTuiAppSkeleton({ ctx });
     const [model] = app.init();
     const initialFrame = renderFrameText(normalizeViewOutput(app.view(model), {
@@ -82,6 +51,7 @@ describe('frame regressions', () => {
       mode: 'interactive',
       runtime: { columns: 64, rows: 18 },
     });
+    setDefaultContext(ctx);
     const app = createTuiAppSkeleton({ ctx });
     const result = await runScript(app, [
       { resize: { columns: 120, rows: 36 } },

@@ -1,16 +1,18 @@
 /**
  * Node.js adapter package for bijou.
  *
- * Re-exports the individual port adapters ({@link nodeRuntime},
- * {@link nodeIO}, {@link chalkStyle}) and provides convenience
- * functions for constructing a fully-wired {@link BijouContext}
- * bound to the current Node.js process.
+ * Re-exports the shared terminal-host implementation under Node public names
+ * and owns Node host startup policy (`initDefaultContext`, `startApp`).
+ *
+ * Importing this module does not mutate ambient Bijou context. Call
+ * {@link initDefaultContext} or {@link startApp} explicitly when ambient
+ * defaults are required.
  *
  * @packageDocumentation
  */
 
-import { startApp } from './start-app.js';
-import { _registerDefaultContextInitializerForTesting } from './node-default-context.js';
+export { startApp } from './start-app.js';
+export type { StartAppOptions } from './start-app.js';
 
 /** Re-export the Node.js {@link RuntimePort} factory. */
 export { nodeRuntime, detectRefreshRate } from './runtime.js';
@@ -36,7 +38,13 @@ export type {
 export { createNodeContext } from './node-context.js';
 
 /** Re-export Worker utilities for multi-threaded applications. */
-export { isBijouWorker, runInWorker, sendToMain, startWorkerApp, type RunWorkerOptions } from './worker/worker.js';
+export {
+  isBijouWorker,
+  runInWorker,
+  sendToMain,
+  startWorkerApp,
+  type RunWorkerOptions,
+} from './worker/worker.js';
 export {
   recordDemoGif,
   rasterizeSurface,
@@ -70,8 +78,8 @@ export {
 } from '@flyingrobots/bijou';
 
 export { BijouBootstrapError } from './bootstrap-error.js';
-export { initDefaultContext, _resetInitializedForTesting } from './node-default-context.js';
-export { startApp, _registerDefaultContextInitializerForTesting };
-export type { StartAppOptions } from './start-app.js';
-
-_registerDefaultContextInitializerForTesting();
+export {
+  initDefaultContext,
+  _resetInitializedForTesting,
+  _registerDefaultContextInitializerForTesting,
+} from './node-default-context.js';

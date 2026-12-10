@@ -440,6 +440,40 @@ jobs:
           'npm run build && npm run typecheck:test &&
           npx tsx scripts/verification-lane-doc-tests.ts | xargs -0 -r -n 20 node scripts/run-vitest.mjs'
 
+  # Permanent host-conformance gate (BUN-06). Outside the seal on purpose: Bun is
+  # not in the sealed Node worker image. The Bun matrix leg uses scripts/docker-bun.
+  host_conformance:
+    name: Host Conformance (${{ matrix.runtime }})
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.lane != 'fast'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: node
+            host: node
+          - runtime: bun
+            host: bun
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npx tsc -b packages/bijou packages/bijou-tui packages/bijou-terminal-host packages/bijou-node packages/bijou-bun --force
+      - name: Host conformance (Node)
+        if: matrix.runtime == 'node'
+        run: node scripts/host-conformance/run.mjs --runtime=node --host=node
+      - name: Bun unit tests (Compose)
+        if: matrix.runtime == 'bun'
+        run: npm run test:bun:compose
+      - name: Host conformance (Bun via Compose)
+        if: matrix.runtime == 'bun'
+        run: npm run test:bun:conformance
+
   code_dojo:
     uses: ./.github/workflows/code-dojo.yml
     permissions:
@@ -449,7 +483,7 @@ jobs:
   verification_gate:
     name: Verification gate
     if: always()
-    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo]
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, host_conformance, code_dojo]
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -470,7 +504,7 @@ jobs:
     name: Wall time summary
     if: always()
     continue-on-error: true
-    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, code_dojo, verification_gate]
+    needs: [changes, test, suite, smoke_gates, browser_web_gpu, unit_cross_platform, unit_windows, smoke_dogfood, bench_gradient, docs_tests, host_conformance, code_dojo, verification_gate]
     runs-on: ubuntu-latest
     permissions:
       actions: read

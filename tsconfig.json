@@ -10,6 +10,8 @@
       "@flyingrobots/bijou-i18n-tools-node": ["./packages/bijou-i18n-tools-node/src/index.ts"],
       "@flyingrobots/bijou-i18n-tools-xlsx": ["./packages/bijou-i18n-tools-xlsx/src/index.ts"],
       "@flyingrobots/bijou-node": ["./packages/bijou-node/src/index.ts"],
+      "@flyingrobots/bijou-terminal-host": ["./packages/bijou-terminal-host/src/index.ts"],
+      "@flyingrobots/bijou-bun": ["./packages/bijou-bun/src/index.ts"],
       "@flyingrobots/bijou-tui": ["./packages/bijou-tui/src/index.ts"],
       "@flyingrobots/bijou-tui-app": ["./packages/bijou-tui-app/src/index.ts"],
       "@flyingrobots/bijou-web": ["./packages/bijou-web/src/index.ts"]
@@ -22,7 +24,9 @@
     { "path": "./packages/bijou-i18n-tools" },
     { "path": "./packages/bijou-i18n-tools-node" },
     { "path": "./packages/bijou-i18n-tools-xlsx" },
+    { "path": "./packages/bijou-terminal-host" },
     { "path": "./packages/bijou-node" },
+    { "path": "./packages/bijou-bun" },
     { "path": "./packages/bijou-tui" },
     { "path": "./packages/bijou-tui-app" },
     { "path": "./packages/bijou-web" },

@@ -1,0 +1,20 @@
+# Bun host test/conformance runner.
+# Usage:
+#   docker compose -f scripts/docker-bun/docker-compose.yml build
+#   npm run test:bun:compose
+#   npm run test:bun:conformance
+services:
+  bun:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bijou-bun-host:1.4.5
+    working_dir: /work
+    volumes:
+      - ../..:/work
+    environment:
+      BIJOU_HOST_CONFORMANCE_HOST: bun
+      BIJOU_HOST_CONFORMANCE_SUITE: host-conformance/1
+      BIJOU_HOST_CONFORMANCE_RUNTIME: bun
+    # Override with `docker compose run --rm bun <command>`.
+    command: ["bun", "--version"]
