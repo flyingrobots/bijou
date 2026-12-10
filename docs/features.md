@@ -1,6 +1,6 @@
 # Bijou feature inventory
 
-Use this page to find a capability, its package, and the example or contract that exercises it. It covers the twelve packages in this checkout, the registered Component families and standard Blocks, the CLI and browser showcases, and the tools available to application authors. The [public entry-point index](#public-entry-point-index) lists the exported runtime names for looking up a particular function. The [framework comparison](../README.md#compare-terminal-ui-frameworks) covers alternatives.
+Use this page to find a capability, its package, and the example or contract that exercises it. It covers the packages in this checkout, the registered Component families and standard Blocks, the CLI and browser showcases, and the tools available to application authors. The [public entry-point index](#public-entry-point-index) lists the exported runtime names for looking up a particular function. The [framework comparison](../README.md#compare-terminal-ui-frameworks) covers alternatives.
 
 ## Packages and entry points
 
@@ -8,7 +8,9 @@ Use this page to find a capability, its package, and the example or contract tha
 | --- | --- |
 | [`@flyingrobots/bijou`](../packages/bijou/) | Components, forms, Blocks, Surfaces, rendering, output detection, themes, Unicode layout, scene artifacts and replay. Subpaths expose visualization, packed-cell operations and test adapters. |
 | [`@flyingrobots/bijou-tui`](../packages/bijou-tui/) | Typed application runtime, interactive Components, layout, frame, focus and input routing, shaders, motion, rasterization, inspection and testing |
-| [`@flyingrobots/bijou-node`](../packages/bijou-node/) | Node I/O, process and style adapters, application startup, rooted file access, workers, recording and file-backed replay |
+| [`@flyingrobots/bijou-terminal-host`](../packages/bijou-terminal-host/) | Shared Node-compatible terminal implementation (implementation dependency for the Node and Bun hosts) |
+| [`@flyingrobots/bijou-node`](../packages/bijou-node/) | Node host: process I/O, startup policy, rooted file access, workers, recording and file-backed replay |
+| [`@flyingrobots/bijou-bun`](../packages/bijou-bun/) | Bun host: Bun-named startup and context APIs over the shared terminal implementation |
 | [`@flyingrobots/bijou-web`](../packages/bijou-web/) | Browser I/O, clock and style adapters, interactive input, canvas mounting and DOM rendering |
 | [`@flyingrobots/bijou-tui-app`](../packages/bijou-tui-app/) | Configurable app skeleton with tabs, standard shell behavior and a settings drawer |
 | [`create-bijou-tui-app`](../packages/create-bijou-tui-app/) | npm initializer with starter source, package scripts, TypeScript config, install and skip-install options |
@@ -267,12 +269,32 @@ Expand a package to find its named runtime exports in this checkout. TypeScript 
 </details>
 
 <details>
+<summary>@flyingrobots/bijou-terminal-host (implementation dependency)</summary>
+
+[Source entry point](../packages/bijou-terminal-host/src/index.ts)
+
+Shared process-compatible terminal adapters used by the Node and Bun hosts. Prefer `@flyingrobots/bijou-node` or `@flyingrobots/bijou-bun` in application code.
+
+</details>
+
+<details>
 <summary>@flyingrobots/bijou-node (27 exports)</summary>
 
 [Source entry point](../packages/bijou-node/src/index.ts)
 
 - `_registerDefaultContextInitializerForTesting`, `_resetInitializedForTesting`, `BijouBootstrapError`, `canonicalJson`, `chalkStyle`, `createMemoryReplayOutbox`, `createNodeContext`, `createReplayFileOutbox`, `createReplayOutbox`, `detectRefreshRate`, `initDefaultContext`, `isBijouWorker`
 - `nodeIO`, `nodeRuntime`, `rasterizeSurface`, `recordDemoGif`, `REPLAY_EVENT_KINDS`, `REPLAY_EVENT_SCHEMA`, `ReplayOutboxError`, `runInWorker`, `scopedNodeIO`, `ScopedNodeIOError`, `sendToMain`, `startApp`
+- `startWorkerApp`, `surfaceFrameHash`, `writeSurfaceGif`
+
+</details>
+
+<details>
+<summary>@flyingrobots/bijou-bun (27 exports)</summary>
+
+[Source entry point](../packages/bijou-bun/src/index.ts)
+
+- `_registerDefaultContextInitializerForTesting`, `_resetInitializedForTesting`, `BijouBootstrapError`, `bunIO`, `bunRuntime`, `canonicalJson`, `chalkStyle`, `createBunContext`, `createMemoryReplayOutbox`, `createReplayFileOutbox`, `createReplayOutbox`, `detectRefreshRate`
+- `initDefaultContext`, `isBijouWorker`, `rasterizeSurface`, `recordDemoGif`, `REPLAY_EVENT_KINDS`, `REPLAY_EVENT_SCHEMA`, `ReplayOutboxError`, `runInWorker`, `scopedBunIO`, `ScopedBunIOError`, `sendToMain`, `startApp`
 - `startWorkerApp`, `surfaceFrameHash`, `writeSurfaceGif`
 
 </details>

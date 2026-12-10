@@ -18,8 +18,7 @@ export function getDefaultContext(): BijouContext {
     }
     throw new Error(
       '[bijou] No default context configured. ' +
-      'Import @flyingrobots/bijou-node to register Node auto-init, ' +
-      'call startApp(app), or call setDefaultContext() explicitly. ' +
+      'Call startApp(app), initDefaultContext(), or setDefaultContext() explicitly. ' +
       'Guide: https://github.com/flyingrobots/bijou/tree/main/packages/bijou-node/GUIDE.md#basic-setup',
     );
   }

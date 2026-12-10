@@ -119,6 +119,9 @@
     "generate:components:title": "tsx scripts/generate-dm-sans-atlas.ts",
     "check:components:title": "tsx scripts/generate-dm-sans-atlas.ts --check",
     "test:local": "tsc -b && vitest run --config scripts/vitest-local.config.ts",
+    "test:bun": "tsc -b packages/bijou packages/bijou-tui packages/bijou-terminal-host packages/bijou-bun && bun test packages/bijou-bun/src",
+    "test:bun:compose": "node scripts/docker-bun/run.mjs -- bun test packages/bijou-bun/src",
+    "test:bun:conformance": "node scripts/docker-bun/run.mjs -- bun scripts/host-conformance/run.mjs --runtime=bun --host=bun",
     "test:sealed": "node scripts/docker-seal/run.mjs"
   },
   "overrides": {

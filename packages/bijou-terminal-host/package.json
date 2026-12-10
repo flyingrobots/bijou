@@ -1,0 +1,58 @@
+{
+  "name": "@flyingrobots/bijou-terminal-host",
+  "version": "8.0.0",
+  "description": "Shared Node-compatible terminal host implementation for Bijou. Implementation dependency for @flyingrobots/bijou-node and @flyingrobots/bijou-bun — not an application-facing entry point.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "prepack": "tsc -b",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@flyingrobots/bijou-tui": "8.0.0",
+    "chalk": "^5.6.2",
+    "gifenc": "^1.0.3",
+    "oled-font-5x7": "^1.0.3"
+  },
+  "peerDependencies": {
+    "@flyingrobots/bijou": "8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "bijou",
+    "terminal",
+    "host",
+    "adapter"
+  ],
+  "author": "James Ross <james@flyingrobots.dev>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flyingrobots/bijou.git",
+    "directory": "packages/bijou-terminal-host"
+  },
+  "homepage": "https://github.com/flyingrobots/bijou",
+  "bugs": "https://github.com/flyingrobots/bijou/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

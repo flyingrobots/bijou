@@ -1,3 +1,9 @@
-export type { NodeIOOptions, NodeWriteStream, ScopedNodeIO, ScopedNodeIOOptions } from './io-types.js';
-export { nodeIO } from './node-io.js';
-export { scopedNodeIO, ScopedNodeIOError } from './scoped-node-io.js';
+export {
+  nodeIO,
+  scopedNodeIO,
+  ScopedNodeIOError,
+  type ScopedNodeIO,
+  type ScopedNodeIOOptions,
+  type NodeIOOptions,
+  type NodeWriteStream,
+} from '@flyingrobots/bijou-terminal-host';

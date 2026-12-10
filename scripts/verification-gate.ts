@@ -7,7 +7,7 @@ export type JobResult = 'success' | 'failure' | 'cancelled' | 'skipped';
 /** The jobs each lane must see succeed (DL-046). `test` holds the build, lint and the docs and DOGFOOD gates. */
 export const FAST_REQUIRED: readonly string[] = ['changes', 'test', 'docs_tests', 'smoke_dogfood', 'code_dojo'];
 export const FULL_REQUIRED: readonly string[] = [
-  'changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient', 'code_dojo',
+  'changes', 'test', 'suite', 'smoke_gates', 'browser_web_gpu', 'unit_cross_platform', 'unit_windows', 'smoke_dogfood', 'bench_gradient', 'host_conformance', 'code_dojo',
 ];
 
 // Actions can report a successful matrix dependency when a queued leg was cancelled.
@@ -17,6 +17,8 @@ export const FAST_MATRIX_JOBS: readonly string[] = [
 export const FULL_MATRIX_JOBS: readonly string[] = [
   ...FAST_MATRIX_JOBS,
   'Focused Unit Tests (ubuntu, Node 22)',
+  'Host Conformance (node)',
+  'Host Conformance (bun)',
   ...[20, 22].flatMap((version) => Array.from({ length: 8 }, (_, index) =>
     `Full test suite (Node ${String(version)}, shard ${String(index + 1)} of 8)`)),
 ];

@@ -1,0 +1,204 @@
+{
+  "suiteRevision": "bun-01-spike/1",
+  "identity": {
+    "runtime": "bun",
+    "runtimeVersion": "1.4.5",
+    "processVersions": {
+      "node": "26.3.0",
+      "bun": "1.4.5",
+      "boringssl": "fe703e9faa3bfd22b04eb192066856557b7e015c",
+      "openssl": "1.1.0",
+      "llhttp": "9.4.4",
+      "libarchive": "27cbc7827172698143e440801fc0ba39ccb4f1f5",
+      "mimalloc": "92ef6587c57b262f6e6abf513f7776a2f8d12aeb",
+      "picohttpparser": "f4d94b48b31e0abae029ebeafcfd9ca0680ede58",
+      "uwebsockets": "826ef2a6f067f917560ef49cd12125f12f3dd0ad",
+      "webkit": "d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+      "zig": "04e7f6ac1e009525bc00934f20199c68f04e0a24",
+      "zlib": "12731092979c6d07f42da27da673a9f6c7b13586",
+      "tinycc": "05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+      "lolhtml": "725ce499aa9b71e38b7a2d0a9fbb6d7294a4079e",
+      "ares": "0b88066f79ac9745d6819899f1794df91b73c873",
+      "libdeflate": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda",
+      "usockets": "826ef2a6f067f917560ef49cd12125f12f3dd0ad",
+      "lshpack": "cf0f70dd10b352194c97448eb5d00b4aa484f531",
+      "zstd": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+      "v8": "14.6.202.34-node.20",
+      "uv": "1.48.0",
+      "napi": "10",
+      "icu": "78.1",
+      "unicode": "17.0",
+      "sqlite": "3.51.0",
+      "typescript": "7.0.2",
+      "modules": "147"
+    },
+    "platform": "darwin",
+    "arch": "arm64",
+    "cwd": "/Users/james/git/bijou"
+  },
+  "artifacts": {
+    "bijou": {
+      "path": "/Users/james/git/bijou/packages/bijou/dist/index.js",
+      "sha256": "e1799a9b0f7aadb403cda00868454a3ee0a2b224195623cff67af0c6b2034589"
+    },
+    "bijou-tui": {
+      "path": "/Users/james/git/bijou/packages/bijou-tui/dist/index.js",
+      "sha256": "a9f07fb22c173497bc4e929b2a1c41d721b34e3daf4235b1c392f0342fefe2a1"
+    },
+    "bijou-node": {
+      "path": "/Users/james/git/bijou/packages/bijou-node/dist/index.js",
+      "sha256": "3bb76afb498be5f844cc74ff919ee654b77a2fb8750b8991d65a372828e46534"
+    }
+  },
+  "counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "UNSUPPORTED": 0,
+    "UNVERIFIED": 1
+  },
+  "results": [
+    {
+      "id": "01",
+      "name": "Published package resolves and imports",
+      "status": "PASS",
+      "detail": "Workspace packages import successfully",
+      "meta": {
+        "digests": {
+          "bijou": {
+            "path": "/Users/james/git/bijou/packages/bijou/dist/index.js",
+            "sha256": "e1799a9b0f7aadb403cda00868454a3ee0a2b224195623cff67af0c6b2034589"
+          },
+          "bijou-tui": {
+            "path": "/Users/james/git/bijou/packages/bijou-tui/dist/index.js",
+            "sha256": "a9f07fb22c173497bc4e929b2a1c41d721b34e3daf4235b1c392f0342fefe2a1"
+          },
+          "bijou-node": {
+            "path": "/Users/james/git/bijou/packages/bijou-node/dist/index.js",
+            "sha256": "3bb76afb498be5f844cc74ff919ee654b77a2fb8750b8991d65a372828e46534"
+          }
+        }
+      },
+      "at": "2026-12-10T18:57:50.912Z"
+    },
+    {
+      "id": "02",
+      "name": "Runtime environment and terminal geometry",
+      "status": "PASS",
+      "detail": "columns=80 rows=24 ttyOut=false",
+      "meta": {
+        "columns": 80,
+        "rows": 24,
+        "stdoutIsTTY": false,
+        "stdinIsTTY": false,
+        "ctxMode": "pipe"
+      },
+      "at": "2026-12-10T18:57:50.913Z"
+    },
+    {
+      "id": "03",
+      "name": "Interactive TTY and raw input",
+      "status": "PASS",
+      "detail": "rawInput delivered bytes under PTY",
+      "meta": {
+        "pty": true,
+        "stdoutSnippet": "aCOLUMNS=0\r\nROWS=0\r\nSTDIN_TTY=true\r\nSTDOUT_TTY=true\r\nRAW_HEX=61\r\n",
+        "stdinIsTTYLine": "STDIN_TTY=true"
+      },
+      "at": "2026-12-10T18:57:51.022Z"
+    },
+    {
+      "id": "04",
+      "name": "Terminal resize events",
+      "status": "UNVERIFIED",
+      "detail": "onResize did not fire under script(1) PTY + SIGWINCH; needs richer PTY driver",
+      "meta": {
+        "stdout": "READY columns=0 rows=0\r\nTIMEOUT_WAITING_FOR_RESIZE\r\n",
+        "stderr": ""
+      },
+      "at": "2026-12-10T18:57:54.108Z"
+    },
+    {
+      "id": "05",
+      "name": "Cleanup after exceptions and cancellation",
+      "status": "PASS",
+      "detail": "rawInput handle disposed after forced exception",
+      "meta": {
+        "stdout": "ENTERED_RAW\r\nCAUGHT=forced-failure\r\nDISPOSED\r\n"
+      },
+      "at": "2026-12-10T18:57:54.224Z"
+    },
+    {
+      "id": "06",
+      "name": "Scoped filesystem I/O and path restrictions",
+      "status": "PASS",
+      "detail": "in-root read works; symlink escape refused",
+      "meta": {},
+      "at": "2026-12-10T18:57:54.225Z"
+    },
+    {
+      "id": "07",
+      "name": "Readline question lifecycle",
+      "status": "PASS",
+      "detail": "question resolved with piped answer",
+      "meta": {
+        "prompt": "Name? "
+      },
+      "at": "2026-12-10T18:57:54.247Z"
+    },
+    {
+      "id": "08",
+      "name": "ANSI styling and NO_COLOR",
+      "status": "PASS",
+      "detail": "NO_COLOR plain; color collapsed in this env",
+      "meta": {
+        "colorSample": "x",
+        "hasAnsi": false
+      },
+      "at": "2026-12-10T18:57:54.247Z"
+    },
+    {
+      "id": "09",
+      "name": "Explicit and ambient context initialization",
+      "status": "PASS",
+      "detail": "createNodeContext does not register; import-time initializer and initDefaultContext characterized",
+      "meta": {
+        "beforePresent": false,
+        "lazyInitializerResolvedCtx": false,
+        "initDefaultContextSucceeded": false,
+        "initError": null,
+        "note": "bijou-node index currently calls _registerDefaultContextInitializerForTesting() on import while declaring sideEffects:false. Binding ambient policy requires imports not to mutate ambient state; migration is explicit in BUN-03/BUN-04."
+      },
+      "at": "2026-12-10T18:57:54.247Z"
+    },
+    {
+      "id": "10",
+      "name": "Worker messaging, errors and termination",
+      "status": "PASS",
+      "detail": "worker ack received under PTY",
+      "meta": {
+        "stdout": "\u001b[?1000l\u001b[?1002l\u001b[?1003l\u001b[?1006lworker:bootingMSG={\"type\":\"ack\",\"text\":\"ping\"}\r\nworker:pingWORKER_ACK=ping\r\n"
+      },
+      "at": "2026-12-10T18:57:54.389Z"
+    },
+    {
+      "id": "11",
+      "name": "GIF generation and decoding",
+      "status": "PASS",
+      "detail": "gif bytes=122",
+      "meta": {
+        "out": "/var/folders/wt/s8clst9955x1l0qblsl4925w0000gn/T/bijou-gif-opbwB3/frame.gif"
+      },
+      "at": "2026-12-10T18:57:54.392Z"
+    },
+    {
+      "id": "12",
+      "name": "Replay output integrity and error handling",
+      "status": "PASS",
+      "detail": "replay file outbox append + open-failed + helpers",
+      "meta": {
+        "linePreview": "{\"atMs\":0,\"kind\":\"end\",\"payload\":{\"frames\":0,\"pendingCommands\":0,\"reason\":\"quit\"},\"schema\":\"bijou-replay-event/1\",\"seq\":0,\"tick\":0}"
+      },
+      "at": "2026-12-10T18:57:54.393Z"
+    }
+  ]
+}
