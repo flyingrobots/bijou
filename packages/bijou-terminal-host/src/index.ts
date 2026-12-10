@@ -51,6 +51,12 @@ export {
   type SurfaceGifOptions,
 } from './recorder.js';
 export {
+  applyGifPalette,
+  createGifEncoder,
+  quantizeColors,
+} from './gifenc-runtime.js';
+
+export {
   createReplayFileOutbox,
   type ReplayFileOutbox,
   type ReplayFileOutboxOptions,
