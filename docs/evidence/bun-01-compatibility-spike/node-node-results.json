@@ -37,19 +37,19 @@
     },
     "platform": "darwin",
     "arch": "arm64",
-    "cwd": "/Users/james/git/bijou"
+    "cwd": "."
   },
   "artifacts": {
     "bijou": {
-      "path": "/Users/james/git/bijou/packages/bijou/dist/index.js",
+      "path": "packages/bijou/dist/index.js",
       "sha256": "e1799a9b0f7aadb403cda00868454a3ee0a2b224195623cff67af0c6b2034589"
     },
     "bijou-tui": {
-      "path": "/Users/james/git/bijou/packages/bijou-tui/dist/index.js",
+      "path": "packages/bijou-tui/dist/index.js",
       "sha256": "a9f07fb22c173497bc4e929b2a1c41d721b34e3daf4235b1c392f0342fefe2a1"
     },
     "bijou-node": {
-      "path": "/Users/james/git/bijou/packages/bijou-node/dist/index.js",
+      "path": "packages/bijou-node/dist/index.js",
       "sha256": "ce72416d1839c0c7db3344639accc765224edc279cacf4daed1c4a8c8c98385b"
     }
   },
@@ -68,19 +68,19 @@
       "meta": {
         "digests": {
           "bijou": {
-            "path": "/Users/james/git/bijou/packages/bijou/dist/index.js",
+            "path": "packages/bijou/dist/index.js",
             "sha256": "e1799a9b0f7aadb403cda00868454a3ee0a2b224195623cff67af0c6b2034589"
           },
           "bijou-tui": {
-            "path": "/Users/james/git/bijou/packages/bijou-tui/dist/index.js",
+            "path": "packages/bijou-tui/dist/index.js",
             "sha256": "a9f07fb22c173497bc4e929b2a1c41d721b34e3daf4235b1c392f0342fefe2a1"
           },
           "bijou-terminal-host": {
-            "path": "/Users/james/git/bijou/packages/bijou-terminal-host/dist/index.js",
+            "path": "packages/bijou-terminal-host/dist/index.js",
             "sha256": "ef19d830d17c1a7429d4b14b391d8c047d87758de6d657e32ee0a0261c385f18"
           },
           "bijou-node": {
-            "path": "/Users/james/git/bijou/packages/bijou-node/dist/index.js",
+            "path": "packages/bijou-node/dist/index.js",
             "sha256": "ce72416d1839c0c7db3344639accc765224edc279cacf4daed1c4a8c8c98385b"
           }
         }

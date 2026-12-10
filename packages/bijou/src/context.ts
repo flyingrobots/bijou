@@ -8,7 +8,7 @@ let defaultContextInitializer: (() => BijouContext) | null = null;
  *
  * @returns The currently configured default context.
  * @throws {Error} If no context has been set via {@link setDefaultContext}
- *   or by importing `@flyingrobots/bijou-node`.
+ *   or host `initDefaultContext()` / `startApp()`.
  */
 export function getDefaultContext(): BijouContext {
   if (defaultContext === null) {

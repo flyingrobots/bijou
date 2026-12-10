@@ -80,14 +80,6 @@
     "MCP_DOCS_CATALOG",
     "createDocsTool"
   ],
-  "packages/bijou-node/src/recorder.ts": [
-    "NativeDemoSpec",
-    "RecorderResult",
-    "SurfaceGifOptions",
-    "rasterizeSurface",
-    "recordDemoGif",
-    "writeSurfaceGif"
-  ],
   "packages/bijou-tui/src/browsable-list.ts": [
     "BrowsableListItem",
     "BrowsableListItemRenderer",
@@ -304,5 +296,13 @@
     "validateWorkspaceVersion",
     "writeGithubOutput"
   ],
-  "scripts/smoke-canaries.ts": []
+  "scripts/smoke-canaries.ts": [],
+  "packages/bijou-terminal-host/src/recorder.ts": [
+    "NativeDemoSpec",
+    "RecorderResult",
+    "SurfaceGifOptions",
+    "rasterizeSurface",
+    "recordDemoGif",
+    "writeSurfaceGif"
+  ]
 }

@@ -15,5 +15,12 @@ if (process.platform === 'win32') {
 
 export default defineConfig({
   ...sharedVitestConfig,
-  test: { ...sharedVitestConfig.test, exclude: [...configDefaults.exclude, ...SEALED_ONLY] },
+  test: {
+    ...sharedVitestConfig.test,
+    exclude: [
+      ...configDefaults.exclude,
+      ...SEALED_ONLY,
+      'packages/bijou-bun/src/**/*.test.ts',
+    ],
+  },
 });
