@@ -67,6 +67,7 @@ The glossary and topic finder support practical lookup.
 - [Project front door](../README.md)
 - [Agent agreements](../AGENTS.md)
 - [Design vocabulary](./topics/design-vocabulary.md): canonical terms, component family fields, and writing style
+- [Architecture decision records](./adrs/README.md): Scene Hexagon adapter acceptance ([ACCEPT-DL-050](./adrs/ACCEPT-DL-050-bijou-scene-hexagon-role.md), [ACCEPT-DL-051](./adrs/ACCEPT-DL-051-block-as-specialized-bud.md)) with Editor's Editions [DL-050](./design/DL-050-bijou-scene-hexagon-role.md) and [DL-051](./design/DL-051-block-as-specialized-bud.md)
 - [Browser renderer seam for `ui-scene-ir/1`](./topics/ui-scene-browser/README.md): element mapping, refusals, receipt, and [test plan](./topics/ui-scene-browser/test-plan.md)
 - [Terminal and browser parity witness for `ui-scene-ir/1`](./topics/ui-scene-parity/README.md): equal facts, named gaps, refusals, limits, and [test plan](./topics/ui-scene-parity/test-plan.md)
 - [Semantic scene app contract](./topics/semantic-scene-app/README.md): `ui-scene-ir/1` projection, action dispatch, diagnostics, and [test plan](./topics/semantic-scene-app/test-plan.md)
