@@ -10,7 +10,7 @@
     "clean": "node scripts/clean.mjs",
     "prepare": "node scripts/install-githooks.mjs",
     "preinstall": "node scripts/check-node-version.mjs",
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/build-gantt.mjs",
     "build:watch": "tsc -b -w",
     "test": "node scripts/docker-seal/dispatch.mjs --build -- node scripts/run-vitest.mjs",
     "test:run": "node scripts/docker-seal/dispatch.mjs --build -- node scripts/run-vitest.mjs",

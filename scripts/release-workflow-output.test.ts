@@ -61,3 +61,18 @@ describe('Release Dry Run metadata output guard', () => {
     expect(result.stdout + result.stderr).toContain('::error::Release metadata output notes_tag is empty');
   });
 });
+
+it('rehearses every package in the live publish matrix', () => {
+  const live = readFileSync(resolve(import.meta.dirname, '../.github/workflows/publish.yml'), 'utf8');
+  function packages(yaml: string): string[] {
+    const row = /^ +package: \[([^\]]+)\]/m.exec(yaml)?.[1];
+    if (!row) throw new Error('Missing release package matrix');
+    return row.split(',').map(name => name.trim()).sort();
+  }
+  expect(packages(workflow)).toEqual(packages(live));
+});
+
+it('fetches origin/main for sealed DOGFOOD comparisons', () => {
+  const sealed = workflow.split('  sealed_release:')[1]?.split('\n  verify:')[0];
+  expect(sealed).toMatch(/uses: actions\/checkout@v\d+\s+with:\s+fetch-depth: 0/);
+});

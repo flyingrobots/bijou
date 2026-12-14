@@ -1,6 +1,6 @@
 {
   "name": "@flyingrobots/bijou-mermaid",
-  "version": "8.0.0",
+  "version": "8.0.0-alpha.5",
   "private": true,
   "description": "Experimental terminal Mermaid renderer using Pele's layout engine and Bijou surfaces.",
   "type": "module",
@@ -23,7 +23,7 @@
     "demo": "node --import tsx examples/demo.ts"
   },
   "peerDependencies": {
-    "@flyingrobots/bijou": "8.0.0"
+    "@flyingrobots/bijou": "8.0.0-alpha.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,6 +1,6 @@
 {
   "name": "@flyingrobots/bijou",
-  "version": "8.0.0",
+  "version": "8.0.0-alpha.5",
   "description": "Themed terminal components for CLIs, loggers, and scripts — graceful degradation included.",
   "type": "module",
   "sideEffects": false,
@@ -23,23 +23,29 @@
       "types": "./dist/core/viz/index.d.ts",
       "default": "./dist/core/viz/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./gantt": {
+      "types": "./gantt.d.ts",
+      "default": "./dist/gantt.js"
+    }
   },
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "gantt.d.ts"
   ],
   "scripts": {
-    "build": "tsc -b",
-    "prepack": "tsc -b",
+    "build": "tsc -b && node ../../scripts/build-gantt.mjs",
+    "prepack": "npm run build",
     "lint": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "fast-check": "^4.5.3",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "esbuild": "0.28.1"
   },
   "keywords": [
     "cli",

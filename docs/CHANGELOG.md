@@ -2,11 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
-All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
+All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyingrobots/bijou-bun`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
 
 ## [Unreleased]
 
+## [8.0.0-alpha.5] - 2026-12-14
+
+The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.
+
 ### Added
+
+- Import the offline Mermaid Gantt renderer from `@flyingrobots/bijou/gantt`.
+- The Node and Bun adapters share a terminal host. Bun applications can import `@flyingrobots/bijou-bun`.
 
 - The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
 - The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
@@ -14,6 +21,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 - [Mermaid Gantt lanes](../packages/bijou-mermaid/GANTT.md) group intervals by task and expose selected cells, time labels and duration labels.
 
 ### Changed
+
+- The release dry run covers every package in the publish matrix.
+- Scripted TUI runs preserve external mock clock ordering. ESLint ratchet failures include file and line locations.
 
 - The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
@@ -4145,7 +4155,8 @@ First public release.
 - **Screen control** — `enterScreen()`, `exitScreen()`, `clearAndHome()`, `renderFrame()`
 - **Layout helpers** — `vstack()`, `hstack()`
 
-[Unreleased]: https://github.com/flyingrobots/bijou/compare/v7.2.0...HEAD
+[Unreleased]: https://github.com/flyingrobots/bijou/compare/v8.0.0-alpha.5...HEAD
+[8.0.0-alpha.5]: https://github.com/flyingrobots/bijou/compare/v8.0.0-alpha.4...v8.0.0-alpha.5
 [7.2.0]: https://github.com/flyingrobots/bijou/compare/v7.1.0...v7.2.0
 [7.1.0]: https://github.com/flyingrobots/bijou/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/flyingrobots/bijou/compare/v5.0.0...v7.0.0
