@@ -42,6 +42,7 @@ test('packed Gantt entry and types work outside the workspace offline', () => {
       '--target', 'ES2022', '--strict', 'consumer.ts'], { cwd });
     execFileSync(process.execPath, ['consumer.js'], { cwd });
     expect(readFileSync(join(cwd, 'node_modules/@flyingrobots/bijou/dist/gantt.js'), 'utf8')).toContain('2026 kepano');
+    expect(readFileSync(join(cwd, 'node_modules/@flyingrobots/bijou/dist/gantt.js'), 'utf8')).toContain('2026 James Ross');
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
