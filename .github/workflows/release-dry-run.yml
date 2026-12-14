@@ -7,6 +7,17 @@ permissions:
   contents: read
 
 jobs:
+  sealed_release:
+    name: Sealed pre-commit and full-push gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
+      - run: node scripts/docker-seal/run.mjs --isolated-ci --full-push -- sh scripts/docker-seal/verify-sealed.sh
+
   verify:
     name: Verify release candidate
     runs-on: ubuntu-latest
@@ -104,7 +115,7 @@ jobs:
     needs: [verify, smoke_dogfood]
     strategy:
       matrix:
-        package: [bijou, bijou-node, bijou-tui, bijou-tui-app, create-bijou-tui-app, bijou-i18n, bijou-i18n-tools, bijou-i18n-tools-node, bijou-i18n-tools-xlsx, bijou-mcp]
+        package: [bijou, bijou-terminal-host, bijou-node, bijou-bun, bijou-tui, bijou-tui-app, bijou-web, create-bijou-tui-app, bijou-i18n, bijou-i18n-tools, bijou-i18n-tools-node, bijou-i18n-tools-xlsx, bijou-mcp]
     steps:
       - uses: actions/checkout@v6
 
