@@ -6,24 +6,8 @@ import { formatSurfaceForOptions, resolveMermaidPalette, seriesColor } from './t
 import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
 import { accessibleTitleLines, renderAccessibleLines } from './accessible-surface.js';
 
-export interface GanttLanes {
-  readonly selected?: string;
-  readonly intervals: Readonly<Record<string, {
-    readonly lane: string;
-    readonly phase: string;
-    readonly color?: string;
-    readonly laneColor?: string;
-  }>>;
-}
-
-export interface GanttCell {
-  readonly lane: string;
-  readonly phase: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly selected: boolean;
-}
+import type { GanttCell, GanttLanes } from '@flyingrobots/bijou/gantt';
+export type { GanttCell, GanttLanes } from '@flyingrobots/bijou/gantt';
 
 function timestamp(ms: number): string {
   return format(new Date(ms), 'YYYY-MM-DD HH:mm:ss') ?? String(ms);
