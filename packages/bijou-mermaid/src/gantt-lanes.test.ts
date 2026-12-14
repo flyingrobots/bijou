@@ -1,3 +1,4 @@
+import { createTestContext } from '@flyingrobots/bijou/adapters/test';
 import { expect, test } from 'vitest';
 import { renderGanttToSurface } from './seq-gantt-render.js';
 
@@ -42,4 +43,27 @@ test('grouped intervals keep identity and bounded geometry on resize', () => {
 
 test('default diagram keeps ordinary Mermaid rows', () => {
   expect(renderGanttToSurface(source).geometry).toBeUndefined();
+});
+
+test('accessible output keeps original sub-day times and selection', () => {
+  const ctx = createTestContext({ mode: 'accessible' });
+  const { text } = renderGanttToSurface(source, { ctx, gantt });
+  expect(text).toContain('Selected Law / CI (r) 2026-12-14 00:01:20 to 2026-12-14 00:01:30');
+  expect(text).not.toContain('◆');
+});
+
+test.each(['pipe', 'static'] as const)('overlap stacks and lane colors survive in %s', mode => {
+  const ctx = createTestContext({ mode });
+  const intervals = { ...gantt.intervals, v: { lane: 'Law', phase: 'Review', color: '#ff9900' } };
+  const { surface, geometry, text } = renderGanttToSurface(source, { ctx, gantt: { ...gantt, intervals } });
+  const review = geometry?.get('v');
+  if (!review) throw new Error('Missing review geometry');
+  expect(review.y).not.toBe(geometry?.get('w')?.y);
+  expect(surface.get(review.x, review.y).fg).toBe('#ff9900');
+  expect(text).toContain('CI');
+});
+
+test('one-cell chart separates collisions', () => {
+  const { geometry } = renderGanttToSurface(source, { width: 1, gantt });
+  expect(new Set(Array.from(geometry?.values() ?? [], cell => cell.y)).size).toBe(5);
 });
