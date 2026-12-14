@@ -67,3 +67,15 @@ test('one-cell chart separates collisions', () => {
   const { geometry } = renderGanttToSurface(source, { width: 1, gantt });
   expect(new Set(Array.from(geometry?.values() ?? [], cell => cell.y)).size).toBe(5);
 });
+
+test('sub-cell temporal overlap cannot collapse into one track', () => {
+  const overlapping = source.replace('40s','51s').replace('00:01:00','00:00:50');
+  const { geometry } = renderGanttToSurface(overlapping, { width: 14, gantt });
+  expect(geometry?.get('w')?.y).not.toBe(geometry?.get('c')?.y);
+});
+
+test('the first explicit lane color survives consecutive spans', () => {
+  const intervals = { ...gantt.intervals, w: { lane: 'Law', phase: 'Work', laneColor: '#69c8c0' } };
+  const { surface, geometry } = renderGanttToSurface(source, { gantt: { ...gantt, intervals } });
+  expect(surface.get(0, geometry?.get('w')?.y ?? 0).fg).toBe('#69c8c0');
+});
