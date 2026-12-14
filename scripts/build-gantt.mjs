@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const renderer = await readFile(new URL('../packages/bijou-mermaid/LICENSE', import.meta.url), 'utf8');
 const notice = await readFile(new URL('../node_modules/pele/LICENSE', import.meta.url), 'utf8');
 await build({
   absWorkingDir: root,
@@ -18,5 +19,5 @@ await build({
   platform: 'neutral',
   target: 'es2022',
   outfile: 'packages/bijou/dist/gantt.js',
-  banner: { js: '/*! Pele\n' + notice + '\n*/' },
+  banner: { js: '/*! Bijou Mermaid\n' + renderer + '\nPele\n' + notice + '\n*/' },
 });

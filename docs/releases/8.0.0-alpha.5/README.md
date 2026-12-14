@@ -28,7 +28,7 @@ Repeat verification on the exact merge before tagging.
 | Gate | Reproduction | Required observation |
 | --- | --- | --- |
 | Diff | `git log --first-parent v8.0.0-alpha.4..HEAD` | Reconcile all entries with the changelog |
-| Consumer | `npm run test:local -- scripts/gantt-pack.test.ts packages/bijou-mermaid/src/gantt-lanes.test.ts` | Strict TypeScript, offline rendering at two widths, selection and marker geometry |
+| Consumer | `npm run test:run -- scripts/gantt-pack.test.ts packages/bijou-mermaid/src/gantt-lanes.test.ts` | Strict TypeScript, offline rendering at two widths, selection and marker geometry |
 | CI | Inspect all jobs on the final head | Required checks green, including host conformance and browser tests |
 | Rehearsal | Dispatch Release Dry Run on the release ref | Sealed gates, canaries, DOGFOOD, notes and all 13 package dry runs pass |
 | Final checkout | `npm run verify:sealed` and `npm run release:readiness -- --milestone v8.0.0-alpha.5` | Retain receipts and confirm no open or work-in-progress milestone items |
