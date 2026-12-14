@@ -1,5 +1,5 @@
 import { format } from '#pele/diagrams/gantt/dates.js';
-import { clipToWidth, graphemeWidth } from '@flyingrobots/bijou';
+import { clipToWidth, graphemeWidth, stripAnsi } from '@flyingrobots/bijou';
 import type { GanttDb } from '#pele/diagrams/gantt/db.js';
 import { makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, resolveMermaidPalette, seriesColor } from './theme.js';
@@ -43,8 +43,8 @@ export function renderLanes(db: GanttDb, options: LaneTerminalOptions, lanes: Ga
     if (ids.has(task.id)) throw new Error('Duplicate Gantt ID: ' + task.id);
     ids.add(task.id);
     const spec = Object.hasOwn(lanes.intervals, task.id) ? lanes.intervals[task.id] : undefined;
-    const lane = spec?.lane ?? (task.section || task.task);
-    const phase = spec?.phase ?? task.task;
+    const lane = stripAnsi(spec?.lane ?? (task.section || task.task));
+    const phase = stripAnsi(spec?.phase ?? task.task);
     const selected = task.id === lanes.selected;
     const start = task.startTime?.getTime();
     const end = task.milestone ? start : task.endTime?.getTime();
