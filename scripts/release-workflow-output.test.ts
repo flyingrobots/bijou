@@ -71,3 +71,8 @@ it('rehearses every package in the live publish matrix', () => {
   }
   expect(packages(workflow)).toEqual(packages(live));
 });
+
+it('fetches origin/main for sealed DOGFOOD comparisons', () => {
+  const sealed = workflow.split('  sealed_release:')[1]?.split('\n  verify:')[0];
+  expect(sealed).toMatch(/uses: actions\/checkout@v\d+\s+with:\s+fetch-depth: 0/);
+});
