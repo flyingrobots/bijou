@@ -66,8 +66,10 @@ export function renderLanes(db: GanttDb, options: LaneTerminalOptions, lanes: Ga
   const scale = (width - left - 1) / Math.max(1, max - min);
   const position = (time: number) => left + Math.round((time - min) * scale);
   const geometry = new Map<string, GanttCell>();
+  const laneColors = new Map<string, string>();
   const groups = new Map<string, typeof spans>();
   for (const span of spans) {
+    if (span.spec?.laneColor && !laneColors.has(span.lane)) laneColors.set(span.lane, span.spec.laneColor);
     const group = groups.get(span.lane) ?? [];
     group.push(span);
     groups.set(span.lane, group);
@@ -75,13 +77,13 @@ export function renderLanes(db: GanttDb, options: LaneTerminalOptions, lanes: Ga
   const axis = db.title ? 1 : 0;
   let height = axis + 1;
   for (const group of groups.values()) {
-    const ends: number[] = [];
+    const ends: { column: number; time: number }[] = [];
     for (const span of group.sort((a, b) => a.start - b.start)) {
       const x = position(span.start);
       const size = Math.max(1, position(span.end) - x);
-      const free = ends.findIndex(end => end <= x);
+      const free = ends.findIndex(end => end.column <= x && end.time <= span.start);
       const track = free < 0 ? ends.length : free;
-      ends[track] = x + size;
+      ends[track] = { column: x + size, time: span.end };
       geometry.set(span.id, { lane: span.lane, phase: span.phase, x, y: height + track, width: size, selected: span.selected });
     }
     height += ends.length;
@@ -106,7 +108,7 @@ export function renderLanes(db: GanttDb, options: LaneTerminalOptions, lanes: Ga
     if (!cell) continue;
     const index = phases.get(span.phase) ?? 0;
     const color = span.spec?.color ?? seriesColor(palette, index);
-    if (left > 1) writeSurfaceText(surface, 0, cell.y, clipToWidth(span.lane, left - 1), span.spec?.laneColor ?? palette.fg);
+    if (left > 1) writeSurfaceText(surface, 0, cell.y, clipToWidth(span.lane, left - 1), laneColors.get(span.lane) ?? palette.fg);
     const duration = String((span.end - span.start) / 1000) + 's';
     const caption = span.phase + ' ' + duration;
     const glyph = ['█', '▓', '▒', '░'][index % 4] ?? '█';

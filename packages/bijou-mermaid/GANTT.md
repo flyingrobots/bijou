@@ -35,6 +35,7 @@ after rounding spill onto additional rows. Gaps contain only gridlines.
 Supply measured intervals only. A Mermaid start with no supplied end may
 receive a duration from the parser.
 
+The first explicit lane color applies to every track of that lane.
 The renderer clips lane names and omits durations, then phase labels,
 when space runs out. Fill patterns cycle through four shapes. Selection
 uses bold underline and a leading arrow on bars. Phases use theme series
