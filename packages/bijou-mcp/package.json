@@ -4,7 +4,7 @@
   "description": "MCP server exposing Bijou terminal components as rendering tools.",
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/server.js",
+  "main": "./dist/bijou-mcp.js",
   "types": "./dist/server.d.ts",
   "bin": {
     "bijou-mcp": "./bin/bijou-mcp.js"
@@ -12,19 +12,23 @@
   "exports": {
     ".": {
       "types": "./dist/server.d.ts",
-      "default": "./dist/server.js"
+      "default": "./dist/bijou-mcp.js"
     },
     "./package.json": "./package.json"
   },
   "files": [
-    "dist",
+    "dist/bijou-mcp.js",
+    "dist/server.d.ts",
+    "dist/server.d.ts.map",
     "bin",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
-    "build": "tsc -b",
-    "prepack": "tsc -b",
+    "build": "tsc -b && node bundle.mjs",
+    "bundle": "node bundle.mjs",
+    "prepack": "npm run build",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
@@ -35,7 +39,9 @@
     "@flyingrobots/bijou": "8.0.0"
   },
   "devDependencies": {
+    "@flyingrobots/bijou-mermaid": "8.0.0",
     "@types/node": "^22.0.0",
+    "esbuild": "0.28.1",
     "typescript": "^5.9.3"
   },
   "keywords": [

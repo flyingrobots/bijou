@@ -52,7 +52,7 @@ export function renderVennToSurface(source: string, options: VennTerminalOptions
   const titleOffset = db.title ? 2 : 0;
   const cellW = options.width ?? 64;
   const cellH = options.height ?? 24;
-  const surface = makeSurface(cellW, cellH + titleOffset);
+  const surface = makeSurface(cellW, cellH + titleOffset, options);
   if (db.title) {
     writeSurfaceText(surface, Math.max(0, Math.floor((cellW - graphemeWidth(db.title)) / 2)), 0, db.title, pal.title, undefined, ['bold']);
   }

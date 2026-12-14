@@ -1,8 +1,8 @@
 import { graphemeWidth } from '@flyingrobots/bijou';
 import { createTestContext } from '@flyingrobots/bijou/adapters/test';
-import { renderMermaidToSurface, renderXyChartToSurface } from '@flyingrobots/bijou-mermaid';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { renderMermaidToSurface, renderXyChartToSurface } from '../../../packages/bijou-mermaid/src/index.js';
 import { MermaidSession } from './stdio.js';
 
 const flow = 'flowchart LR\n  Start --> Finish';

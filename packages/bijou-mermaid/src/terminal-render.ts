@@ -79,7 +79,7 @@ export function renderMermaidToSurface(
 ): TerminalRenderResult {
   const pre = preprocess(source);
   const encoded = encodeEntities(pre.text) + '\n';
-  const db = new FlowDb({ maxEdges: 5000 });
+  const db = new FlowDb({ maxEdges: options.limits?.maxEdges ?? 5000 });
   if (pre.title) db.title = pre.title;
   parseFlowchart(encoded, db);
   return renderFlowDbToSurface(db, options);

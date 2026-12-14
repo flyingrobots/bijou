@@ -29,7 +29,7 @@ Add to your MCP client config (e.g. `.mcp.json` for Claude Code):
 }
 ```
 
-Or point directly at a local checkout:
+For a local checkout, run `npm run build` at the repository root before pointing your client at the server. The build compiles the workspaces and bundles the stdio entry point.
 
 ```json
 {
@@ -51,6 +51,7 @@ Or point directly at a local checkout:
 | `bijou_table` | Box-drawn table with auto-sized columns |
 | `bijou_tree` | Hierarchy with Unicode connectors |
 | `bijou_dag` | Directed acyclic graph with boxed nodes and edge lines |
+| [`bijou_mermaid`](#bijou_mermaid) | Mermaid diagrams and charts as Unicode or accessible text |
 | `bijou_enumerated_list` | Bulleted, numbered, roman, or lettered lists |
 
 ### Containers and Layout
@@ -97,6 +98,49 @@ Or point directly at a local checkout:
 | `bijou_hyperlink` | Plain link text and URL, with configurable fallback |
 | `bijou_skeleton` | Placeholder loading block |
 | `bijou_docs` | Machine-readable docs for the MCP surface plus the full first-party component-family field guide |
+
+## bijou_mermaid
+
+Send Mermaid source to `bijou_mermaid` to render a diagram without a browser. Only `source` is required. This example uses the same arguments as the `bijou_docs` entry for `mermaid`.
+
+```json
+{
+  "source": "flowchart LR\nPack --> Run",
+  "mode": "accessible"
+}
+```
+
+_Listing 4. Tool arguments for a flowchart with a single directed edge._
+
+The client receives the following text in `content[0].text`.
+
+```text
+Nodes:
+- Pack
+- Run
+Edges:
+- Pack -> Run
+```
+
+_Listing 5. The accessible description names the two nodes and the direction of the edge._
+
+Use `mode` to choose the rendering and `output` to choose which fields the MCP response includes.
+
+| Field | Type and default | Behavior |
+| --- | --- | --- |
+| `source` | Required string | Supply 1 to 50,000 UTF-16 code units, including frontmatter and comments. |
+| `kind` | String, `auto` | Detect the header after optional YAML frontmatter, blank lines and `%%` comments. An explicit kind must match the header. |
+| `mode` | String, `interactive` | `interactive` and `static` use plain Unicode. `pipe` removes trailing whitespace. `accessible` describes relationships and values in words. |
+| `terminalWidth` | Integer, 80 | Choose 20 to 240 columns. Charts such as XY use this width for layout. Wider diagrams are clipped by terminal column. Accessible text wraps. |
+| `output` | String, `text` | `text` and `both` return text alongside structured data. `data` omits `rendered` and returns an empty `content` array. |
+
+_Table 7. Mermaid inputs and their defaults. The width limit applies to the rendering, while the original source remains in the data._
+
+The 33 explicit kinds are `flowchart`, `sequence`, `state`, `class`, `er`, `gantt`, `pie`, `quadrant`, `xychart`, `treemap`, `sankey`, `radar`, `venn`, `timeline`, `journey`, `gitGraph`, `mindmap`, `treeView`, `kanban`, `packet`, `railroad`, `ishikawa`, `info`, `block`, `architecture`, `c4`, `requirement`, `agentflow`, `usecase`, `eventModeling`, `swimlane`, `wardley` and `cynefin`. For example, the headers `graph TD`, `sequenceDiagram`, `xychart-beta` and `swimlane-beta` resolve to `flowchart`, `sequence`, `xychart` and `swimlane`, respectively.
+
+On success, `structuredContent.output` records the selected output. `structuredContent.data` includes the supplied arguments except `output`, with the resolved `kind` and `mode` and the rendered dimensions `width` and `height` in cells. When requested, `structuredContent.rendered` matches the text in `content`.
+
+The tool reads only the supplied source. Invalid arguments, unknown or mismatched headers, parser or layout errors, graphs above 500 edges and Surfaces above 250,000 cells return `isError: true` with a text explanation. The cell limit applies before clipping. Split large diagrams into smaller ones and retry on the same connection.
 
 ## Example Output
 
@@ -150,10 +194,7 @@ bijou_alert
 
 ## How It Works
 
-The server creates a Bijou context using `createTestContext` with
-`mode: 'interactive'` and `plainStyle()`. This gives full Unicode
-box-drawing layout with plain styling. The hyperlink tool separately selects
-pipe rendering to preserve its plain-text fallback.
+The server creates a Bijou context using `createTestContext` and `plainStyle()`. The default `interactive` mode gives Unicode box drawing without ANSI styling. The Mermaid tool also accepts the other three output modes. The hyperlink tool selects pipe rendering for its plain-text fallback.
 
 Each tool accepts structured JSON input, renders via the corresponding
 Bijou component, and returns the result as a plain text string.
@@ -184,4 +225,4 @@ results do not establish exposure or mitigation for hypothetical HTTP servers.
 
 ## License
 
-Apache-2.0
+The server uses [Apache-2.0](./LICENSE). The package includes [MIT notices](./NOTICE) for the bundled `@flyingrobots/bijou-mermaid` and Pele code.

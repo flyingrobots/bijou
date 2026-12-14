@@ -24,7 +24,7 @@ export function renderPacketToSurface(source: string, options: TreeBoardOptions 
   const cellPerBit = 2;
   const rowW = bitsPerRow * cellPerBit + 1;
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(rowW + 2, titleOffset + 2 + model.rows.length * 3);
+  const surface = makeSurface(rowW + 2, titleOffset + 2 + model.rows.length * 3, options);
   if (model.title) writeSurfaceText(surface, 1, 0, model.title, pal.title, undefined, ['bold']);
   for (let b = 0; b < bitsPerRow; b += 4) writeSurfaceText(surface, 1 + b * cellPerBit, titleOffset, String(b), pal.muted);
 
@@ -66,7 +66,7 @@ export function renderRailroadToSurface(source: string, options: TreeBoardOption
   const lines = db.rules.map((r) => `${r.name}  ╟── ${fmt(r.definition)} ──╢`);
   const width = Math.max(48, lines.reduce((m, l) => Math.max(m, graphemeWidth(l) + 4), 0));
   const titleOffset = db.title ? 2 : 0;
-  const surface = makeSurface(width, titleOffset + lines.length * 2 + 1);
+  const surface = makeSurface(width, titleOffset + lines.length * 2 + 1, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
   lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i * 2, l, seriesColor(pal, i)); });
 
@@ -91,7 +91,7 @@ export function renderIshikawaToSurface(source: string, options: TreeBoardOption
   const width = spineW + headW + 2;
   const spineY = 9;
   const height = 19;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
 
   for (let c = 1; c < spineW; c++) surface.set(c, spineY, { char: '═', fg: pal.border });
   surface.set(spineW - 1, spineY, { char: '▶', fg: pal.series[1], modifiers: ['bold'] });
@@ -124,7 +124,7 @@ export function renderInfoToSurface(source: string, options: TreeBoardOptions = 
   const lines = [`Diagram Engine : Pele Layout + Bijou Surface`, `Title          : ${title}`, `Supported      : 33 / 33 Mermaid Types`];
   const w = Math.max(...lines.map((line) => graphemeWidth(line))) + 4;
   const h = lines.length + 4;
-  const surface = makeSurface(w, h);
+  const surface = makeSurface(w, h, options);
   drawSurfaceBox(surface, 0, 0, w, h, { fg: pal.accent, rounded: true });
   writeSurfaceText(surface, 2, 1, title, pal.title, undefined, ['bold']);
   lines.forEach((l, i) => { writeSurfaceText(surface, 2, 2 + i, l, pal.fg); });

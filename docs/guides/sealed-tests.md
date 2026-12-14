@@ -94,19 +94,12 @@ That setup worker does two things: it installs the producer graph from the
 lockfile, then warms npm's cache for the consumer graphs that the packaging
 smokes install offline. A run whose packed installs need nothing from that
 cache can skip the second with `--no-consumer-graphs`; the lockfile install is
-unchanged. CI's full-suite shards use it. The Vitest suite installs one packed
-package: the CLI test of `create-bijou-tui-app`
-(`packages/create-bijou-tui-app/src/cli.part02.test.ts`) runs `npm pack` and
-installs the tarball with `npm install`. That install needs nothing from the
-consumer-graph cache only because `create-bijou-tui-app` has no runtime
-dependencies: its `package.json` declares no `dependencies`,
-`peerDependencies` or `optionalDependencies`, and
-`scripts/docker-seal/consumer-graphs-option.test.ts` holds it to that. If it
-gains one, that test fails; give the suite shards the warm-up back or move the
-install to a packaging smoke. The suite passed in the sealed runner with the
-warm-up skipped, and the warm-up was 12 to 15 s of every shard. A packed install
-that needed a package absent from the cache would fail there, with no network,
-rather than fetch it.
+unchanged. CI's full-suite shards use it. Two Vitest fixtures install tarballs offline without the consumer-graph cache.
+
+- The CLI test in `packages/create-bijou-tui-app/src/cli.part02.test.ts` packs and installs a package with no runtime dependencies. The check in `scripts/docker-seal/consumer-graphs-option.test.ts` enforces that constraint.
+- The MCP test in `tests/cycles/DL-048/packed.test.ts` installs the packed server and Bijou peer in a temporary consumer. It copies the installed registry dependencies from the producer, gives npm a fresh offline cache and checks that the installed CLI runs without workspace links.
+
+If an install needs a package absent from the worker, restore the warm-up for the suite shards or move that install to a packaging smoke.
 
 ### Run one shard of the full suite
 
@@ -234,12 +227,7 @@ the seal and without waiting for CI:
 npm run test:local -- packages/bijou-tui/src/app-frame-core.part06.test.ts
 ```
 
-It builds first (`tsc -b`, a few seconds once `dist` exists), because the tests
-import the workspace packages' built entries as the sealed run does, then runs
-Vitest with `scripts/vitest-local.config.ts`: the same shared settings as
-`vitest.config.ts` and no seal guard. It has none of the seal's isolation: no
-copy-in, no independent Git storage, and the host's own network, files, Node
-and `node_modules`. A result from it is evidence about this machine only.
+It runs `npm run build` first. TypeScript builds the workspace entries and esbuild bundles the MCP server before the stdio tests start. Vitest then uses `scripts/vitest-local.config.ts`, which shares settings with `vitest.config.ts` and omits the seal guard. The local run uses the host's Git storage, network, files, Node and `node_modules`. A result from it is evidence about this machine only.
 
 Pass the files you want. With none, Vitest runs the whole suite on the host,
 including tests that write into the checkout (such as Graft receipts under

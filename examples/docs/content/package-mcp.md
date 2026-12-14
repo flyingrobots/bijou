@@ -28,7 +28,9 @@ Every tool accepts `output`: `text` returns rendered content, `data` returns
 MCP `structuredContent`, and `both` returns both. Choose semantic data when a
 consumer needs values rather than terminal artwork.
 
-The server uses interactive component layout with a plain style adapter.
+Pass Mermaid source to `bijou_mermaid` in `source`. The server detects the diagram kind from the header. Set `mode: "accessible"` for a text description of relationships or chart values. Use `terminalWidth` to choose 20 to 240 columns (default 80).
+
+The server defaults to interactive component layout with a plain style adapter.
 `bijou_hyperlink` separately selects its plain-text fallback instead of OSC 8
 controls. The default `fallback: "both"` returns `text (url)`; `text` returns
 the label and `url` returns the target. This also applies to

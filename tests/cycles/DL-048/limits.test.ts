@@ -84,6 +84,14 @@ describe('Mermaid limits and errors over stdio', () => {
     },
   );
 
+  it('counts Git parent links, excluding the initial commit', async () => {
+    const commits = Array.from({ length: 501 }, (_, i) => `  commit id: "c${String(i)}"`);
+    const source = 'gitGraph\n' + commits.join('\n');
+    const result = await server.call({ source, mode: 'accessible' });
+    expect(result.isError).not.toBe(true);
+    await expectError(server, { source: source + '\n  commit id: "extra"', mode: 'accessible' }, /edge|500/iu);
+  });
+
   it('counts expanded edges even with fewer than 500 arrows', async () => {
     const source = 'flowchart LR' + '\n  A & B --> C'.repeat(250) + '\n  A --> C';
     await expectError(server, { source, mode: 'accessible' }, /edge|500/iu);

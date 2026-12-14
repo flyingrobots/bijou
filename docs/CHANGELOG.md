@@ -8,12 +8,14 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Added
 
+- The `bijou_mermaid` MCP tool detects 33 diagram kinds and renders Unicode diagrams or accessible descriptions over stdio. The server bundles the private Mermaid renderer and Pele, with MIT notices in the package.
 - The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
 - The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
 - `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
 
 ### Changed
 
+- The local test lane runs the workspace build, including the MCP bundle, before starting Vitest. The packed server starts without Vitest installed.
 - The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
 - A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.

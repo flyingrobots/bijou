@@ -38,9 +38,17 @@ Run `npm run --silent mermaid -- --list` to list the bundled examples. Run `npm 
 
 See the [screenshot gallery](../../assets/screenshots/mermaid-fonts/README.md) for title, chart, and closing slides.
 
+## Render from an MCP client
+
+Send `{"source":"flowchart LR\nPack --> Run","mode":"accessible"}` to [`bijou_mermaid`](../../packages/bijou-mcp/README.md#bijou_mermaid). The server describes the two nodes and the edge as `Pack -> Run`. Omit `mode` for a plain Unicode diagram. Call `bijou_docs` with `{"query":"mermaid"}` to see the example in your client.
+
+In the workspace, `detectMermaidKind(source)` identifies the header and `renderMermaidDiagram(source, { ctx, width: 80 })` returns `kind`, `text`, `width` and `height`. Both functions come from `@flyingrobots/bijou-mermaid`. Pass a matching `kind` to check an expected diagram type. The dispatcher throws on invalid input or a resource limit. The MCP tool reports these failures as `isError: true` and keeps the connection open.
+
 ## How the renderer uses Pele
 
 Pele parses Mermaid and computes graph layouts. Bijou draws the resulting nodes, labels, and edges on terminal Surfaces. The workspace depends on the official source archive for Pele 1.13.0 because its published JavaScript exports omit the layout functions Bijou calls. The lockfile pins the archive by commit and SHA-512 digest. The build compiles it into `packages/bijou-mermaid/dist/pele` with the workspace TypeScript compiler. The installed dependency includes its license and third-party notices. [Pele source and license](https://github.com/obsidianmd/pele/tree/3a2f075ee0c3d914f0fad3545fc0f193693975ac)
+
+The workspace build and MCP prepack step bundle the compiled renderer and Pele into `packages/bijou-mcp/dist/bijou-mcp.js`. The MCP package includes their [MIT notices](../../packages/bijou-mcp/NOTICE). MCP consumers install the server and its Bijou peer without the private workspace or the Pele archive.
 
 ## Refresh the TypeScript highlighting
 

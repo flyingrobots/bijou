@@ -18,7 +18,7 @@ export function renderTreemapToSurface(source: string, options: ChartTerminalOpt
   const w = options.width ?? 68;
   const h = options.height ?? 20;
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(w, h + titleOffset);
+  const surface = makeSurface(w, h + titleOffset, options);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
 
   function sumVal(node: TreemapNode): number {

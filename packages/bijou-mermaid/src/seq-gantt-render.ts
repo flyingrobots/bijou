@@ -33,7 +33,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
 
   const actors = [...db.actors.values()];
   const { width, height, step, titleOffset, titleLines, rows } = sequenceLayout(actors, db.messages, db.title, options.width);
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   titleLines.forEach((line, y) => { writeSurfaceText(surface, 2, y, line, pal.title, undefined, ['bold']); });
 
   actors.forEach((a, i) => {
@@ -114,7 +114,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   const titleOffset = db.title ? 2 : 0;
   const width = labelW + barAreaW + 2;
   const height = titleOffset + tasks.length * 2 + 2;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   tasks.forEach((t, i) => {

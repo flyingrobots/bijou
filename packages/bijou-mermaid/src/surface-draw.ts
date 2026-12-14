@@ -1,6 +1,9 @@
 import { createSurface, graphemeClusterWidth, segmentGraphemes, type Surface } from '@flyingrobots/bijou';
+import { checkCells } from './limits.js';
+import type { BijouRenderOptions } from './theme.js';
 
-export function makeSurface(w: number, h: number): Surface {
+export function makeSurface(w: number, h: number, options: BijouRenderOptions): Surface {
+  checkCells(w, h, options.limits);
   return createSurface(Math.max(1, w), Math.max(1, h));
 }
 

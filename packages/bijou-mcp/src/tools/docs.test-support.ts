@@ -11,6 +11,7 @@ import { hyperlinkTool } from './hyperlink.js';
 import { inspectorTool } from './inspector.js';
 import { kbdTool } from './kbd.js';
 import { logTool } from './log.js';
+import { mermaidTool } from './mermaid.js';
 import { paginatorTool } from './paginator.js';
 import { progressBarTool } from './progress.js';
 import { separatorTool } from './separator.js';
@@ -28,6 +29,7 @@ export const ALL_TOOLS = [
   alertTool,
   treeTool,
   dagTool,
+  mermaidTool,
   timelineTool,
   accordionTool,
   stepperTool,

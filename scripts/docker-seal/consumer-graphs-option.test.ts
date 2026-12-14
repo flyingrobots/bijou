@@ -4,9 +4,9 @@ import { parse } from 'yaml';
 
 // flyingrobots/bijou#907. Dependency preparation installs the producer graph
 // from the lockfile and then warms npm's cache for the consumer graphs that
-// the packaging smokes install offline. The Vitest suite's only packed install
-// is the CLI test of create-bijou-tui-app (src/cli.part02.test.ts: npm pack,
-// then npm install of the tarball). It needs nothing from that cache because
+// the packaging smokes install offline. The MCP consumer copies its registry
+// dependencies from the producer install (tests/cycles/DL-048/packed-consumer.ts).
+// The CLI test of create-bijou-tui-app needs nothing from that cache because
 // the package has no external runtime dependencies. The suite passed in the
 // sealed runner with the warm-up skipped (2026-11-24), and the warm-up was
 // 12 to 15 s of every suite shard. A run can ask to skip it.
@@ -51,7 +51,7 @@ describe('the sealed runner can leave the consumer graphs unprepared', () => {
     expect(skip).toBeGreaterThan(install);
   });
 
-  it('is used by the full-suite shards and by no job that installs packed packages', () => {
+  it('is used by the full-suite shards and by no job needing the warmed consumer graphs', () => {
     const suite = steps('suite').find((step) => step.name === 'Full test suite');
     expect(suite?.run).toContain('run.mjs --isolated-ci --no-consumer-graphs ');
     for (const job of ['test', 'smoke_gates', 'smoke_dogfood', 'unit_cross_platform']) {
@@ -59,7 +59,7 @@ describe('the sealed runner can leave the consumer graphs unprepared', () => {
     }
   });
 
-  it('leaves the suite only a packed install that needs nothing from the consumer-graph cache', () => {
+  it('keeps the packed scaffold CLI independent of the consumer-graph cache', () => {
     // packages/create-bijou-tui-app/src/cli.part02.test.ts packs this package and installs the
     // tarball. With no network and no warmed cache, that works only while it has no runtime
     // dependency. See docs/guides/sealed-tests.md, "Execute a test".

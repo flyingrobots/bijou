@@ -3,7 +3,7 @@
  *
  * Exposes Bijou terminal components as MCP tools over stdio.
  * Each tool accepts structured JSON, renders via Bijou with a plain-style
- * interactive context (Unicode box-drawing, no ANSI), and returns the
+ * context (interactive by default, no ANSI), and returns the
  * rendered string.
  */
 
@@ -21,6 +21,7 @@ import { boxTool, headerBoxTool } from './tools/box.js';
 import { alertTool } from './tools/alert.js';
 import { treeTool } from './tools/tree.js';
 import { dagTool } from './tools/dag.js';
+import { mermaidTool } from './tools/mermaid.js';
 import { timelineTool } from './tools/timeline.js';
 import { accordionTool } from './tools/accordion.js';
 import { stepperTool } from './tools/stepper.js';
@@ -60,6 +61,7 @@ const TOOLS: readonly ToolRegistration[] = [
   alertTool,
   treeTool,
   dagTool,
+  mermaidTool,
   timelineTool,
   accordionTool,
   stepperTool,

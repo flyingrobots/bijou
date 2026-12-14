@@ -41,7 +41,7 @@ export function renderMindmapToSurface(source: string, options: TreeBoardOptions
 
   const width = Math.max(40, lines.reduce((m, l) => Math.max(m, graphemeWidth(l.text) + 4), 0));
   const titleOffset = db.title ? 2 : 0;
-  const surface = makeSurface(width, titleOffset + lines.length + 2);
+  const surface = makeSurface(width, titleOffset + lines.length + 2, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
   lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color, undefined, l.bold ? ['bold'] : undefined); });
 
@@ -67,7 +67,7 @@ export function renderTreeViewToSurface(source: string, options: TreeBoardOption
 
   const width = Math.max(40, lines.reduce((m, l) => Math.max(m, graphemeWidth(l.text) + 4), 0));
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(width, titleOffset + lines.length + 1);
+  const surface = makeSurface(width, titleOffset + lines.length + 1, options);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
   lines.forEach((l, i) => { writeSurfaceText(surface, 1, titleOffset + i, l.text, l.color); });
 
@@ -88,7 +88,7 @@ export function renderKanbanToSurface(source: string, options: TreeBoardOptions 
   const maxItems = db.sections.reduce((m, s) => Math.max(m, s.items.length), 1);
   const width = Math.max(30, db.sections.length * (colW + gap));
   const height = titleOffset + 4 + maxItems * 4;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   db.sections.forEach((sec, si) => {

@@ -49,6 +49,7 @@ describe('Mermaid discovery and dispatch over stdio', () => {
     const result = await server.call({ query: 'mermaid', output: 'data' }, 'bijou_docs');
     expect(result.structuredContent).toHaveProperty('data.entries.0', expect.objectContaining({
       tool: 'bijou_mermaid', mcpExposed: true,
+      exampleOutput: 'Nodes:\n- Pack\n- Run\nEdges:\n- Pack -> Run',
     }));
   });
 

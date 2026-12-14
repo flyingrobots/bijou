@@ -18,7 +18,9 @@ Jedes Werkzeug akzeptiert `output`: `text` liefert gerenderten Inhalt, `data`
 liefert MCP-`structuredContent`, `both` liefert beides. Semantische Daten sind
 passend, wenn ein Verbraucher Werte statt Terminalgrafik benötigt.
 
-Der Server verwendet interaktives Komponentenlayout mit einem schlichten
+Übergib den Mermaid-Quelltext im Feld `source` an `bijou_mermaid`. Der Server erkennt den Diagrammtyp an der Kopfzeile. Mit `mode: "accessible"` erhältst du eine Beschreibung der Beziehungen oder Diagrammwerte als Text. Mit `terminalWidth` wählst du 20 bis 240 Spalten (Standardwert 80).
+
+Der Server verwendet standardmäßig interaktives Komponentenlayout mit einem schlichten
 Stiladapter. `bijou_hyperlink` verwendet separat seine Klartextalternative statt
 OSC-8-Steuersequenzen. Standardmäßig liefert `fallback: "both"` den Wert
 `text (url)`; `text` liefert die Beschriftung und `url` das Ziel. Das gilt auch
