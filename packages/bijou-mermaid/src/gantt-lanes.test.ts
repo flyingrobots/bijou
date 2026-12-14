@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest';
+import { renderGanttToSurface } from './seq-gantt-render.js';
+
+const source = `gantt
+dateFormat YYYY-MM-DD HH:mm:ss
+Write :w, 2026-12-14 00:00:00, 40s
+Check :c, 2026-12-14 00:01:00, 10s
+Retry :r, 2026-12-14 00:01:20, 10s
+Review :v, 2026-12-14 00:00:10, 10s
+Merge :milestone, m, 2026-12-14 00:01:40, 0s
+`;
+const gantt = {
+  selected: 'r',
+  intervals: {
+    w: { lane: 'Law', phase: 'Work' },
+    c: { lane: 'Law', phase: 'CI' },
+    r: { lane: 'Law', phase: 'CI' },
+    v: { lane: 'Policy', phase: 'Review' },
+    m: { lane: 'Facts', phase: 'Merge' },
+  },
+};
+
+test('grouped intervals keep identity and bounded geometry on resize', () => {
+  for (const width of [14, 38, 120]) {
+    const chart = renderGanttToSurface(source, { width, gantt });
+    const cells = chart.geometry;
+    expect(cells?.size).toBe(5);
+    expect(cells?.get('c')?.y).toBe(cells?.get('r')?.y);
+    expect(cells?.get('m')?.width).toBe(1);
+    expect(cells?.get('r')?.selected).toBe(true);
+    for (const cell of cells?.values() ?? []) {
+      expect(cell.x + cell.width).toBeLessThanOrEqual(width);
+      expect(cell.y).toBeLessThan(chart.height);
+    }
+    if (width === 120) {
+      expect(chart.text).toContain('Work 40s');
+      expect(chart.text).toContain('00:01:40');
+      expect(chart.text).toContain('◆');
+    }
+  }
+});
+
+test('default diagram keeps ordinary Mermaid rows', () => {
+  expect(renderGanttToSurface(source).geometry).toBeUndefined();
+});
