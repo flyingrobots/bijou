@@ -49,7 +49,7 @@ No review or product evidence exceptions are assumed.
 
 Confirm trusted publishing for all packages, including the first release of
 the terminal host and Bun adapter. A missing publisher blocks the tag.
-Use the [release procedure](../../release.md) and an annotated
+Use the [release procedure](../../book/chapters/11-release-history-and-migration/0274-release.tex) and an annotated
 `v8.0.0-alpha.5` tag on the verified main commit. Check GitHub marks the
 release as a prerelease. Verify all 13 npm versions on `alpha` and compare
 `latest` and `next` with their preflight values. Install the exact alpha
