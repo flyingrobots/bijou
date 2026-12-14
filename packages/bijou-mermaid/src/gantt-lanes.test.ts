@@ -79,3 +79,12 @@ test('the first explicit lane color survives consecutive spans', () => {
   const { surface, geometry } = renderGanttToSurface(source, { gantt: { ...gantt, intervals } });
   expect(surface.get(0, geometry?.get('w')?.y ?? 0).fg).toBe('#69c8c0');
 });
+
+test('styled labels cannot spill into the gap after a bar', () => {
+  const intervals = { ...gantt.intervals, c: { lane: 'Law', phase: '\x1b[31mCI\x1b[0m' } };
+  const { geometry, surface } = renderGanttToSurface(source, { width: 120, gantt: { intervals } });
+  const check = geometry?.get('c');
+  if (!check) throw new Error('Missing CI');
+  expect(surface.get(check.x + check.width, check.y).char).toBe(' ');
+  expect(check.phase).toBe('CI');
+});
