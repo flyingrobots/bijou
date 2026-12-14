@@ -29,7 +29,9 @@ describe('Option A packed MCP consumer', () => {
     consumer = new PackedConsumer();
     consumer.install();
   }, 120_000);
-  afterAll(() => consumer.dispose());
+  afterAll(() => {
+    consumer.dispose();
+  });
 
   it('keeps Mermaid private and ships no private or non-registry runtime dependencies', () => {
     const mermaid = readPackage(resolve(import.meta.dirname, '../../../packages/bijou-mermaid'));
