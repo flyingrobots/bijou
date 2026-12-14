@@ -1,3 +1,4 @@
+import { renderLanes, type GanttCell, type GanttLanes } from './gantt-lanes.js';
 import { clipToWidth, graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { GanttDb } from '#pele/diagrams/gantt/db.js';
@@ -14,10 +15,12 @@ import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type Bijou
 
 export interface LaneTerminalOptions extends BijouRenderOptions {
   width?: number;
+  gantt?: GanttLanes;
 }
 
 export interface LaneTerminalResult {
   surface: Surface;
+  geometry?: ReadonlyMap<string, GanttCell>;
   text: string;
   width: number;
   height: number;
@@ -93,6 +96,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   const db = new GanttDb();
   if (pre.title) db.title = pre.title;
   parseGantt(encodeEntities(pre.text) + '\n', db);
+  if (options.gantt) return renderLanes(db, options, options.gantt);
   if (options.ctx?.mode === 'accessible') return accessibleGantt(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
