@@ -1,4 +1,4 @@
-import type { BijouContext, StylePort, Surface } from './dist/index.js';
+import type { BijouContext, StylePort, Surface } from '@flyingrobots/bijou';
 
 export interface GanttLanes {
   readonly selected?: string;
