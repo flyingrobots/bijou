@@ -2,11 +2,39 @@ name: Release Dry Run
 
 on:
   workflow_dispatch:
+    inputs:
+      milestone:
+        description: Also run the sealed readiness gate for this release milestone
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
+  milestone_readiness:
+    if: inputs.milestone != ''
+    name: Sealed milestone readiness
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: node scripts/docker-seal/bootstrap.mjs --isolated-ci --node-version 22
+      - name: Verify milestone against this checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MILESTONE: ${{ inputs.milestone }}
+        run: node scripts/release-observe.mjs --isolated-ci --milestone "$MILESTONE"
+
   sealed_release:
     name: Sealed pre-commit and full-push gates
     runs-on: ubuntu-latest
