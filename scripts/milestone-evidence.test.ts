@@ -46,3 +46,7 @@ it('runs the gate for closed evidence and propagates failure', () => {
   expect(gate(sample, 0).result).toBe(0);
   expect(gate(sample, 1)).toEqual({ result: 1, steps: ['build'] });
 });
+
+it('refuses an empty replacement with the same title but a different milestone number', () => {
+  expect(() => check({ ...sample, number: 99, closed: 0, items: [] })).toThrow();
+});
