@@ -1,7 +1,8 @@
 import { statSync } from 'node:fs';
 import { readDocumentationFile as readFileSync } from './documentation-corpus.js';
 import { resolve } from 'node:path';
-import { readMilestoneTrackerItems } from './release-readiness-tracker.js';
+import { execFileSync } from 'node:child_process';
+import { verifyMilestone } from './milestone-evidence.js';
 import {
   type ReleaseReadinessDocsSnapshot,
   type ReleaseReadinessIO,
@@ -21,10 +22,10 @@ export function runReleaseReadiness(io: ReleaseReadinessIO = {}): number {
   const plan = buildReleaseReadinessPlan();
 
   if (io.milestone != null) {
+    if (!io.trackerItems) throw new Error('Missing milestone evidence');
     const report = buildReleaseReadinessReport({
       milestone: io.milestone,
-      trackerItems:
-        io.trackerItems ?? readMilestoneTrackerItems(io.milestone, cwd),
+      trackerItems: io.trackerItems,
       docs: io.docs ?? readReleaseReadinessDocs(cwd, io.milestone),
       plan,
     });
@@ -97,9 +98,19 @@ export function readReleaseReadinessDocs(
 }
 export function main(): void {
   try {
-    process.exitCode = runReleaseReadiness(
-      parseReleaseReadinessArgs(process.argv.slice(2)),
-    );
+    const args = process.argv.slice(2);
+    const payload = args.length ? args.pop() : undefined;
+    const { milestone } = parseReleaseReadinessArgs(args);
+    if (payload !== undefined && !milestone) throw new Error('Missing milestone or observation');
+    if (!milestone) {
+      process.exitCode = runReleaseReadiness();
+      return;
+    }
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const snapshot: unknown = JSON.parse(Buffer.from(payload ?? '', 'base64').toString('utf8'));
+    const trackerItems = verifyMilestone(snapshot, milestone, revision, Date.now());
+    console.log('Sealed readiness', milestone, revision, trackerItems.length, 'tracker items');
+    process.exitCode = runReleaseReadiness({ milestone, trackerItems });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     process.stderr.write(`release-readiness: ${message}\n`);
