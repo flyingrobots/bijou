@@ -41,6 +41,11 @@ export function verifyMilestone(
   const age = now - count(snapshot['observed']);
   if (age < 0 || age > 600_000) throw new Error('Milestone evidence outside ten-minute admission window');
   const number = count(snapshot['number']);
+  if (checkout.status || 'v' + checkout.version !== milestone) throw new Error('Dirty or mismatched sealed checkout');
+  const links = [...checkout.packet.matchAll(/\(https:\/\/github\.com\/flyingrobots\/bijou\/milestone\/(\d+)\)/gu)];
+  if (links.length !== 1 || links[0]?.[1] !== String(number)) {
+    throw new Error('Milestone does not match the release packet');
+  }
   const rows: unknown = snapshot['items'];
   if (!number || !Array.isArray(rows)) throw new Error('Missing milestone observations');
   const items = rows.map((row: unknown) => trackerItem(row, number));

@@ -11,7 +11,7 @@ const sample = {
   repository: 'flyingrobots/bijou', milestone, number: 11, revision, observed: now,
   open: 0, closed: 2, items: [item, pull],
 };
-const checkout = { status: "", packet: "[release](https://github.com/flyingrobots/bijou/milestone/11)", version: "8.0.0-alpha.5" };
+const checkout = { status: '', packet: '[release](https://github.com/flyingrobots/bijou/milestone/11)', version: '8.0.0-alpha.5' };
 const check = (data: unknown) => verifyMilestone(data, milestone, revision, now, checkout);
 it.each([
   undefined, {}, { ...sample, repository: 'another/project' }, { ...sample, milestone: 'v7' },

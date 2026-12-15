@@ -64,11 +64,11 @@ before retrying. Never move a public tag or overwrite a published version.
 From a clean checkout of the pushed release revision, run
 `npm run release:readiness -- --milestone v8.0.0-alpha.5`. Alternatively,
 select Release Dry Run on that revision and enter `v8.0.0-alpha.5` in the
-milestone field. A blank field runs packaging checks alone. Record the
+milestone field. A blank field skips the milestone gate. Record the
 workflow URL, checked revision and Sealed milestone readiness result.
 
 The host uses GitHub CLI to read the Bijou milestone and every page of
-issues and pull requests. The offline worker checks the revision, counts,
+issues and pull requests. The offline worker checks the clean checkout, version, milestone link, counts,
 labels and item identities. Evidence must reach the worker within ten
 minutes. The host reads the milestone again after a successful run.
 If the checkout or evidence changes, repeat verification on the intended
