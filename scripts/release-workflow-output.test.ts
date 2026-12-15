@@ -76,3 +76,12 @@ it('fetches origin/main for sealed DOGFOOD comparisons', () => {
   const sealed = workflow.split('  sealed_release:')[1]?.split('\n  verify:')[0];
   expect(sealed).toMatch(/uses: actions\/checkout@v\d+\s+with:\s+fetch-depth: 0/);
 });
+
+it('offers a read-only milestone rehearsal on a hosted sealed worker', () => {
+  const job = workflow.split('\n  milestone_readiness:')[1]?.split('\n  sealed_release:')[0];
+  expect(job).toContain('issues: read');
+  expect(job).toContain('pull-requests: read');
+  expect(job).toContain('fetch-depth: 0');
+  expect(job).toContain('scripts/docker-seal/bootstrap.mjs --isolated-ci');
+  expect(job).toContain('node scripts/release-observe.mjs --isolated-ci --milestone "$MILESTONE"');
+});
