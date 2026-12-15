@@ -1,8 +1,12 @@
 import type { ReleaseReadinessTrackerItem } from './release-readiness-tracker.js';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid milestone record');
-  return value as Record<string, unknown>;
+  if (!isRecord(value)) throw new Error('Invalid milestone record');
+  return value;
 }
 
 function count(value: unknown): number {

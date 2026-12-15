@@ -29,7 +29,7 @@ function gate(data: unknown, status: number) {
   const result = runReleaseReadiness({
     milestone, trackerItems: check(data),
     docs: { changelog: '## [Unreleased]', releaseGuide: 'Release Dry Run', releasePacketExists: true },
-    stdout: () => {}, stderr: () => {},
+    stdout: () => undefined, stderr: () => undefined,
     runCommand: step => { steps.push(step.label); return { status }; },
   });
   return { result, steps };
