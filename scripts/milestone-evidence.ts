@@ -31,7 +31,7 @@ function trackerItem(value: unknown, target: number): ReleaseReadinessTrackerIte
 
 /** The freshness bound applies at admission. The host checks for changes again after the gate. */
 export function verifyMilestone(
-  data: unknown, milestone: string, revision: string, now: number,
+  data: unknown, milestone: string, revision: string, now: number, checkout: { status: string; packet: string; version: string },
 ): readonly ReleaseReadinessTrackerItem[] {
   const snapshot = record(data);
   if (snapshot['repository'] !== 'flyingrobots/bijou' || snapshot['milestone'] !== milestone

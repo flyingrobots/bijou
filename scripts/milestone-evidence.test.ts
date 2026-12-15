@@ -11,7 +11,8 @@ const sample = {
   repository: 'flyingrobots/bijou', milestone, number: 11, revision, observed: now,
   open: 0, closed: 2, items: [item, pull],
 };
-const check = (data: unknown) => verifyMilestone(data, milestone, revision, now);
+const checkout = { status: "", packet: "[release](https://github.com/flyingrobots/bijou/milestone/11)", version: "8.0.0-alpha.5" };
+const check = (data: unknown) => verifyMilestone(data, milestone, revision, now, checkout);
 it.each([
   undefined, {}, { ...sample, repository: 'another/project' }, { ...sample, milestone: 'v7' },
   { ...sample, revision: 'b'.repeat(40) }, { ...sample, observed: now - 600001 },
@@ -50,3 +51,9 @@ it('runs the gate for closed evidence and propagates failure', () => {
 it('refuses an empty replacement with the same title but a different milestone number', () => {
   expect(() => check({ ...sample, number: 99, closed: 0, items: [] })).toThrow();
 });
+
+it.each([{ status: ' M package.json' }, { status: '?? unexpected.ts' }, { packet: '' }, { version: '7.2.0' }])(
+  'rejects a changed checkout or missing release identity %#', change => {
+    expect(() => verifyMilestone(sample, milestone, revision, now, { ...checkout, ...change })).toThrow();
+  },
+);
