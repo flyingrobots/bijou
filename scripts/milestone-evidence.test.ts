@@ -1,0 +1,48 @@
+import { expect, it } from 'vitest';
+import { verifyMilestone } from './milestone-evidence.js';
+import { runReleaseReadiness } from './release-readiness.js';
+
+const milestone = 'v8.0.0-alpha.5';
+const revision = 'a'.repeat(40);
+const now = 1800000000000;
+const item = { number: 1, state: 'closed', labels: [], kind: 'issue', milestone: 11 };
+const pull = { ...item, number: 2, kind: 'pull-request' };
+const sample = {
+  repository: 'flyingrobots/bijou', milestone, number: 11, revision, observed: now,
+  open: 0, closed: 2, items: [item, pull],
+};
+const check = (data: unknown) => verifyMilestone(data, milestone, revision, now);
+it.each([
+  undefined, {}, { ...sample, repository: 'another/project' }, { ...sample, milestone: 'v7' },
+  { ...sample, revision: 'b'.repeat(40) }, { ...sample, observed: now - 600001 },
+  { ...sample, observed: now + 1 }, { ...sample, items: [item] }, { ...sample, items: [item, item] },
+  { ...sample, items: [item, { ...pull, labels: null }] },
+  { ...sample, items: [item, { ...pull, milestone: 12 }] },
+  { ...sample, open: 1, closed: 1 },
+])('rejects invalid or incomplete observation %#', data => {
+  expect(() => check(data)).toThrow();
+});
+
+function gate(data: unknown, status: number) {
+  const steps: string[] = [];
+  const result = runReleaseReadiness({
+    milestone, trackerItems: check(data),
+    docs: { changelog: '## [Unreleased]', releaseGuide: 'Release Dry Run', releasePacketExists: true },
+    stdout: () => {}, stderr: () => {},
+    runCommand: step => { steps.push(step.label); return { status }; },
+  });
+  return { result, steps };
+}
+it('preserves blockers on both issue and pull request evidence', () => {
+  for (const number of [1, 2]) {
+    const change = (fields: object) => sample.items.map(row => row.number === number ? { ...row, ...fields } : row);
+    expect(gate({ ...sample, open: 1, closed: 1, items: change({ state: 'open' }) }, 0))
+      .toEqual({ result: 1, steps: [] });
+    expect(gate({ ...sample, items: change({ labels: ['work-in-progress'] }) }, 0))
+      .toEqual({ result: 1, steps: [] });
+  }
+});
+it('runs the gate for closed evidence and propagates failure', () => {
+  expect(gate(sample, 0).result).toBe(0);
+  expect(gate(sample, 1)).toEqual({ result: 1, steps: ['build'] });
+});
