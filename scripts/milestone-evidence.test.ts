@@ -57,3 +57,14 @@ it.each([{ status: ' M package.json' }, { status: '?? unexpected.ts' }, { packet
     expect(() => verifyMilestone(sample, milestone, revision, now, { ...checkout, ...change })).toThrow();
   },
 );
+
+it('recognizes only the exact omissions of tracked files excluded by the seal', () => {
+  const omitted = ['.claude/skills/bijou/SKILL.md'];
+  const status = ' D .claude/skills/bijou/SKILL.md\0';
+  const run = (change: string) => verifyMilestone(sample, milestone, revision, now,
+    { ...checkout, status: change, omitted });
+  expect(run(status)).toHaveLength(2);
+  expect(() => run('')).toThrow();
+  expect(() => run('D  .claude/skills/bijou/SKILL.md\0')).toThrow();
+  expect(() => run(status + ' M package.json\0')).toThrow();
+});
