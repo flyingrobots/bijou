@@ -112,7 +112,9 @@ export function main(): void {
     const docs = readReleaseReadinessDocs(process.cwd(), milestone);
     if (!docs.releasePacketPath) throw new Error('Missing release packet');
     const trackerItems = verifyMilestone(snapshot, milestone, revision, Date.now(), {
-      status: execFileSync('git', ['status', '--porcelain', '--untracked-files=normal'], { encoding: 'utf8' }),
+      status: execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=normal'], { encoding: 'utf8' }),
+      omitted: execFileSync('git', ['ls-tree', '-rz', '--name-only', 'HEAD', '--', '.claude/'], { encoding: 'utf8' })
+        .split('\0').filter(Boolean),
       packet: readFileSync(docs.releasePacketPath, 'utf8'),
       version: readCurrentWorkspaceVersion(process.cwd()),
     });

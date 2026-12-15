@@ -41,7 +41,10 @@ export function verifyMilestone(
   const age = now - count(snapshot['observed']);
   if (age < 0 || age > 600_000) throw new Error('Milestone evidence outside ten-minute admission window');
   const number = count(snapshot['number']);
-  if (checkout.status || 'v' + checkout.version !== milestone) throw new Error('Dirty or mismatched sealed checkout');
+  if ('v' + checkout.version !== milestone) throw new Error('Workspace version does not match milestone');
+  // The seal omits .claude from the worktree while retaining the full Git index.
+  const expected = (checkout.omitted ?? []).map(path => ' D ' + path + '\0').join('');
+  if (checkout.status !== expected) throw new Error('Unexpected sealed file changes: ' + JSON.stringify(checkout.status.slice(0, 320)));
   const links = [...checkout.packet.matchAll(/\(https:\/\/github\.com\/flyingrobots\/bijou\/milestone\/(\d+)\)/gu)];
   if (links.length !== 1 || links[0]?.[1] !== String(number)) {
     throw new Error('Milestone does not match the release packet');
