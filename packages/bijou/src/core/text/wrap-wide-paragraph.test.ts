@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
+import { createTestContext } from '../../adapters/test/index.js';
+import { table } from '../components/table.js';
 import { graphemeWidth, segmentGraphemes } from './grapheme.js';
 import { wrapToWidth } from './wrap.js';
 
@@ -61,26 +63,37 @@ const ALPHABET = [
   'Ａ', '，', '。', '±',
 ];
 
-// One known defect bounds this property, filed with its failing case and kept
-// out of the suite because the repository has no expected-failure mechanism:
-// width 1 cannot hold a wide character and wrapToWidth emits it anyway
-// (flyingrobots/bijou#852). The generator therefore uses widths 2..120.
 // Leading spaces are included: flyingrobots/bijou#853 is fixed.
+// Width 1 replaces unplaceable wide characters with a 1-cell space placeholder
+// (flyingrobots/bijou#852).
 describe('wrapToWidth property over mixed CJK and Latin text', () => {
-  it('keeps every line within widths 2..120 and loses no grapheme', () => {
+  it('replaces unplaceable wide characters with a space at width 1 and keeps table borders aligned', () => {
+    expect(wrapToWidth('漢字', 1)).toEqual([' ', ' ']);
+    expect(wrapToWidth('a漢b', 1)).toEqual(['a', ' ', 'b']);
+
+    const ctx = createTestContext({ mode: 'interactive', noColor: true });
+    const rendered = table({ columns: [{ header: 'T', width: 1 }], rows: [['漢字']], ctx });
+    for (const row of rendered.split('\n')) {
+      expect(graphemeWidth(row)).toBe(5);
+    }
+  });
+
+  it('keeps every line within widths 1..120 and loses no grapheme when width >= 2', () => {
     fc.assert(
       fc.property(
         fc.array(fc.constantFrom(...ALPHABET), { maxLength: 300 }),
-        fc.integer({ min: 2, max: 120 }),
+        fc.integer({ min: 1, max: 120 }),
         (parts, width) => {
           const text = parts.join('');
           const lines = wrapToWidth(text, width);
           for (const line of lines) {
             expect(graphemeWidth(line)).toBeLessThanOrEqual(width);
           }
-          // Wrapping may drop spaces at a break but never another grapheme.
-          const kept = segmentGraphemes(lines.join('')).filter((g) => g !== ' ');
-          expect(kept).toEqual(parts.filter((g) => g !== ' '));
+          if (width >= 2) {
+            // Wrapping may drop spaces at a break but never another grapheme.
+            const kept = segmentGraphemes(lines.join('')).filter((g) => g !== ' ');
+            expect(kept).toEqual(parts.filter((g) => g !== ' '));
+          }
         },
       ),
       { numRuns: 500 },

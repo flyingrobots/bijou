@@ -5,6 +5,9 @@ import { normalizeOutputMode, renderAccessibleSections, renderPipeSections, rend
 import type { RenderSection } from './render.part01.js';
 import { renderFacts } from './render.part02.js';
 import { ownSlotValue, renderSection, renderedBlockResult } from './render.part03.js';
+import type { StandardInteractiveDrawer } from './draw-input.js';
+import { drawInspectorPanel } from './draw-inspector-panel.js';
+import { drawReaderSurface } from './draw-reader-surface.js';
 
 export function renderReaderSurfaceBlock(input: BlockRenderInput): BlockRenderResult<string | Surface> {
   const mode = normalizeOutputMode(input.mode);
@@ -19,7 +22,7 @@ export function renderReaderSurfaceBlock(input: BlockRenderInput): BlockRenderRe
       ? renderAccessibleSections('ReaderSurface', sections)
       : mode === 'pipe'
         ? renderPipeSections('ReaderSurface', sections)
-        : renderVisualSectionsSurface('ReaderSurface', sections, renderSurfaceBounds(input)),
+        : drawReaderSurface({ sections, slots: input.slots, bounds: renderSurfaceBounds(input) }),
     facts: renderFacts('ReaderSurface', sections, 'slot', mode),
   });
 }
@@ -37,11 +40,12 @@ export function renderInspectorPanelBlock(input: BlockRenderInput): BlockRenderR
       ? renderAccessibleSections('InspectorPanel', sections)
       : mode === 'pipe'
         ? renderPipeSections('InspectorPanel', sections)
-        : renderVisualSectionsSurface('InspectorPanel', sections, renderSurfaceBounds(input)),
+        : drawInspectorPanel({ sections, slots: input.slots, bounds: renderSurfaceBounds(input) }),
     facts: renderFacts('InspectorPanel', sections, 'slot', mode),
   });
 }
 
+/** One slot of a standard block, drawn as a section by the shared renderer. */
 interface StandardSectionSpec {
   readonly id: string;
   readonly label: string;
@@ -53,6 +57,7 @@ export function renderStandardSectionBlock(
   input: BlockRenderInput,
   blockName: StandardBlockName,
   sectionSpecs: readonly StandardSectionSpec[],
+  drawInteractive?: StandardInteractiveDrawer,
 ): BlockRenderResult<string | Surface> {
   const mode = normalizeOutputMode(input.mode);
   const sections = sectionSpecs
@@ -69,7 +74,9 @@ export function renderStandardSectionBlock(
       ? renderAccessibleSections(blockName, sections)
       : mode === 'pipe'
         ? renderPipeSections(blockName, sections)
-        : renderVisualSectionsSurface(blockName, sections, renderSurfaceBounds(input)),
+        : drawInteractive === undefined
+          ? renderVisualSectionsSurface(blockName, sections, renderSurfaceBounds(input))
+          : drawInteractive({ sections, slots: input.slots, bounds: renderSurfaceBounds(input) }),
     facts: renderFacts(blockName, sections, 'slot', mode),
   });
 }

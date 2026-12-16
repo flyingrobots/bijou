@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): label both ends of the quadrant y-axis",
+  "bytesConsumed": 12283,
+  "filesRead": [
+    "packages/bijou-mermaid/src/chart-pie-quadrant.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/chart-pie-quadrant.ts",
+    ".graft/receipts/mermaid-1054-quadrant-axes.json"
+  ],
+  "tripwires": [],
+  "validation": "Both opposite axis direction tests now pass. All 73 focused tests passed. The complete 33-diagram output diff contains only the two missing captions."
+}

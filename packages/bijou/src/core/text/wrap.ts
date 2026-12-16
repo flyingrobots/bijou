@@ -13,6 +13,7 @@ import {
   type PreparedWrappedText,
   type WrapToken,
 } from './wrap-tokens.js';
+import { pushWrappedTokensIfNonEmpty } from './wrap-emit.js';
 
 function wrapPreparedLine(
   line: PreparedWrappedLine,
@@ -57,17 +58,7 @@ function wrapPreparedLine(
     if (lastBreakIndex >= 0) {
       const styleBeforeToken = activeStyle;
       const osc8BeforeToken = activeOsc8;
-      const lineTokens = currentTokens.slice(0, lastBreakIndex);
-      if (tokensWidth(lineTokens) > 0) {
-        lines.push(
-          finalizeWrappedLine(
-            tokensRaw(lineTokens),
-            activeStyleAtLastBreak,
-            activeOsc8AtLastBreak,
-          ),
-        );
-      }
-
+      pushWrappedTokensIfNonEmpty(lines, currentTokens.slice(0, lastBreakIndex), activeStyleAtLastBreak, activeOsc8AtLastBreak);
       const remainder = trimLeadingWhitespaceTokens(
         currentTokens.slice(lastBreakIndex + 1),
       );
@@ -91,21 +82,26 @@ function wrapPreparedLine(
       activeOsc8 = osc8BeforeToken;
     }
 
-    const lineTokens = currentTokens.slice(0, -1);
-    if (tokensWidth(lineTokens) > 0) {
-      lines.push(
-        finalizeWrappedLine(tokensRaw(lineTokens), activeStyle, activeOsc8),
-      );
+    if (token.width > maxWidth) {
+      pushWrappedTokensIfNonEmpty(lines, currentTokens.slice(0, -1), activeStyle, activeOsc8);
+      const prefix = activeAnsiPrefix(activeStyle, activeOsc8);
+      lines.push(finalizeWrappedLine(`${tokensRaw(prefix)} `, activeStyle, activeOsc8));
+      currentTokens = prefix.length === 0 ? [] : [...prefix];
+      currentWidth = 0;
+      lastBreakIndex = -1;
+      activeStyleAtLastBreak = activeStyle;
+      activeOsc8AtLastBreak = activeOsc8;
+      continue;
     }
+
+    pushWrappedTokensIfNonEmpty(lines, currentTokens.slice(0, -1), activeStyle, activeOsc8);
     const prefix = activeAnsiPrefix(activeStyle, activeOsc8);
     currentTokens = prefix.length === 0 ? [token] : [...prefix, token];
     currentWidth = token.width;
   }
 
   if (currentWidth > 0) {
-    lines.push(
-      finalizeWrappedLine(tokensRaw(currentTokens), activeStyle, activeOsc8),
-    );
+    pushWrappedTokensIfNonEmpty(lines, currentTokens, activeStyle, activeOsc8);
   }
 
   return lines.length > 0 ? lines : [''];

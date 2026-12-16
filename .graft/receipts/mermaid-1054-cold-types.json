@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(build): resolve Pele types before compilation",
+  "bytesConsumed": 3020,
+  "filesRead": [
+    "tsconfig.code-standards.json"
+  ],
+  "filesModified": [
+    "tsconfig.code-standards.json",
+    ".graft/receipts/mermaid-1054-cold-types.json"
+  ],
+  "tripwires": [],
+  "validation": "Reproduced all 1539 CI diagnostics for the Mermaid sources on a clean npm ci with no build products. Linting the same clean sources after adding static type resolution produced zero errors."
+}

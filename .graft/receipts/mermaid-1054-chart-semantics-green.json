@@ -1,0 +1,32 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(mermaid): preserve chart scales and relationship markers",
+  "bytesConsumed": 127906,
+  "filesRead": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/chart-xy-treemap.ts",
+    "packages/bijou-mermaid/src/generic-graph-render.ts",
+    "packages/bijou-mermaid/src/graph-adapters-a.ts",
+    "packages/bijou-mermaid/src/graph-edges-draw.ts",
+    "packages/bijou-mermaid/src/sankey-render.ts",
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/sequence-markers.ts",
+    "packages/bijou-mermaid/src/xy-chart-render.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/chart-xy-treemap.ts",
+    "packages/bijou-mermaid/src/generic-graph-render.ts",
+    "packages/bijou-mermaid/src/graph-adapters-a.ts",
+    "packages/bijou-mermaid/src/graph-edges-draw.ts",
+    "packages/bijou-mermaid/src/sankey-render.ts",
+    "packages/bijou-mermaid/src/seq-gantt-render.ts",
+    "packages/bijou-mermaid/src/sequence-markers.ts",
+    "packages/bijou-mermaid/src/xy-chart-render.ts",
+    ".graft/receipts/mermaid-1054-chart-semantics-green.json"
+  ],
+  "tripwires": [],
+  "validation": "Focused regression tests 33/33. Related tests 88/88. All 33 demos rendered. Package ESLint and workspace test typecheck passed."
+}

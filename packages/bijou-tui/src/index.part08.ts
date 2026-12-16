@@ -105,3 +105,9 @@ export {
   UI_SCENE_ACTION_ATTRIBUTE,
   UI_SCENE_NODE_ID_ATTRIBUTE,
 } from './semantic-scene.js';
+export { SplitText, type SplitTextOptions, type SplitTextRenderOptions } from './split-text.js';
+export { splitTextMotion, SplitTextTween, type SplitTextEase, type SplitTextFromOptions, type SplitTextPose } from './split-text-motion.js';
+export type { SplitTextTarget } from './split-text-layout.js';
+export { tween, PropertyTween, type MotionEase, type MotionToOptions } from './property-motion.js';
+export type { MotionStagger } from './motion-stagger.js';
+export { ColorGradient, createGradient, gradientSurface, type GradientSurfaceOptions, type SurfaceGradientStop } from './surface-gradient.js';

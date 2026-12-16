@@ -97,11 +97,9 @@ Respects `NO_COLOR` — when active, all methods return text unchanged.
 3. Resolves theme from `BIJOU_THEME` env var or falls back to default preset
 4. Returns a frozen `BijouContext` object
 
-`initDefaultContext()` calls `createNodeContext()` and registers the result as the global default via `setDefaultContext()`.
+`initDefaultContext()` calls `createNodeContext()` and registers the result as the global default via `setDefaultContext()`. Importing this package does not perform that registration.
 
-Module import also registers a lazy Node default-context initializer with the
-core package. That keeps low-level `run(app)` and ambient component calls on the
-common Node path from failing before an explicit `initDefaultContext()` call.
+Shared process-compatible adapters live in `@flyingrobots/bijou-terminal-host`. This package owns Node public names and startup policy.
 
 `startApp(app, options)` is the higher-level host helper:
 
@@ -113,8 +111,9 @@ common Node path from failing before an explicit `initDefaultContext()` call.
 
 ```
 src/
-├── index.ts    # Public API: exports all adapters + context factories
-├── runtime.ts  # nodeRuntime() implementation
-├── io.ts       # nodeIO() implementation
-└── style.ts    # chalkStyle() implementation
+├── index.ts                 # Public API: Node names + startup policy
+├── start-app.ts             # startApp()
+├── node-default-context.ts  # initDefaultContext() ownership
+└── *.ts                     # Thin re-exports from @flyingrobots/bijou-terminal-host
 ```
+

@@ -53,6 +53,8 @@ The glossary and topic finder support practical lookup.
 
 ## Getting started
 
+- [Feature inventory](features.md) groups the public packages, Component families, Blocks, tools, and runtime APIs by capability.
+
 - [Build your first Bijou app](./guides/getting-started.md): minimal app, packages, layouts, and DOGFOOD controls.
 - [Job Monitor tutorial](https://github.com/flyingrobots/bijou-job-monitor): a complete application and the teaching book.
 - [Developing Bijou](./development.md): toolchain, testing, localization, and contribution workflow.
@@ -65,12 +67,15 @@ The glossary and topic finder support practical lookup.
 - [Project front door](../README.md)
 - [Agent agreements](../AGENTS.md)
 - [Design vocabulary](./topics/design-vocabulary.md): canonical terms, component family fields, and writing style
+- [Architecture decision records](./adrs/README.md): Scene Hexagon adapter acceptance ([ACCEPT-DL-050](./adrs/ACCEPT-DL-050-bijou-scene-hexagon-role.md), [ACCEPT-DL-051](./adrs/ACCEPT-DL-051-block-as-specialized-bud.md)) with Editor's Editions [DL-050](./design/DL-050-bijou-scene-hexagon-role.md) and [DL-051](./design/DL-051-block-as-specialized-bud.md)
 - [Browser renderer seam for `ui-scene-ir/1`](./topics/ui-scene-browser/README.md): element mapping, refusals, receipt, and [test plan](./topics/ui-scene-browser/test-plan.md)
 - [Terminal and browser parity witness for `ui-scene-ir/1`](./topics/ui-scene-parity/README.md): equal facts, named gaps, refusals, limits, and [test plan](./topics/ui-scene-parity/test-plan.md)
 - [Semantic scene app contract](./topics/semantic-scene-app/README.md): `ui-scene-ir/1` projection, action dispatch, diagnostics, and [test plan](./topics/semantic-scene-app/test-plan.md)
 - [Browser host adapter](./topics/bijou-web/README.md): the `@flyingrobots/bijou-web` port contracts, refusals, and [test plan](./topics/bijou-web/test-plan.md)
 - [Web GPU showcase](./topics/web-gpu-showcase/README.md): example apps on Geordi's WebGPU, WebGL2 and Canvas 2D presenters in a browser, the HUD, the pinned Geordi packages, and [test plan](./topics/web-gpu-showcase/test-plan.md)
 - [DOM host](./topics/bijou-web-dom/README.md): `mountBijouDom()` element mapping, keyed patching, events, focus fallback, theme sync, and [test plan](./topics/bijou-web-dom/test-plan.md)
+- [Verification lane classifier](./topics/verification-lanes/README.md): `npm run verify:lane`, the fast and full path rules, fail-closed cases, and [test plan](./topics/verification-lanes/test-plan.md)
+- [Replay event outbox](./topics/replay-events/README.md): `bijou-replay-event/1` JSONL in memory or a file, canonical bytes, errors, and [test plan](./topics/replay-events/test-plan.md)
 - [East Asian text width](./topics/text-width/README.md): cell widths, the narrow Ambiguous policy, wrapping, truncation, tables, known defects, and [test plan](./topics/text-width/test-plan.md)
 - [bijou-fun demos](./topics/fun-demos/README.md): the typed demo contract, the shell, the first three demos, and [test plan](./topics/fun-demos/test-plan.md)
 - Translation glossaries ([French](./topics/glossary.fr.md), [Spanish](./topics/glossary.es.md), [German](./topics/glossary.de.md)): one rendering per Bijou term, address form, and typography; decision in [DL-035](./design/DL-035-translation-glossary.md)
@@ -84,6 +89,8 @@ The glossary and topic finder support practical lookup.
 - [V8 product witness replay](./releases/8.0.0/product-witness-replay.md)
 - [V8 stable acceptance packet](./releases/8.0.0/stable-acceptance.md)
 - [Framed app tutorial](./guides/framed-app-tutorial.md)
+- [Render Mermaid diagrams in the terminal](./guides/mermaid.md)
+- [Render and animate terminal fonts](./guides/terminal-fonts.md)
 
 GitHub issues and milestones own current scope. Historical proposals in the book
 retain their original status. Linear migration still requires a connected team.

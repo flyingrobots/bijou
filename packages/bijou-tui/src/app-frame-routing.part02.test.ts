@@ -99,21 +99,18 @@ describe('createFramedApp', () => {
       pages: [page],
     });
     const [initialModel, initCmds] = app.init();
-    let model = initialModel;
-    expect(initCmds).toHaveLength(0);
-    const [nextModel, cmds] = app.update({ type: 'key', key: '?', ctrl: false, alt: false, shift: false }, model);
-    model = nextModel;
-    expect(model.helpOpen).toBe(true);
-    expect(cmds).toHaveLength(1);
-    const warningMsg = await cmds[0]?.(() => undefined, commandRuntime);
+    expect(initCmds).toHaveLength(1);
+    const warningMsg = await initCmds[0]?.(() => undefined, commandRuntime);
     if (warningMsg == null || warningMsg === QUIT || isCmdCleanup(warningMsg)) {
       throw new Error('expected runtime warning message');
     }
-    const [warnedModel] = app.update(warningMsg, model);
+    const [warnedModel] = app.update(warningMsg, initialModel);
+    const [pressedModel, pressCmds] = app.update({ type: 'key', key: '?', ctrl: false, alt: false, shift: false }, warnedModel);
+    expect(pressedModel.helpOpen).toBe(true);
+    expect(pressCmds).toHaveLength(0);
     expect(warnedModel.runtimeNotifications.items).toHaveLength(1);
-    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('Page "home" key binding ?');
-    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('?');
-    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('"Ask page"');
-    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('"Toggle help"');
+    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('Key ? is bound more than once');
+    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('"Ask page" (page "home") never fires');
+    expect(warnedModel.runtimeNotifications.items[0]?.message).toContain('"Toggle help" (frame) is checked first');
   });
 });

@@ -48,4 +48,33 @@ describe('createFramedApp', () => {
       setDefaultContext(testCtx);
     }
   });
+
+  it('cycles paired shell themes with F3 and keeps their active mode', () => {
+    const ctx = createTestContext({ mode: 'interactive' });
+    const alternate = createAlternateShellTheme(ctx);
+    const app = createFramedApp({
+      ctx,
+      pages: [makePage('home', 'Home', 'main')],
+      enableShellThemeFamilyCycle: true,
+      shellThemes: [
+        { id: 'first', label: 'First', modes: [
+          { id: 'dark', label: 'Dark', theme: ctx.theme.theme },
+          { id: 'light', label: 'Light', theme: alternate },
+        ] },
+        { id: 'single', label: 'Single', theme: { ...alternate, name: 'single' } },
+        { id: 'second', label: 'Second', modes: [
+          { id: 'dark', label: 'Dark', theme: { ...alternate, name: 'second-dark' } },
+          { id: 'light', label: 'Light', theme: { ...alternate, name: 'second-light' } },
+        ] },
+      ],
+    });
+    let [model] = app.init();
+    [model] = app.update({ type: 'key', key: 't', ctrl: true, alt: false, shift: false }, model);
+    expect(model.activeShellThemeId).toBe('first:light');
+    const cycleKey = { type: 'key', key: 'f3', ctrl: false, alt: false, shift: false } as const;
+    [model] = app.update(cycleKey, model);
+    expect(model.activeShellThemeId).toBe('second:light');
+    [model] = app.update(cycleKey, model);
+    expect(model.activeShellThemeId).toBe('first:light');
+  });
 });

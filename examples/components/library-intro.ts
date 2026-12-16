@@ -18,6 +18,8 @@ export function introBody(
   const t = model.time - model.introAt;
   const out = model.introExitAt === undefined ? -1 : (model.time - model.introExitAt) / INTRO_OUT;
   const frame = Math.round(model.time * 60);
+  // Only interactive mode dissolves; any other mode shows the family slide, then the component, at once.
+  if (ctx.mode !== 'interactive') return out < 0 ? slide : component();
   const start = from?.height === height ? from : createSurface(width, height);
   if (t < INTRO_IN) return applyTransition(start, slide, FAMILY_TRANSITION, t / INTRO_IN, frame, ctx);
   if (out < 0) return slide;

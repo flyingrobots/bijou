@@ -81,6 +81,7 @@ function isLocalizedCallArgument(
     return true;
   }
   if (callName === 'bind' && argumentIndex === 0) return true;
+  if (callName === 'standardBlockToken' && argumentIndex === 0) return true;
   if (callName === 'themeTokenRecordEntries' && argumentIndex === 0) return true;
   if (callName != null && PATH_FUNCTIONS.has(callName)) return true;
   return call.expression.kind === ts.SyntaxKind.ImportKeyword;

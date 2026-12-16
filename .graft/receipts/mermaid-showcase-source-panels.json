@@ -1,0 +1,21 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Use the Mermaid showcase accent and show matching source panels side by side",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/README.md",
+    "packages/bijou-mermaid/examples/demo-samples-a.ts",
+    "packages/bijou-mermaid/examples/demo.ts",
+    "packages/bijou-mermaid/examples/showcase-heading.ts",
+    "packages/bijou-mermaid/examples/showcase-sources.ts",
+    "packages/bijou-mermaid/examples/showcase.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    ".graft/receipts/mermaid-showcase-source-panels.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "Twelve focused Mermaid tests, workspace lint, focused ESLint, and example typechecking under the Mermaid package strict settings passed."
+}

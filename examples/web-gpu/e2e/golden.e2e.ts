@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
-  BACKGROUND, cellPixels, collectErrors, COUNTER_DIGIT, COUNTER_LABEL, countModel, hud, ink, mounted, open, state, waitFor, witness,
+  BACKGROUND, cellPixels, choose, collectErrors, COUNTER_DIGIT, COUNTER_LABEL, countModel, hud, ink, mounted, open, options, state, waitFor, witness,
 } from './support.js';
 
 // The golden lifecycle of the issue's test plan, in one page: load, WebGL2
@@ -59,9 +59,9 @@ test('counter on WebGL2 takes a key, keeps its state across a switch to Canvas 2
   await expect.poll(() => countModel(page)).toBe(2);
 
   // The other example apps mount in place of the counter, one at a time: counter -> components -> hero.
-  // The app choice is a toggle group, one radio per app.
+  // The demo is chosen from the select above the Surface.
   for (const [title, id] of [['Components library', 'components'], ['Hero', 'hero']] as const) {
-    await page.getByRole('radio', { name: title, exact: true }).click();
+    await choose(page, 'app', title);
     const next = await waitFor(page, (current) => current.app === id && current.presents > 0);
     witness(page, info, next);
     expect(next.problem).toBeNull();
@@ -86,7 +86,7 @@ test('the HUD lists no example app as refused: every one bundles for the browser
   expect(gallery.length).toBeGreaterThan(2);
   expect(gallery).not.toContain('Bijou Fun');
   await open(page, 'app=counter&backend=canvas2d');
-  await expect(page.locator('[data-app]')).toHaveText(['Landing', 'Counter', 'Components library', 'Hero', 'Component showcase', ...gallery, 'Dual-host counter']);
+  expect(await options(page, 'app')).toEqual(['Landing', 'Counter', 'Components library', 'Hero', 'Component showcase', ...gallery, 'Dual-host counter']);
   // With nothing refused the page renders no refusal card at all.
   await expect(page.locator('[data-region="refused"]')).toHaveCount(0);
   await expect(page.locator('[data-refused]')).toHaveCount(0);

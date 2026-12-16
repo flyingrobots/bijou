@@ -6,14 +6,15 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
  * the Surface's hidden textarea, or an element `mountBijouDom()` made), every
  * key belongs to the mounted app and the page's keys do nothing: no handler
  * here acts on, prevents or stops such an event. The page's keys act only
- * while focus is in the chrome, and not while a dialog or menu is open.
+ * while focus is in the chrome, and not while a dialog, menu or select list is open.
  */
 export function focusInChrome(): boolean {
   const active = document.activeElement;
   return !(active instanceof Element && active.closest('[data-bijou-mount]') !== null);
 }
 
-const overlayOpen = (): boolean => document.querySelector('[role=dialog][data-state=open], [role=menu][data-state=open]') !== null;
+// An open select's listbox counts: its arrows and typeahead move through its options, not the page's focus.
+const overlayOpen = (): boolean => document.querySelector('[role=dialog][data-state=open], [role=menu][data-state=open], [role=listbox][data-state=open]') !== null;
 export const pageKeysApply = (): boolean => focusInChrome() && !overlayOpen();
 
 function typing(target: EventTarget | null): boolean {

@@ -30,13 +30,9 @@ await startApp(app);
 - **`NO_COLOR`** → disables all color output.
 - **`BIJOU_ACCESSIBLE=1`** → accessible mode (screen-reader friendly).
 
-It also registers the default context automatically so lower-level helpers that
-rely on ambient `ctx` resolution still work in the common path.
-
-Importing `@flyingrobots/bijou-node` also registers a lazy Node default-context
-initializer. That means low-level `run(app)` flows can still resolve ambient
-`ctx` on first use, but `startApp()` remains the preferred first-app entrypoint
-because it makes host ownership explicit in the call site.
+Importing `@flyingrobots/bijou-node` does not register ambient context. Prefer
+`startApp()` for the first-app path, or call `initDefaultContext()` explicitly
+when ambient `ctx` resolution is required.
 
 ## Bootstrap Failures
 

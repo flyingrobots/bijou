@@ -36,6 +36,10 @@ export type ScriptStep<M = never> =
     msg: M;
     /** Milliseconds to wait before sending this step. Default: 0. */
     delay?: number;
+  }
+  | {
+    /** Advance the clock (or sleep) for the given duration without emitting an event. */
+    waitMs: number;
   };
 
 /** Script step variant carrying a mouse message. */
@@ -69,6 +73,12 @@ export interface RunScriptOptions extends RunOptions {
   onFrame?: (frame: Surface, index: number) => void;
   /** Pulse frequency used to drive animation commands, or false to disable. */
   pulseFps?: number | false;
+  /**
+   * Whether to wait for all pending timer/sleep commands to drain after each
+   * step (default `true`). Set to `false` when driving a fake `MockClock` with
+   * `{ waitMs }` steps so long-lived timers do not block `bus.drain()`.
+   */
+  drainTimers?: boolean;
 }
 
 /** Result returned after all scripted steps have been processed. */

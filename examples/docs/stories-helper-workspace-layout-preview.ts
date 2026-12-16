@@ -26,9 +26,10 @@ export function workspaceLayoutPreview(input: {
 
   const panelWidth = Math.max(48, Math.min(width, 64));
   const paneSize = (paneWidth: number, paneHeight: number): string => `${String(paneWidth)}x${String(paneHeight)}`;
-  const body = mode === 'split'
+  const body = input.mode === 'split'
     ? splitPaneSurface(createSplitPaneState({ ratio: 0.36, focused: 'b' }), {
         direction: 'row',
+        ctx,
         width: panelWidth - 2,
         height: 10,
         minA: 16,
@@ -43,6 +44,7 @@ export function workspaceLayoutPreview(input: {
         }),
       })
     : gridSurface({
+        ctx,
         width: panelWidth - 2,
         height: 10,
         columns: [18, '1fr'],

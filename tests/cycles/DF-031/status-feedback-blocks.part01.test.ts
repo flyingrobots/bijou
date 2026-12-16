@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   commandPrefix,
@@ -15,6 +16,8 @@ import {
   storyPrefix,
   validateBlockMetadata,
 } from './status-feedback-blocks.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-031 to DF-038 status and feedback Blocks', () => {
   it('publishes the status and feedback block slice through the standard catalog', () => {

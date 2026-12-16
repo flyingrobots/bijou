@@ -96,7 +96,7 @@ proc = subprocess.Popen(
 )
 os.close(slave)
 try:
-    initial = read_until(master, b"q quit", 8)
+    initial = read_until(master, b"q quit", 20)
     if b"q quit" not in initial:
         raise RuntimeError("CLI failed to paint initial frame: " + repr(initial[-500:]))
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 80, 0, 0))

@@ -1,0 +1,12 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "27DEDB58-076F-4D76-A7E8-EE0C311D14A7",
+  "agent": "codex",
+  "task": "Launch the Mermaid showcase with the dark-on-light pie preview",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": ["packages/bijou-mermaid/examples/showcase.ts", ".graft/receipts/mermaid-dark-on-light-preview.json"],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "A PTY launch of npm run mermaid:app -- --dark-colors-on-light emitted the light background, all four dark chart foregrounds, and Braille glyphs. Workspace lint and five focused Mermaid tests passed."
+}

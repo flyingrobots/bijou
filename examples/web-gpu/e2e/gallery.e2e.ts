@@ -16,9 +16,9 @@ test('the gallery lists every registered demo, opens DOGFOOD at its URL, returns
   const errors = collectErrors(page);
   await openGallery(page, 'backend=canvas2d');
   await expectGalleryOnly(page);
-  // DOGFOOD and the soak bench, then the fun demos' cards, however many the catalog holds.
-  await expect(page.locator('[data-gallery-demo]:not([data-gallery-demo^="fun-"])')).toHaveCount(2);
-  expect((await page.locator('[data-gallery-demo]').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-gallery-demo')))).slice(0, 2)).toEqual(['dogfood', 'soak']);
+  // DOGFOOD, the soak bench and Four Modes, then the fun demos' cards, however many the catalog holds.
+  await expect(page.locator('[data-gallery-demo]:not([data-gallery-demo^="fun-"])')).toHaveCount(3);
+  expect((await page.locator('[data-gallery-demo]').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-gallery-demo')))).slice(0, 3)).toEqual(['dogfood', 'soak', 'four-modes']);
   await expect(page.locator('[data-gallery-demo^="fun-"]').first()).toBeVisible();
   await expect(demo(page, 'dogfood')).toContainText('DOGFOOD');
   await demo(page, 'dogfood').click();

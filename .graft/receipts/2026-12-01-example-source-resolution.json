@@ -1,0 +1,17 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "C5175A04-EB4C-4215-9F07-A6ADBD79413C",
+  "agent": "codex",
+  "task": "Fix terminal example launches with absent or stale workspace builds",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "tsconfig.json",
+    "README.md",
+    "docs/CHANGELOG.md",
+    ".graft/receipts/2026-12-01-example-source-resolution.json"
+  ],
+  "tripwires": ["Graft tools unavailable"],
+  "metricsScope": "Graft metrics only. Bounded shell searches and excerpts supplied repository context.",
+  "validation": "On Node 26.13.1, BlockLab failed with the missing ReplayOutboxError export against stale dist and with ERR_MODULE_NOT_FOUND in a source-only checkout. After the configuration change, BlockLab started in both cases. DOGFOOD started and exited cleanly in a TTY in the source-only checkout. Storybook, the index aliases, Hello, Counter, Components, and App Frame also ran there. The focused local lane passed 15 tests with one skip."
+}

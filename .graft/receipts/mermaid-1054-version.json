@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "Align the private Mermaid workspace with the release train",
+  "bytesConsumed": 2792,
+  "filesRead": [
+    "package-lock.json",
+    "packages/bijou-mermaid/package.json"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/package.json",
+    "package-lock.json",
+    ".graft/receipts/mermaid-1054-version.json"
+  ],
+  "tripwires": [
+    "Lockfile projection refused; npm updated its workspace entry."
+  ],
+  "validation": "The metadata CLI reproduced the version mismatch, then reported 8.0.0. Thirteen focused release tests passed."
+}

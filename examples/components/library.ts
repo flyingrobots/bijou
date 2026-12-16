@@ -58,7 +58,9 @@ export function createLibraryApp(baseCtx: BijouContext, start: LibraryStart = {}
     // From the title, forward keys start the deck; nothing comes before the title.
     if (model.stage === 'title') return forward ? show(model, stepTarget(model, 1)) : model;
     // On a family slide, forward keys leave the slide (into its first component); back goes to the previous family.
+    // Only interactive mode waits for the dissolve out; any other mode moves on at once.
     if (model.stage === 'intro' && model.introExitAt === undefined && forward && msg.type !== 'library-family') {
+      if (ctx.mode !== 'interactive') return { ...model, stage: 'component' };
       return { ...model, introExitAt: Math.max(model.time, model.introAt + INTRO_IN) };
     }
     switch (msg.type) {
@@ -69,7 +71,9 @@ export function createLibraryApp(baseCtx: BijouContext, start: LibraryStart = {}
       case 'library-variant': {
         const n = COMPONENT_STORIES[model.index]?.variants.length ?? 1;
         if (n < 2) return model;
-        return { ...model, variantIndex: wrap(model.variantIndex + msg.delta, n), slide: { from: model.variantIndex, at: model.time, dir: msg.delta > 0 ? 1 : -1 } };
+        // Only interactive mode slides between variants.
+        const slide = ctx.mode === 'interactive' ? { from: model.variantIndex, at: model.time, dir: msg.delta > 0 ? 1 as const : -1 as const } : undefined;
+        return { ...model, variantIndex: wrap(model.variantIndex + msg.delta, n), slide };
       }
       case 'library-scroll': return { ...model, scroll: Math.max(0, Math.min(maxScroll, model.scroll + msg.delta)) };
       case 'library-mode': return { ...model, modeIndex: msg.index };

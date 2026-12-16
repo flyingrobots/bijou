@@ -43,5 +43,27 @@ export function funGalleryDemos(entries: readonly CatalogEntry[] = catalog): Gal
   }));
 }
 
+/**
+ * Any showcase app in all four output modes at once, a 2×2 grid driven by the same keys. `?of=<app id>` picks
+ * the first app (the counter otherwise); F8 and Shift+F8 step through the rest. The app list is read on demand:
+ * `apps.ts` lists this demo, so a static import would be a cycle.
+ */
+export const FOUR_MODES_DEMO: GalleryDemo = {
+  id: 'four-modes',
+  title: 'Four Modes',
+  description: 'Any showcase app in all four output modes at once: interactive, static, pipe and accessible.',
+  async load() {
+    const [{ SHOWCASE_APPS }, { createFourModesApp }] = await Promise.all([import('../apps.js'), import('../four-modes/four-modes-app.js')]);
+    const targets = SHOWCASE_APPS.filter((app) => app.id !== 'four-modes');
+    const wanted = new URLSearchParams(window.location.search).get('of');
+    const found = targets.findIndex((app) => app.id === wanted);
+    const start = found === -1 ? Math.max(0, targets.findIndex((app) => app.id === 'counter')) : found;
+    const target = targets[start];
+    if (target === undefined) throw new Error('BIJOU_WEB_GPU_NO_APPS: the showcase lists no app to show in four modes');
+    const first = await target.load();
+    return { build: (ctx) => createFourModesApp(ctx, targets, start, first) };
+  },
+};
+
 /** Every demo the gallery lists, in the order it lists them. */
-export const GALLERY_DEMOS: readonly GalleryDemo[] = [DOGFOOD_DEMO, SOAK_DEMO, ...funGalleryDemos()];
+export const GALLERY_DEMOS: readonly GalleryDemo[] = [DOGFOOD_DEMO, SOAK_DEMO, FOUR_MODES_DEMO, ...funGalleryDemos()];

@@ -1,0 +1,22 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Improve weight separation and legibility of small Braille font specimens",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/controls.ts",
+    "examples/font-showcase/specimen.ts",
+    "packages/bijou-tui/src/raster-font.ts",
+    "packages/bijou-tui/src/raster-text-coverage.ts",
+    "packages/bijou-tui/src/raster-text.test.ts",
+    "packages/bijou-tui/src/raster-text.ts",
+    "tests/font-showcase.test.ts",
+    ".graft/receipts/font-small-specimen-weights.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "Workspace lint and 41 focused tests passed. Agrave Pro 100, 400 and 700 had distinct file hashes and rendered 583, 698 and 849 Braille dots at 28 px for the same specimen."
+}

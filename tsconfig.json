@@ -1,4 +1,22 @@
 {
+  "compilerOptions": {
+    "paths": {
+      "@flyingrobots/bijou": ["./packages/bijou/src/index.ts"],
+      "@flyingrobots/bijou/adapters/test": ["./packages/bijou/src/adapters/test/index.ts"],
+      "@flyingrobots/bijou/perf": ["./packages/bijou/src/core/render/packed-cell.ts"],
+      "@flyingrobots/bijou/viz": ["./packages/bijou/src/core/viz/index.ts"],
+      "@flyingrobots/bijou-i18n": ["./packages/bijou-i18n/src/index.ts"],
+      "@flyingrobots/bijou-i18n-tools": ["./packages/bijou-i18n-tools/src/index.ts"],
+      "@flyingrobots/bijou-i18n-tools-node": ["./packages/bijou-i18n-tools-node/src/index.ts"],
+      "@flyingrobots/bijou-i18n-tools-xlsx": ["./packages/bijou-i18n-tools-xlsx/src/index.ts"],
+      "@flyingrobots/bijou-node": ["./packages/bijou-node/src/index.ts"],
+      "@flyingrobots/bijou-terminal-host": ["./packages/bijou-terminal-host/src/index.ts"],
+      "@flyingrobots/bijou-bun": ["./packages/bijou-bun/src/index.ts"],
+      "@flyingrobots/bijou-tui": ["./packages/bijou-tui/src/index.ts"],
+      "@flyingrobots/bijou-tui-app": ["./packages/bijou-tui-app/src/index.ts"],
+      "@flyingrobots/bijou-web": ["./packages/bijou-web/src/index.ts"]
+    }
+  },
   "files": [],
   "references": [
     { "path": "./packages/bijou" },
@@ -6,11 +24,14 @@
     { "path": "./packages/bijou-i18n-tools" },
     { "path": "./packages/bijou-i18n-tools-node" },
     { "path": "./packages/bijou-i18n-tools-xlsx" },
+    { "path": "./packages/bijou-terminal-host" },
     { "path": "./packages/bijou-node" },
+    { "path": "./packages/bijou-bun" },
     { "path": "./packages/bijou-tui" },
     { "path": "./packages/bijou-tui-app" },
     { "path": "./packages/bijou-web" },
     { "path": "./packages/create-bijou-tui-app" },
-    { "path": "./packages/bijou-mcp" }
+    { "path": "./packages/bijou-mcp" },
+    { "path": "./packages/bijou-mermaid" }
   ]
 }

@@ -22,7 +22,7 @@ describe('run', () => {
     _resetDefaultContextForTesting();
 
     await expect(run(counterApp())).rejects.toThrow(
-      'Import @flyingrobots/bijou-node to register Node auto-init, call startApp(app), or call setDefaultContext() explicitly.',
+      'Call startApp(app), initDefaultContext(), or setDefaultContext() explicitly.',
     );
     await expect(run(counterApp())).rejects.toThrow(
       'https://github.com/flyingrobots/bijou/tree/main/packages/bijou-node/GUIDE.md#basic-setup',

@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   appShellBlock,
   describe,
@@ -9,6 +10,8 @@ import {
   renderSlotsFor,
   standardBlocks,
 } from './rendered-standard-block-proof.test-support.js';
+
+useDefaultTestContext();
 
 describe('DX-031E rendered standard block proof', () => {
   it('renders the shipped standard blocks as live outputs instead of placeholders', () => {

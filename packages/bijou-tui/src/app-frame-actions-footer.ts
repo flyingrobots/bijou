@@ -4,7 +4,9 @@ import type {
   InternalFrameModel,
 } from './app-frame-types.js';
 import { wrapFrameMsg } from './app-frame-types.js';
+import type { BijouContext } from '@flyingrobots/bijou';
 import type { Cmd } from './types.js';
+import { framePlaysTransitions } from './app-frame-motion.js';
 import { animate } from './animate.js';
 import { EASINGS } from './spring.js';
 
@@ -20,6 +22,7 @@ type FooterTransitionCompleteAction = Extract<
 
 export function toggleFooter<PageModel, Msg>(
   model: InternalFrameModel<PageModel, Msg>,
+  ctx?: BijouContext,
 ): [InternalFrameModel<PageModel, Msg>, Cmd<FramedAppMsg<Msg>>[]] {
   const currentVisible = model.footerVisible ?? true;
   const visible = !currentVisible;
@@ -30,6 +33,10 @@ export function toggleFooter<PageModel, Msg>(
     Math.min(1, model.footerTranslateY ?? defaultTranslateY),
   );
   const to = visible ? 0 : 1;
+  // Outside interactive mode the footer takes its final position at once.
+  if (!framePlaysTransitions(ctx)) {
+    return [{ ...model, footerVisible: visible, footerAnimationGeneration: generation, footerTranslateY: to }, []];
+  }
   const ease = visible ? EASINGS.easeIn : EASINGS.easeOut;
   return [{
     ...model,

@@ -1,5 +1,8 @@
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockChoicePreviewSlots(
   blockName: string,
@@ -15,7 +18,7 @@ export function standardBlockChoicePreviewSlots(
           dogfoodText(localization, 'blocks.preview.singleChoice.option.accessible', 'accessible'),
         ],
         selected: dogfoodText(localization, 'blocks.preview.singleChoice.selected', 'pipe'),
-        mode: dogfoodText(localization, 'blocks.preview.singleChoice.mode', 'radio'),
+        mode: standardBlockToken('radio'),
         validation: dogfoodText(localization, 'blocks.preview.singleChoice.validation', 'available'),
       };
     case 'MultipleChoiceBlock':
@@ -45,12 +48,12 @@ export function standardBlockChoicePreviewSlots(
         current: dogfoodText(localization, 'blocks.preview.peerNavigation.current', 'Blocks'),
         next: dogfoodText(localization, 'blocks.preview.peerNavigation.next', 'Method'),
         route: dogfoodText(localization, 'blocks.preview.peerNavigation.route', 'docs/blocks'),
-        status: dogfoodText(localization, 'blocks.preview.peerNavigation.status', 'available'),
+        status: standardBlockToken('available'),
       };
     case 'ProgressiveDisclosureBlock':
       return {
         label: dogfoodText(localization, 'blocks.preview.progressiveDisclosure.label', 'Advanced options'),
-        state: dogfoodText(localization, 'blocks.preview.progressiveDisclosure.state', 'closed'),
+        state: standardBlockToken('closed'),
         hiddenCount: 6,
         summary: dogfoodText(localization, 'blocks.preview.progressiveDisclosure.summary', '6 options hidden'),
         details: [

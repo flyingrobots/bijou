@@ -41,22 +41,22 @@ describe('WF-129 path-gate DOGFOOD CI', () => {
     }
   });
 
-  it('gates DOGFOOD-heavy CI lanes on the classifier for PRs', () => {
+  it('runs DOGFOOD CI for relevant paths and all docs-only fast-lane PRs', () => {
     const ci = readRepoFile('.github/workflows/ci.yml');
 
     expect(ci).toMatch(/test:\n(?:[\s\S]*?)needs: changes/);
-    expect(ci).toContain("if: matrix.node-version == 22 && needs.changes.outputs.dogfood == 'true'");
+    expect(ci).toContain("if: matrix.node-version == 22 && (needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast')");
     expect(ci).toMatch(/name: DOGFOOD coverage gate[\s\S]*?needs\.changes\.outputs\.dogfood == 'true'/);
     expect(ci).toMatch(/name: DOGFOOD i18n policy gate[\s\S]*?needs\.changes\.outputs\.dogfood == 'true'/);
 
     expect(ci).toMatch(/smoke_dogfood:\n(?:[\s\S]*?)needs: changes/);
     expect(ci).toContain('name: Skip unrelated DOGFOOD smoke');
-    expect(ci).toContain("if: needs.changes.outputs.dogfood != 'true'");
+    expect(ci).toContain("if: needs.changes.outputs.dogfood != 'true' && needs.changes.outputs.lane != 'fast'");
     expect(ci).toContain(
-      "- uses: actions/checkout@v6\n        if: needs.changes.outputs.dogfood == 'true'",
+      "- uses: actions/checkout@v6\n        if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'",
     );
     expect(ci).toContain(
-      "- if: needs.changes.outputs.dogfood == 'true'\n        run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run ${{ matrix.lane.command }}'",
+      "- if: needs.changes.outputs.dogfood == 'true' || needs.changes.outputs.lane == 'fast'\n        run: node scripts/docker-seal/run.mjs --isolated-ci -- bash -lc 'npm run build && npm run ${{ matrix.lane.command }}'",
     );
   });
 

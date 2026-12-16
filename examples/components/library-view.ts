@@ -44,13 +44,13 @@ export function renderPreview(story: ComponentStory, variantIndex: number, model
   return storyPreviewSurface(variant.render({ width: w, ctx: previewCtx, state: variant.initialState, timeMs }));
 }
 
-/** Carousel: the current variant, sliding in over the previous one for SLIDE_SEC after Tab. */
+/** Carousel: the current variant, sliding in over the previous one for SLIDE_SEC after Tab; only interactive mode slides. */
 export function carousel(story: ComponentStory, model: LibraryModel, ctx: BijouContext, width: number, h: number): Surface {
   const w = Math.min(width - 8, MAX_WIDTH);
   const current = renderPreview(story, model.variantIndex, model, ctx, w, h);
   const t = model.slide === undefined ? 1 : Math.min(1, (model.time - model.slide.at) / SLIDE_SEC);
   const centre = (s: Surface): number => Math.floor((width - s.width) / 2);
-  if (model.slide === undefined || t >= 1) {
+  if (model.slide === undefined || t >= 1 || ctx.mode !== 'interactive') {
     const lane = createSurface(width, Math.max(current.height, 1));
     lane.blit(current, centre(current), 0);
     return lane;

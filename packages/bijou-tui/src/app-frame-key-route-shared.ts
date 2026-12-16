@@ -1,3 +1,4 @@
+import type { BijouContext } from '@flyingrobots/bijou';
 import type { KeyMsg } from './types.js';
 import { shouldUseShellQuitConfirm } from './shell-quit.js';
 import type {
@@ -12,12 +13,13 @@ import type {
 
 export function createFrameKeyRouteShared<Msg>(
   enableCommandPalette: boolean | undefined,
+  resolveCtx?: () => BijouContext | undefined,
 ): FrameKeyRouteShared<Msg> {
   const quit = (
     msg: KeyMsg,
     route: ObservedKeyRoute,
   ): FrameKeyCommands<Msg> => {
-    const next: FrameShellCommand<Msg> = shouldUseShellQuitConfirm()
+    const next: FrameShellCommand<Msg> = shouldUseShellQuitConfirm(resolveCtx?.())
       ? { type: 'open-quit-confirm' }
       : { type: 'quit' };
     return [{ type: 'observed-key', msg, route }, next];

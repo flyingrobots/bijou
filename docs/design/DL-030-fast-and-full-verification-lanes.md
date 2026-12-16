@@ -17,6 +17,9 @@ keywords:
 
 ## Linked Work
 
+- **Amended by DL-046** (flyingrobots/bijou#1019): a pull request whose every path
+  classifies `docs-only` merges on the fast lane, and the local pre-push rules
+  below are superseded by flyingrobots/bijou#956.
 - Decision card: [#608](https://github.com/flyingrobots/bijou/issues/608)
 - Parent container: [#376](https://github.com/flyingrobots/bijou/issues/376)
 - Dependents: path classifier [#610](https://github.com/flyingrobots/bijou/issues/610),
@@ -346,6 +349,21 @@ the only policy; changing either needs a design note.
   `fast` requires `bijou.verify.fast.v1` and `full` requires
   `bijou.verify.full.v1`. Export the mapping as `requiredPolicy(lane)`.
 - Out of scope: hooks, witness and workflows.
+
+**Amendment, 2026-11-29 (flyingrobots/bijou#610, PR #846).** The classifier as
+built differs from this contract in two recorded ways, both decided when it was
+written:
+
+- **More full rules, never fewer.** Beyond the table above, these classify full:
+  `scripts/docker-seal/**` (the sealed runner), `scripts/code-dojo-*` and
+  `scripts/code-size-gate*` (gate definitions), `schemas/**`, and nested
+  `**/package.json`, `**/package-lock.json` and `**/tsconfig*.json`
+  (toolchain). Each makes a path full that the table above would call fast or
+  unknown. No path this record calls full is fast.
+- **JSON Lines is the default output.** `verify:lane` prints one schema'd JSON
+  line (`schemas/bijou.verify-lane.event.v1.schema.json`); `--human` prints the
+  text form, which still ends with `lane=<fast|full> dogfood=<true|false>`.
+  `--json` is accepted and changes nothing.
 
 ### #611 Policy-aware witness and pre-push
 

@@ -273,6 +273,7 @@ Mirrored Components:
   symmetric glyphs, including ASCII `#`, `-`, `>` and `<`, are unchanged, so an
   ASCII fallback needs no mapping. `pipe` (`Progress: 45%`) and `accessible`
   (`45 percent complete.`) output are identical in both directions.
+- **Split panes and grids (`@flyingrobots/bijou-tui`)**: under `'rtl'` each `row` split puts pane A on the right with the `ltr` sizes, and each grid reads its columns from the right, in `createFramedApp()` layouts at every depth and in `splitPaneSurface()` and `gridSurface()` given a `ctx`; `column` splits, `Tab` order and saved ratios keep their logical meaning, and `inlineDirection: 'ltr'` keeps a physical order (see the bijou-tui README).
 
 Components that read the direction today:
 
@@ -336,3 +337,32 @@ const items = orderForDirection(crumbs, visual);
 
 ---
 Built with 💎 by [FLYING ROBOTS](https://github.com/flyingrobots)
+
+## Group measured intervals
+
+The 8.0.0-alpha.5 candidate exposes `@flyingrobots/bijou/gantt`.
+The root import stays independent of the parser.
+
+```ts
+import { renderGanttToSurface } from '@flyingrobots/bijou/gantt';
+
+const source = `gantt
+dateFormat YYYY-MM-DD HH:mm:ss
+Write :w, 2026-12-14 00:00:00, 40s
+Merge :milestone, m, 2026-12-14 00:01:00, 0s`;
+
+const chart = renderGanttToSurface(source, {
+  width: 80,
+  gantt: {
+    selected: 'm',
+    intervals: {
+      w: { lane: 'Policy', phase: 'Write' },
+      m: { lane: 'Policy', phase: 'Merge' },
+    },
+  },
+});
+console.log(chart.text);
+```
+
+_Listing 1. Use the same task IDs on resize. Read the selected cell from
+`chart.geometry?.get('m')`. Accessible mode returns a text summary without geometry._

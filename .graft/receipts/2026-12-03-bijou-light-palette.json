@@ -1,0 +1,16 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "8F7E1DDC-49A1-486A-940A-6066479EF71B",
+  "agent": "codex",
+  "task": "Refresh Bijou light colors and inspect the Mermaid pie chart",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "packages/bijou/src/core/theme/sapphire-preset.ts",
+    "docs/CHANGELOG.md",
+    ".graft/receipts/2026-12-03-bijou-light-palette.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Metrics cover Graft-mediated reads only. Source and policy were inspected with shell tools.",
+  "validation": "Theme Book WCAG AA audit passed. The Mermaid Browser Share pie was rendered before and after. Workspace lint and 79 focused local tests passed."
+}

@@ -28,6 +28,7 @@ export function _resetInitializedForTesting(): void {
 /**
  * Initialize and register the global default {@link BijouContext}.
  *
+ * Importing `@flyingrobots/bijou-node` does not perform this registration.
  * On the first call, creates a Node.js context via {@link createNodeContext}
  * and registers it with `setDefaultContext` for ambient `ctx` use.
  *

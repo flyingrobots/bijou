@@ -1,0 +1,44 @@
+import { LINETYPE } from '#pele/diagrams/sequence/types.js';
+
+const dottedSignals = new Set<number>([
+  LINETYPE.DOTTED, LINETYPE.DOTTED_CROSS, LINETYPE.DOTTED_OPEN, LINETYPE.DOTTED_POINT,
+  LINETYPE.BIDIRECTIONAL_DOTTED, LINETYPE.SOLID_TOP_DOTTED, LINETYPE.SOLID_BOTTOM_DOTTED,
+  LINETYPE.STICK_TOP_DOTTED, LINETYPE.STICK_BOTTOM_DOTTED, LINETYPE.SOLID_ARROW_TOP_REVERSE_DOTTED,
+  LINETYPE.SOLID_ARROW_BOTTOM_REVERSE_DOTTED, LINETYPE.STICK_ARROW_TOP_REVERSE_DOTTED,
+  LINETYPE.STICK_ARROW_BOTTOM_REVERSE_DOTTED,
+]);
+
+export function sequenceStroke(type = LINETYPE.SOLID): string {
+  return dottedSignals.has(type) ? '┄' : '─';
+}
+
+export function sequenceHeads(type = LINETYPE.SOLID, right: boolean): {start?: string; end?: string} {
+  const forward = right ? '▶' : '◀';
+  const back = right ? '◀' : '▶';
+  switch (type) {
+    case LINETYPE.SOLID_OPEN: case LINETYPE.DOTTED_OPEN: return {};
+    case LINETYPE.SOLID_CROSS: case LINETYPE.DOTTED_CROSS: return { end: '×' };
+    case LINETYPE.SOLID_POINT: case LINETYPE.DOTTED_POINT: return { end: right ? '▷' : '◁' };
+    case LINETYPE.BIDIRECTIONAL_DOTTED: case LINETYPE.BIDIRECTIONAL_SOLID: return { start: back, end: forward };
+    case LINETYPE.SOLID_TOP: case LINETYPE.SOLID_TOP_DOTTED:
+    case LINETYPE.STICK_TOP: case LINETYPE.STICK_TOP_DOTTED: return { end: right ? '⇀' : '↼' };
+    case LINETYPE.SOLID_BOTTOM: case LINETYPE.SOLID_BOTTOM_DOTTED:
+    case LINETYPE.STICK_BOTTOM: case LINETYPE.STICK_BOTTOM_DOTTED: return { end: right ? '⇁' : '↽' };
+    case LINETYPE.SOLID_ARROW_TOP_REVERSE: case LINETYPE.SOLID_ARROW_TOP_REVERSE_DOTTED:
+    case LINETYPE.STICK_ARROW_TOP_REVERSE: case LINETYPE.STICK_ARROW_TOP_REVERSE_DOTTED: return { start: right ? '↼' : '⇀' };
+    case LINETYPE.SOLID_ARROW_BOTTOM_REVERSE: case LINETYPE.SOLID_ARROW_BOTTOM_REVERSE_DOTTED:
+    case LINETYPE.STICK_ARROW_BOTTOM_REVERSE: case LINETYPE.STICK_ARROW_BOTTOM_REVERSE_DOTTED: return { start: right ? '↽' : '⇁' };
+    case LINETYPE.SOLID: case LINETYPE.DOTTED: return { end: forward };
+    case LINETYPE.CENTRAL_CONNECTION: return { end: forward };
+    case LINETYPE.CENTRAL_CONNECTION_REVERSE: return { start: back };
+    case LINETYPE.CENTRAL_CONNECTION_DUAL: return { start: back, end: forward };
+    case LINETYPE.NOTE: case LINETYPE.LOOP_START: case LINETYPE.LOOP_END:
+    case LINETYPE.ALT_START: case LINETYPE.ALT_ELSE: case LINETYPE.ALT_END:
+    case LINETYPE.OPT_START: case LINETYPE.OPT_END: case LINETYPE.ACTIVE_START:
+    case LINETYPE.ACTIVE_END: case LINETYPE.PAR_START: case LINETYPE.PAR_AND:
+    case LINETYPE.PAR_END: case LINETYPE.RECT_START: case LINETYPE.RECT_END:
+    case LINETYPE.AUTONUMBER: case LINETYPE.CRITICAL_START: case LINETYPE.CRITICAL_OPTION:
+    case LINETYPE.CRITICAL_END: case LINETYPE.BREAK_START: case LINETYPE.BREAK_END:
+    case LINETYPE.PAR_OVER_START: return {};
+  }
+}
