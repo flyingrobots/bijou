@@ -28,7 +28,7 @@ Every tool accepts `output`: `text` returns rendered content, `data` returns
 MCP `structuredContent`, and `both` returns both. Choose semantic data when a
 consumer needs values rather than terminal artwork.
 
-Bijou 8.0.0 includes the Mermaid tool. Before publication, build this checkout with `npm run build` and point your client at `packages/bijou-mcp/bin/bijou-mcp.js`. In Mermaid data mode, the server returns the source, rendering options, and dimensions.
+Bijou 8.0.0 includes the Mermaid tool. In Mermaid data mode, the server returns the source, rendering options, and dimensions.
 
 Pass Mermaid source to `bijou_mermaid` in `source`. The server detects the diagram kind from the header. Set `mode: "accessible"` for a text description of relationships or chart values. Use `terminalWidth` to choose 20 to 240 columns (default 80).
 

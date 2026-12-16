@@ -3,21 +3,21 @@ title: "Guía de migración v8.0.0"
 summary: "Guía de migración para la actualización a 8.0.0."
 ---
 
-# Migrar a Bijou 8.0.0-rc.1
+# Migrar a Bijou 8.0.0
 
-Esta es una versión candidata. Fija la versión exacta; no uses un rango con caret.
+Instala la misma versión de todos los paquetes de Bijou que usa tu aplicación.
 
 ```bash
-npm install @flyingrobots/bijou@8.0.0-rc.1 \
-            @flyingrobots/bijou-node@8.0.0-rc.1 \
-            @flyingrobots/bijou-tui@8.0.0-rc.1
+npm install @flyingrobots/bijou@8.0.0 \
+            @flyingrobots/bijou-node@8.0.0 \
+            @flyingrobots/bijou-tui@8.0.0
 ```
 
-Todos los paquetes del workspace se versionan a la vez, así que mezclar `8.0.0-rc.1` con
+Todos los paquetes del workspace se versionan a la vez, así que mezclar `8.0.0` con
 paquetes `7.2.0` no está soportado.
 
 Dos cambios incompatibles, ambos de
-[`DX-052`](../../design/DX-052-no-color-is-not-a-capability.md). Ninguno requiere
+[`DX-052`](../../../../../docs/book/chapters/05-developer-experience-design-records/0147-dx-052-no-color-is-not-a-capability.tex). Ninguno requiere
 cambios de código en la mayoría de aplicaciones; ambos cambian lo que tu aplicación *hace* en
 situaciones que quizá no hayas probado.
 
@@ -50,26 +50,30 @@ forma de un solo fotograma, y `shouldUseShellQuitConfirm()` empezaba a devolver
 La salida de color. `NO_COLOR` lo leen de forma independiente `createBijou()`,
 `createNodeContext()` e `isNoColor()`, y ninguno consulta el modo. Con
 `NO_COLOR` definido sigues obteniendo `theme.noColor === true`, `ink()` devolviendo
-`undefined` y `styled()` devolviendo texto sin estilo.
+`undefined` y el adaptador de estilos predeterminado de Node devuelve texto sin estilo
+con `styled()`. Un puerto de estilos personalizado para `createBijou()` debe
+respetar `NO_COLOR`.
 
-Para precisar el alcance: una sesión interactiva sí emite movimientos del cursor,
-actualizaciones de pantalla y posiblemente secuencias de pantalla alternativa; tiene que hacerlo o no
-sería una TUI. Lo que `NO_COLOR` suprime son **los escapes de color y estilo**, que es lo que
-pide.
+Una sesión interactiva sigue emitiendo movimientos del cursor, actualizaciones
+de pantalla y, en algunos casos, secuencias de pantalla alternativa. El
+adaptador predeterminado de Node suprime los escapes de color y estilo
+cuando se define `NO_COLOR`.
 
 ### Qué puede que tengas que hacer
 
 **Si dependías de `NO_COLOR` para obtener salida de un solo fotograma**, por ejemplo en un script o en un
 arnés que captura logs, ya no lo hace. Usa la opción que sea precisa:
 
+Si tu terminal no admite el posicionamiento del cursor, define `TERM` al iniciar la aplicación.
+
+```sh
+TERM=dumb node my-app.js
+```
+
+Redirige la salida estándar para capturarla. Sin un TTY, Bijou selecciona el
+modo `pipe`. Para elegir el modo en la aplicación, configúralo en el contexto.
+
 ```ts
-// The terminal genuinely cannot do cursor addressing:
-TERM=dumb
-
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
-
-// You want to force it from inside the app:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 
@@ -157,9 +161,8 @@ en deficiencias de visión del color —consulta
 incluidos no la cumplen actualmente
 ([#519](https://github.com/flyingrobots/bijou/issues/519)).
 
-## Enviar comentarios sobre la rc
+## Comunicar problemas de migración
 
-Esta candidata existe para averiguar qué rompen estos dos cambios en aplicaciones
-reales. Abre tus comentarios en
-[#518](https://github.com/flyingrobots/bijou/issues/518) o abre un issue nuevo con
-la etiqueta `lane:release`.
+Si detectas una regresión al actualizar, abre un issue con los pasos para reproducirla.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

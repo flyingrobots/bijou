@@ -3,11 +3,16 @@ title: "Novedades de v8.0.0"
 summary: "La historia detallada de la versión para la línea 8.0.0."
 ---
 
-# Novedades de Bijou 8.0.0-rc.1
+# Novedades de Bijou 8.0.0
 
-Una versión candidata, publicada para que los cambios incompatibles que se describen a continuación puedan validarse
-con aplicaciones reales antes de publicar `8.0.0`. Fija la versión exacta; el
-dist-tag es `next`, no `latest`.
+Bijou 8.0.0 es la versión estable de v8 y está disponible en npm con la etiqueta `latest`.
+
+## Renderizar diagramas Mermaid
+
+El servidor MCP publicado ofrece `bijou_mermaid`, que detecta 33 tipos de
+diagramas y los renderiza en Unicode o como texto accesible.
+`@flyingrobots/bijou/gantt` renderiza cronogramas agrupados sin conexión. Las
+aplicaciones Bun pueden usar el adaptador de terminal `@flyingrobots/bijou-bun`.
 
 ## Lo más destacado es una eliminación
 
@@ -28,7 +33,8 @@ pregunta que nadie le hizo.
 El color no se ve afectado: nunca estuvo acoplado al modo en la implementación,
 solo en el detector. `NO_COLOR` se lee de forma independiente en tres lugares, ninguno de
 los cuales consulta `ctx.mode`, así que con la variable definida sigues obteniendo `theme.noColor === true`
-y una salida sin estilos. Lo que ahora obtienes además es una TUI que funciona.
+y una salida sin estilos con el adaptador de estilos predeterminado de Node.
+Un puerto de estilos personalizado para `createBijou()` debe respetar `NO_COLOR`.
 
 La prueba de esto tiene una forma que merece la pena copiar. En lugar de afirmar qué modo
 produce `NO_COLOR`, la propiedad afirma que añadir `NO_COLOR` a *cualquier*
@@ -76,7 +82,7 @@ oscuro y de 0.064 en el claro, y que la escala de gravedad de `bijou-light` est�
 invertida en luminosidad. Si dependes de los presets incluidos para distinguir
 gravedades, lee ese issue.
 
-## También en esta candidata
+## Otros cambios en esta versión
 
 Todo lo que se ha acumulado en `main` desde `7.2.0`:
 
@@ -95,14 +101,10 @@ Todo lo que se ha acumulado en `main` desde `7.2.0`:
 - **Avance del ratchet de Code Dojo**: tramos A a E, además de los requisitos previos de
   DX-050, la deuda de localización de DOGFOOD y el trabajo de contratos de documentación.
 
-## Para qué sirve esta candidata
+## Actualizar a 8.0.0
 
-Dos cambios de comportamiento que son correctos en principio y no están probados en la práctica.
-Si `NO_COLOR` o un tema personalizado importan en tu aplicación, esta es la versión
-que debes probar antes de que exista `8.0.0`.
+Abre **Guía de migración v8.0.0** en la sección de versiones de DOGFOOD
+para ver qué comprobar con `NO_COLOR` y los temas personalizados. Las notas
+de la versión recogen todos los cambios.
 
-Lee la [guía de migración](./migration-guide.md) para conocer los puntos concretos que comprobar,
-y el [paquete de evidencias de la versión](./README.md), que indica explícitamente qué
-evidencias se reprodujeron para esta candidata y cuáles se heredaron, porque nueve de
-las once puertas de revisión de la normativa de publicación siguen sin revisar. Precisamente por eso esta es
-una rc y no una versión definitiva.
+`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`

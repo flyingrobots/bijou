@@ -2,21 +2,21 @@
 title: "Guide de migration v8.0.0"
 summary: "Conseils de migration pour la mise à niveau vers 8.0.0."
 ---
-# Migrer vers Bijou 8.0.0-rc.1
+# Migrer vers Bijou 8.0.0
 
-Il s'agit d'une version candidate. Épinglez la version exacte ; n'utilisez pas de plage avec accent circonflexe.
+Installez la même version pour tous les paquets Bijou utilisés par votre application.
 
 ```bash
-npm install @flyingrobots/bijou@8.0.0-rc.1 \
-            @flyingrobots/bijou-node@8.0.0-rc.1 \
-            @flyingrobots/bijou-tui@8.0.0-rc.1
+npm install @flyingrobots/bijou@8.0.0 \
+            @flyingrobots/bijou-node@8.0.0 \
+            @flyingrobots/bijou-tui@8.0.0
 ```
 
 Tous les packages de l'espace de travail sont versionnés de concert ; mélanger
-des packages `8.0.0-rc.1` et `7.2.0` n'est donc pas pris en charge.
+des packages `8.0.0` et `7.2.0` n'est donc pas pris en charge.
 
 Deux changements incompatibles, tous deux issus de
-[`DX-052`](../../design/DX-052-no-color-is-not-a-capability.md). Aucun des deux
+[`DX-052`](../../../../../docs/book/chapters/05-developer-experience-design-records/0147-dx-052-no-color-is-not-a-capability.tex). Aucun des deux
 n'exige de modification de code pour la plupart des applications ; tous deux
 changent ce que votre application *fait* dans des situations que vous n'avez
 peut-être pas testées.
@@ -51,13 +51,14 @@ chaque composant se dégradait vers sa forme à frame unique, et
 La sortie couleur. `NO_COLOR` est lu indépendamment par `createBijou()`,
 `createNodeContext()` et `isNoColor()`, dont aucun ne consulte le mode. Avec
 `NO_COLOR` défini, vous obtenez toujours `theme.noColor === true`, `ink()` qui
-renvoie `undefined` et `styled()` qui renvoie du texte sans style.
+renvoie `undefined` et l’adaptateur de styles Node par défaut renvoie du texte sans style avec
+`styled()`. Un port de styles personnalisé fourni à `createBijou()` doit gérer
+`NO_COLOR`.
 
-Pour être précis sur la portée : une session interactive émet bien des
-déplacements du curseur, des mises à jour de l'écran et éventuellement des
-séquences d'écran alternatif — elle le doit, sinon ce n'est pas une TUI. Ce que
-`NO_COLOR` supprime, ce sont **les séquences d'échappement de couleur et de
-style**, ce qui est exactement ce qu'il demande.
+Une session interactive émet toujours des déplacements du curseur, des mises
+à jour de l’écran et parfois des séquences d’écran alternatif. L’adaptateur
+Node par défaut supprime les séquences d’échappement de couleur et de style
+quand `NO_COLOR` est défini.
 
 ### Ce que vous devrez peut-être faire
 
@@ -65,14 +66,16 @@ style**, ce qui est exactement ce qu'il demande.
 exemple dans un script ou un harnais de capture de logs, ce n'est plus le cas.
 Utilisez l'option qui correspond à la réalité :
 
+Si le terminal ne permet pas de positionner le curseur, définissez `TERM` au lancement de l’application.
+
+```sh
+TERM=dumb node my-app.js
+```
+
+Redirigez la sortie standard pour la capturer. Sans TTY, Bijou sélectionne le
+mode `pipe`. Pour choisir le mode dans l’application, définissez-le sur le contexte.
+
 ```ts
-// The terminal genuinely cannot do cursor addressing:
-TERM=dumb
-
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
-
-// You want to force it from inside the app:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 
@@ -166,9 +169,8 @@ séparation perceptive en cas de déficience de la vision des couleurs — voir
 livrés ne la satisfont pas actuellement
 ([#519](https://github.com/flyingrobots/bijou/issues/519)).
 
-## Signaler vos retours sur la rc
+## Signaler un problème de migration
 
-Cette version candidate existe pour découvrir ce que ces deux changements cassent
-dans de vraies applications. Merci de signaler vos retours sur
-[#518](https://github.com/flyingrobots/bijou/issues/518) ou d'ouvrir un nouveau
-ticket avec le label `lane:release`.
+Si vous constatez une régression lors de la mise à niveau, ouvrez un ticket avec les étapes pour la reproduire.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

@@ -6,32 +6,9 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyi
 
 ## [Unreleased]
 
-## [8.0.0-alpha.5] - 2026-12-14
+## [8.0.0] - 2026-12-16
 
-The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.
-
-### Added
-
-- Import the offline Mermaid Gantt renderer from `@flyingrobots/bijou/gantt`.
-- The Node and Bun adapters share a terminal host. Bun applications can import `@flyingrobots/bijou-bun`.
-
-- The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
-- The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
-- `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
-- [Mermaid Gantt lanes](../packages/bijou-mermaid/GANTT.md) group intervals by task and expose selected cells, time labels and duration labels.
-
-### Changed
-
-- The release dry run covers every package in the publish matrix.
-- Scripted TUI runs preserve external mock clock ordering. ESLint ratchet failures include file and line locations.
-
-- The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
-- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
-- A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.
-
-## [8.0.0]
-
-Stable candidate for the thirteen lock-step packages listed above.
+The thirteen lock-step packages listed above are available on npm under `latest`.
 
 ### Added
 
@@ -1340,6 +1317,29 @@ The historical `8.0.0-rc.1` entry below is preserved.
   issues and milestones own roadmap and release scope; Linear execution
   migration is pending connection and workspace/team selection. Release
   readiness uses milestone items and release evidence without planning files.
+
+## [8.0.0-alpha.5] - 2026-12-14
+
+The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.
+
+### Added
+
+- Import the offline Mermaid Gantt renderer from `@flyingrobots/bijou/gantt`.
+- The Node and Bun adapters share a terminal host. Bun applications can import `@flyingrobots/bijou-bun`.
+
+- The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
+- The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
+- `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
+- [Mermaid Gantt lanes](../packages/bijou-mermaid/GANTT.md) group intervals by task and expose selected cells, time labels and duration labels.
+
+### Changed
+
+- The release dry run covers every package in the publish matrix.
+- Scripted TUI runs preserve external mock clock ordering. ESLint ratchet failures include file and line locations.
+
+- The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
+- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
+- A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.
 
 ## [8.0.0-rc.1] - 2026-08-21
 

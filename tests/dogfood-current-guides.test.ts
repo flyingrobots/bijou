@@ -70,11 +70,15 @@ describe('current DOGFOOD documentation', () => {
     }
   });
 
+  it('presents the v8 release guides as current documentation', () => {
+    expect(guideDocBody(guide('release-whats-new-8-0-0'))).toMatch(/^# What's New in Bijou 8\.0\.0\n/);
+    expect(guideDocBody(guide('release-migration-8-0-0'))).toMatch(/^# Migrating to Bijou 8\.0\.0\n/);
+  });
+
   it('labels frozen reader articles without altering their underlying source bodies', () => {
     for (const id of ['secondary-example-map', 'blocks-what-are-blocks',
       'philosophy-system-style-javascript', 'philosophy-architecture',
-      'philosophy-ux-doctrine', 'philosophy-invariants', 'philosophy-design-system',
-      'release-whats-new-8-0-0', 'release-migration-8-0-0']) {
+      'philosophy-ux-doctrine', 'philosophy-invariants', 'philosophy-design-system']) {
       const doc = guide(id);
       const shown = guideDocBody(doc);
       expect(shown).toContain('Historical reference');

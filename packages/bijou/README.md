@@ -340,7 +340,7 @@ Built with 💎 by [FLYING ROBOTS](https://github.com/flyingrobots)
 
 ## Group measured intervals
 
-The 8.0.0-alpha.5 candidate exposes `@flyingrobots/bijou/gantt`.
+Bijou 8.0.0 includes the `@flyingrobots/bijou/gantt` subpath.
 The root import stays independent of the parser.
 
 ```ts
