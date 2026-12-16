@@ -1,7 +1,9 @@
 import { statSync } from 'node:fs';
 import { readDocumentationFile as readFileSync } from './documentation-corpus.js';
 import { resolve } from 'node:path';
-import { readMilestoneTrackerItems } from './release-readiness-tracker.js';
+import { execFileSync } from 'node:child_process';
+import { readCurrentWorkspaceVersion } from './release-metadata.part02.js';
+import { verifyMilestone } from './milestone-evidence.js';
 import {
   type ReleaseReadinessDocsSnapshot,
   type ReleaseReadinessIO,
@@ -21,10 +23,10 @@ export function runReleaseReadiness(io: ReleaseReadinessIO = {}): number {
   const plan = buildReleaseReadinessPlan();
 
   if (io.milestone != null) {
+    if (!io.trackerItems) throw new Error('Missing milestone evidence');
     const report = buildReleaseReadinessReport({
       milestone: io.milestone,
-      trackerItems:
-        io.trackerItems ?? readMilestoneTrackerItems(io.milestone, cwd),
+      trackerItems: io.trackerItems,
       docs: io.docs ?? readReleaseReadinessDocs(cwd, io.milestone),
       plan,
     });
@@ -97,9 +99,27 @@ export function readReleaseReadinessDocs(
 }
 export function main(): void {
   try {
-    process.exitCode = runReleaseReadiness(
-      parseReleaseReadinessArgs(process.argv.slice(2)),
-    );
+    const args = process.argv.slice(2);
+    const payload = args.length ? args.pop() : undefined;
+    const { milestone } = parseReleaseReadinessArgs(args);
+    if (payload !== undefined && !milestone) throw new Error('Missing milestone or observation');
+    if (!milestone) {
+      process.exitCode = runReleaseReadiness();
+      return;
+    }
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const snapshot: unknown = JSON.parse(Buffer.from(payload ?? '', 'base64').toString('utf8'));
+    const docs = readReleaseReadinessDocs(process.cwd(), milestone);
+    if (!docs.releasePacketPath) throw new Error('Missing release packet');
+    const trackerItems = verifyMilestone(snapshot, milestone, revision, Date.now(), {
+      status: execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=normal'], { encoding: 'utf8' }),
+      omitted: execFileSync('git', ['ls-tree', '-rz', '--name-only', 'HEAD', '--', '.claude/'], { encoding: 'utf8' })
+        .split('\0').filter(Boolean),
+      packet: readFileSync(docs.releasePacketPath, 'utf8'),
+      version: readCurrentWorkspaceVersion(process.cwd()),
+    });
+    console.log('Sealed readiness', milestone, revision, trackerItems.length, 'tracker items');
+    process.exitCode = runReleaseReadiness({ milestone, trackerItems, docs });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     process.stderr.write(`release-readiness: ${message}\n`);

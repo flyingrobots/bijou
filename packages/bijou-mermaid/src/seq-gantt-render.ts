@@ -1,4 +1,5 @@
-import { clipToWidth, graphemeWidth, type Surface } from '@flyingrobots/bijou';
+import { renderLanes } from './gantt-lanes.js';
+import { clipToWidth, graphemeWidth } from '@flyingrobots/bijou';
 import { encodeEntities, preprocess } from '#pele/preprocess.js';
 import { GanttDb } from '#pele/diagrams/gantt/db.js';
 import { parseGantt } from '#pele/diagrams/gantt/parser.js';
@@ -10,18 +11,10 @@ import { SeqDb } from '#pele/diagrams/sequence/db.js';
 import { parseSequence } from '#pele/diagrams/sequence/parser.js';
 import { accessibleGantt, accessibleSequence } from './accessible-diagrams.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
 
-export interface LaneTerminalOptions extends BijouRenderOptions {
-  width?: number;
-}
-
-export interface LaneTerminalResult {
-  surface: Surface;
-  text: string;
-  width: number;
-  height: number;
-}
+import type { LaneTerminalOptions, LaneTerminalResult } from '@flyingrobots/bijou/gantt';
+export type { LaneTerminalOptions, LaneTerminalResult } from '@flyingrobots/bijou/gantt';
 
 export function renderSequenceToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
   const pre = preprocess(source);
@@ -93,6 +86,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   const db = new GanttDb();
   if (pre.title) db.title = pre.title;
   parseGantt(encodeEntities(pre.text) + '\n', db);
+  if (options.gantt) return renderLanes(db, options, options.gantt);
   if (options.ctx?.mode === 'accessible') return accessibleGantt(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 

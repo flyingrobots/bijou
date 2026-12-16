@@ -15,7 +15,7 @@ function packageScripts(): Record<string, unknown> {
 describe('the local unit-test lane', () => {
   it('compiles workspaces and bundles the MCP server before local Vitest starts', () => {
     const scripts = packageScripts();
-    expect(scripts['build']).toBe('tsc -b && npm run bundle --workspace=@flyingrobots/bijou-mcp');
+    expect(scripts['build']).toBe('tsc -b && node scripts/build-gantt.mjs && npm run bundle --workspace=@flyingrobots/bijou-mcp');
     expect(scripts['test:local']).toBe('npm run build && vitest run --config scripts/vitest-local.config.ts');
   });
 

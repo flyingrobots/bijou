@@ -68,3 +68,4 @@ export { resolveMermaidPalette, formatSurfaceForOptions, type BijouRenderOptions
 export { FlowDb } from '#pele/diagrams/flowchart/db.js';
 export { buildFlowGraph } from '#pele/diagrams/flowchart/graph.js';
 export { compoundLayout, cnode, direction, shiftLayout } from '#pele/layout/compound.js';
+export type { GanttLanes, GanttCell } from './gantt-lanes.js';
