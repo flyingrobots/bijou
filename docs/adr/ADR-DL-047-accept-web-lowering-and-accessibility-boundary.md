@@ -2,7 +2,7 @@
 title: 'ADR — Accept DL-047: Web Lowering and Accessibility Boundary'
 summary: Accepts the Editor's Edition of DL-047 to move browser-specific lowering, HTML/CSS emission, DOM realization, and web accessibility projection from @flyingrobots/bijou into @flyingrobots/bijou-web.
 type: decision
-status: proposed-for-ratification
+status: accepted
 visibility: public
 authors:
   - James Ross
@@ -19,9 +19,9 @@ related:
 
 # ADR — Accept DL-047: Web Lowering and Accessibility Boundary
 
-**Decision: APPROVE WITH ENHANCEMENTS — accept [DL-047](../design/DL-047-web-lowering-and-accessibility-boundary.md).**
+**Decision:** I accept [DL-047](../design/DL-047-web-lowering-and-accessibility-boundary.md) with its recorded enhancements.
 
-**Status:** Ready for maintainer ratification. On ratification, mark this ADR `accepted` under the repository's normal convention. This document records the recommended binding decision; it does not claim the maintainer has already ratified it or that the implementation has landed. No independent ADR sequence number is assigned without checking the repository's registry.
+**Status:** Accepted on December 16, 2026. The implementation remains subject to the migration and witness gates in DL-047.
 
 ## Context
 
@@ -115,7 +115,7 @@ These rules bind both the relocation PRs and any follow-up contract evolutions.
 
 Use the work-item order and acceptance gates in [DL-047](../design/DL-047-web-lowering-and-accessibility-boundary.md) §§6–7. The contribution and release inventory precede the cutover; pure comparison and inherited witnesses must remain viable; the ownership switch and affected workspace consumers move coherently; browser observations, package integrity, receipt compatibility, and sealed CI must pass at the accepted head. Proposed work items are not yet filed issue IDs.
 
-Public API removal must follow the actual governing release policy. If the next authorized breaking-release window is not available, defer that cutover rather than creating a core-to-web cycle. The decision is settled architecturally upon maintainer ratification; implementation is settled only upon verified G1–G9 evidence. New naming/schema and localization behavior remain separately scoped follow-ups, not implied by the approval.
+Public API removal must follow the actual governing release policy. If the next authorized breaking-release window is not available, defer that cutover rather than creating a core-to-web cycle. The accepted architecture governs the migration. Implementation requires verified G1–G9 evidence. New naming/schema and localization behavior remain separately scoped follow-ups, not implied by the approval.
 
 ## Consequences
 
@@ -153,4 +153,4 @@ This ADR is an editorial decision, not an implementation report. The supplied RF
 
 ### Colophon
 
-Written on 2026-12-06 by James Ross, ChatGPT (editorial decision), and Gemini 4 Hydrogen (Medium) (Markdown standards and diagramming pass). Formatted against `MARKDOWN.md` and `DOCUMENTATION_STANDARDS.md` and checked with `wide-md --check`. Human maintainer ratification is pending.
+Written on 2026-12-06 by James Ross, ChatGPT (editorial decision), and Gemini 4 Hydrogen (Medium) (Markdown standards and diagramming pass). Formatted against `MARKDOWN.md` and `DOCUMENTATION_STANDARDS.md` and checked with `wide-md --check`. James Ross ratified the decision on December 16, 2026.

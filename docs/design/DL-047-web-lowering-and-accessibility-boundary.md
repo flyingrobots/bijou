@@ -3,7 +3,7 @@ title: DL-047 Web Lowering and Accessibility Boundary
 subtitle: Portable semantics, one authoritative browser projection, and independently witnessed targets
 summary: Move browser-specific contracts, lowering, HTML and CSS emission, DOM realization, accessibility projection, and browser receipts into @flyingrobots/bijou-web without weakening the portable scene contract or existing witnesses.
 type: decision
-status: proposed
+status: accepted
 visibility: public
 authors:
   - James Ross
@@ -30,7 +30,7 @@ keywords:
 
 # DL-047 Web Lowering and Accessibility Boundary
 
-**Editor's Edition — proposed for acceptance by the [companion ADR](../adr/ADR-DL-047-accept-web-lowering-and-accessibility-boundary.md).**
+**Editor's Edition — accepted by the [companion ADR](../adr/ADR-DL-047-accept-web-lowering-and-accessibility-boundary.md).**
 
 ## Table of contents
 
@@ -537,4 +537,4 @@ Together, these sources ground both the package-boundary architecture and the br
 
 ### Colophon
 
-Original draft dated 2026-12-06; editorial revision dated 2026-12-06 by James Ross, ChatGPT (editorial revision), and Gemini 4 Hydrogen (Medium) (Markdown standards, captions, and Mermaid diagrams). Acknowledgments: this RFC traces directly to [PR #1079](https://github.com/flyingrobots/bijou/pull/1079) by Attila (`@attilayener` on GitHub), Bijou's first external contribution, which exposed the split browser-lowering boundary between core and web while fixing accessible naming for textbox and switch controls. Formatted against `MARKDOWN.md` and `DOCUMENTATION_STANDARDS.md` and checked with `wide-md --check`. The original draft's formatting-pass claim does not transfer to this revision, and human maintainer review is pending. The editor reviewed the supplied RFC and public PR summary and checked accessibility reference guidance; the repository source, current package API/release inventory, full CI, and local documentation tooling were not executed. The inventory and witness gates above deliberately require implementers to verify those facts.
+Original draft dated 2026-12-06; editorial revision dated 2026-12-06 by James Ross, ChatGPT (editorial revision), and Gemini 4 Hydrogen (Medium) (Markdown standards, captions, and Mermaid diagrams). Acknowledgments: this RFC traces directly to [PR #1079](https://github.com/flyingrobots/bijou/pull/1079) by Attila (`@attilayener` on GitHub), Bijou's first external contribution, which exposed the split browser-lowering boundary between core and web while fixing accessible naming for textbox and switch controls. Formatted against `MARKDOWN.md` and `DOCUMENTATION_STANDARDS.md` and checked with `wide-md --check`. The original draft's formatting-pass claim does not transfer to this revision. James Ross ratified the companion ADR on December 16, 2026. The editor reviewed the supplied RFC and public PR summary and checked accessibility reference guidance; the repository source, current package API/release inventory, full CI, and local documentation tooling were not executed. The inventory and witness gates above deliberately require implementers to verify those facts.
