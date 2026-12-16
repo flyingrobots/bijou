@@ -90,6 +90,21 @@ jobs:
             exit 1
           fi
 
+      - name: Replay stable product witnesses
+        if: inputs.milestone == 'v8.0.0'
+        run: >-
+          node scripts/docker-seal/run.mjs --isolated-ci --export release-product-witnesses.json -- bash -e -c
+          'node --import tsx scripts/release-product-witnesses.ts > /tmp/release-product-witnesses.json &&
+          cp /tmp/release-product-witnesses.json release-product-witnesses.json'
+
+      - name: Retain stable product witness receipt
+        if: inputs.milestone == 'v8.0.0'
+        uses: actions/upload-artifact@v7
+        with:
+          name: stable-product-witnesses
+          path: ${{ runner.temp }}/bijou-sealed-evidence/*/exports/release-product-witnesses.json
+          if-no-files-found: error
+
       - name: Build
         run: node scripts/docker-seal/run.mjs --isolated-ci -- npm run build
 
