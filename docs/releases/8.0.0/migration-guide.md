@@ -45,12 +45,12 @@ single-frame form, and `shouldUseShellQuitConfirm()` began returning
 Colour output. `NO_COLOR` is read independently by `createBijou()`,
 `createNodeContext()`, and `isNoColor()`, none of which consult the mode. With
 `NO_COLOR` set you still get `theme.noColor === true`, `ink()` returning
-`undefined`, and `styled()` returning unstyled text.
+`undefined`, and the default Node style adapter returning unstyled text from `styled()`.
+A custom style port supplied to `createBijou()` must handle `NO_COLOR` itself.
 
-To be precise about the scope: an interactive session does emit cursor movement,
-screen updates, and possibly alternate-screen sequences — it has to, or it is not
-a TUI. What `NO_COLOR` suppresses is **colour and style escapes**, which is what
-it asks for.
+An interactive session still emits cursor movement, screen updates, and
+possibly alternate-screen sequences. The default Node adapter suppresses
+colour and style escapes when `NO_COLOR` is set.
 
 ### What you may need to do
 

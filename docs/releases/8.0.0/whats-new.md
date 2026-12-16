@@ -28,7 +28,8 @@ question they did not ask.
 Colour is unaffected — it was never coupled to the mode in the implementation,
 only in the detector. `NO_COLOR` is read independently in three places, none of
 which consult `ctx.mode`, so with it set you still get `theme.noColor === true`
-and unstyled output. What you also get now is a working TUI.
+and unstyled output with the default Node style adapter. A custom style port supplied
+to `createBijou()` must handle `NO_COLOR` itself.
 
 The test for this is the shape worth stealing. Rather than assert which mode
 `NO_COLOR` produces, the property asserts that adding `NO_COLOR` to *any*

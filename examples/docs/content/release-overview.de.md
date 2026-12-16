@@ -28,4 +28,6 @@ package.json gelesen; die Release-Seiten zeigen die aktuelle Version.
 
 Was ist neu und der Migrationsleitfaden beschreiben die stabile Version 8.0.0.
 Das Lehrbuch und seine Anwendung auf Basis von 7.2.0 liegen im
-[Job-Monitor-Begleitdepot](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).
+Job-Monitor-Begleitdepot.
+
+`https://github.com/flyingrobots/bijou-job-monitor/tree/main/book`

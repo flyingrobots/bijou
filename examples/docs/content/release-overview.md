@@ -41,4 +41,6 @@ at startup — see the Release pages for the current version.
 
 What’s New and the migration guide describe the stable v8.0.0 release.
 The teaching book and its 7.2.0 application live in the
-[job-monitor companion repository](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).
+job-monitor companion repository.
+
+`https://github.com/flyingrobots/bijou-job-monitor/tree/main/book`

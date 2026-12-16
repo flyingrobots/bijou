@@ -27,4 +27,6 @@ páginas Release muestran la versión actual.
 
 Novedades y la guía de migración describen la versión estable 8.0.0.
 El libro didáctico y su aplicación 7.2.0 están en el
-[repositorio del job monitor](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).
+repositorio del job monitor.
+
+`https://github.com/flyingrobots/bijou-job-monitor/tree/main/book`

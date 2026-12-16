@@ -33,8 +33,8 @@ gestellt haben.
 Farbe ist nicht betroffen – sie war in der Implementierung nie an den Modus gekoppelt,
 nur im Detektor. `NO_COLOR` wird an drei Stellen unabhängig gelesen, von denen keine
 `ctx.mode` befragt; ist die Variable gesetzt, bekommst du also weiterhin
-`theme.noColor === true` und ungestylte Ausgabe. Was du jetzt zusätzlich bekommst, ist
-eine funktionierende TUI.
+`theme.noColor === true` und mit dem Node-Standardadapter ungestylte Ausgabe. Ein eigener Style-Port
+für `createBijou()` muss `NO_COLOR` selbst berücksichtigen.
 
 Der Test dafür hat eine Form, die es wert ist, kopiert zu werden. Statt festzustellen,
 welchen Modus `NO_COLOR` erzeugt, prüft die Eigenschaft, dass das Hinzufügen von

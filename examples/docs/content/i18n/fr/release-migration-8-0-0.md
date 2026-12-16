@@ -51,13 +51,14 @@ chaque composant se dégradait vers sa forme à frame unique, et
 La sortie couleur. `NO_COLOR` est lu indépendamment par `createBijou()`,
 `createNodeContext()` et `isNoColor()`, dont aucun ne consulte le mode. Avec
 `NO_COLOR` défini, vous obtenez toujours `theme.noColor === true`, `ink()` qui
-renvoie `undefined` et `styled()` qui renvoie du texte sans style.
+renvoie `undefined` et l’adaptateur de styles Node par défaut renvoie du texte sans style avec
+`styled()`. Un port de styles personnalisé fourni à `createBijou()` doit gérer
+`NO_COLOR`.
 
-Pour être précis sur la portée : une session interactive émet bien des
-déplacements du curseur, des mises à jour de l'écran et éventuellement des
-séquences d'écran alternatif — elle le doit, sinon ce n'est pas une TUI. Ce que
-`NO_COLOR` supprime, ce sont **les séquences d'échappement de couleur et de
-style**, ce qui est exactement ce qu'il demande.
+Une session interactive émet toujours des déplacements du curseur, des mises
+à jour de l’écran et parfois des séquences d’écran alternatif. L’adaptateur
+Node par défaut supprime les séquences d’échappement de couleur et de style
+quand `NO_COLOR` est défini.
 
 ### Ce que vous devrez peut-être faire
 

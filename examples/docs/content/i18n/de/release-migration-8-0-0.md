@@ -49,12 +49,13 @@ Einzelbild-Form herabgestuft, und `shouldUseShellQuitConfirm()` lieferte plötzl
 Die Farbausgabe. `NO_COLOR` wird unabhängig davon von `createBijou()`,
 `createNodeContext()` und `isNoColor()` gelesen, von denen keine den Modus abfragt. Mit
 gesetztem `NO_COLOR` erhältst du weiterhin `theme.noColor === true`, `ink()` liefert
-`undefined`, und `styled()` liefert ungestylten Text.
+`undefined`, und der Node-Standardadapter liefert mit `styled()` ungestylten Text.
+Ein eigener Style-Port für `createBijou()` muss `NO_COLOR` selbst berücksichtigen.
 
-Um den Geltungsbereich genau zu fassen: Eine interaktive Sitzung gibt sehr wohl Cursorbewegungen,
-Bildschirmaktualisierungen und eventuell Alternate-Screen-Sequenzen aus – das muss sie, sonst ist sie
-keine TUI. Was `NO_COLOR` unterdrückt, sind **Farb- und Stil-Escapes**, und genau das
-verlangt es.
+Eine interaktive Sitzung gibt weiterhin Cursorbewegungen,
+Bildschirmaktualisierungen und gegebenenfalls Alternate-Screen-Sequenzen aus.
+Der Node-Standardadapter unterdrückt Farb- und Stil-Escapes bei gesetztem
+`NO_COLOR`.
 
 ### Was du eventuell tun musst
 

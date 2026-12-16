@@ -50,12 +50,14 @@ forma de un solo fotograma, y `shouldUseShellQuitConfirm()` empezaba a devolver
 La salida de color. `NO_COLOR` lo leen de forma independiente `createBijou()`,
 `createNodeContext()` e `isNoColor()`, y ninguno consulta el modo. Con
 `NO_COLOR` definido sigues obteniendo `theme.noColor === true`, `ink()` devolviendo
-`undefined` y `styled()` devolviendo texto sin estilo.
+`undefined` y el adaptador de estilos predeterminado de Node devuelve texto sin estilo
+con `styled()`. Un puerto de estilos personalizado para `createBijou()` debe
+respetar `NO_COLOR`.
 
-Para precisar el alcance: una sesión interactiva sí emite movimientos del cursor,
-actualizaciones de pantalla y posiblemente secuencias de pantalla alternativa; tiene que hacerlo o no
-sería una TUI. Lo que `NO_COLOR` suprime son **los escapes de color y estilo**, que es lo que
-pide.
+Una sesión interactiva sigue emitiendo movimientos del cursor, actualizaciones
+de pantalla y, en algunos casos, secuencias de pantalla alternativa. El
+adaptador predeterminado de Node suprime los escapes de color y estilo
+cuando se define `NO_COLOR`.
 
 ### Qué puede que tengas que hacer
 
