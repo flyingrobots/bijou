@@ -173,11 +173,13 @@ step by step.
 In the quit confirmation, `y` or `enter` quits, and `n`, `escape` or `q`
 stays. While help is open, the arrow keys also scroll it.
 
-Terminal input reaches the shell through `parseKey()`, which does not decode
-modified arrow keys and reads the bytes that terminals send for `ctrl+m` and
-`ctrl+,` as `enter` and `,`. In a terminal, use `F2` for settings. The
-`ctrl+m`, `ctrl+,` and `ctrl+shift+arrow` bindings fire only when a host emits
-the `KeyMsg` itself.
+On terminals that send xterm-style modified arrow sequences, use
+`ctrl+shift+arrow` to move the focused pane. Bijou decodes the modifiers from
+sequences such as `ESC [1;6D` for Ctrl+Shift+Left.
+
+When a terminal sends carriage return for `ctrl+m` or a plain comma for
+`ctrl+,`, Bijou receives Enter or comma. A host that supplies those modifiers
+in a `KeyMsg` can invoke either binding. Use `F2` for settings in a terminal.
 
 ### Key routing
 
