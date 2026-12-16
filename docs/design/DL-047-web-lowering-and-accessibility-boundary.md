@@ -366,7 +366,7 @@ _Figure 6.1. Migration dependency graph. A through E complete the boundary move;
 
 | Work item | Outcome | Prerequisites |
 | --- | --- | --- |
-| A. Contributor fix | PR #1079 passes the normal gates and lands with attribution | None |
+| A. Contributor fix | PR #1079 passes the normal gates and lands with attribution, or a credited maintainer-approved equivalent satisfies G1 | None |
 | B. Boundary and compatibility inventory | Pinned map of callers, exports, dependencies, profiles, artifacts, receipts, test baselines, and release requirements | May start independently; refresh after A |
 | C. Witness and comparison preparation | Existing witnesses preserved and portable comparison separable from orchestration | A, B |
 | D. Atomic ownership cutover | Web owns browser code and shared projection authority; internal consumers and package edges migrate | C; approved release strategy from B |
@@ -381,7 +381,7 @@ A, B, C, D, and E constitute the migration. Do not turn F into an unbounded prer
 
 At the time of review, PR #1079 was open and reported targeted local tests rather than the sealed Docker gate. The original RFC records test-typecheck, lint ratchet, and BOM findings; refresh actual state rather than treating the historical list as current.
 
-The contributor MUST NOT be asked to perform the architectural relocation. Maintain normal acceptance requirements without special exemption. Maintainers SHOULD help with environment-specific checks or offer a narrow follow-up patch when appropriate and with contributor consent where required. Preserve the contributor's commits or normal attribution and carry their regression tests forward. If #1079 cannot land, record the blocker; do not mark A complete or erase its witness obligations.
+The contributor MUST NOT be asked to perform the architectural relocation. Maintain normal acceptance requirements without special exemption. Maintainers SHOULD help with environment-specific checks or offer a narrow follow-up patch when appropriate and with contributor consent where required. Preserve the contributor's commits or normal attribution and carry their regression tests forward. If #1079 cannot land, record the blocker. A remains open until a maintainer explicitly approves an equivalent resolution that credits the contributor and passes the named regression cases required by G1.
 
 ### 6.3 Public API and release policy
 
