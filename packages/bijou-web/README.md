@@ -8,7 +8,12 @@ I/O ports for a browser window or worker, composes them into a
 runtime dependencies, imports nothing from Node.js, and depends on
 `@flyingrobots/bijou` and `@flyingrobots/bijou-tui` only as peers.
 
-This package is a workspace package. It is not published to npm yet.
+Install the browser adapter and its peers from npm. Use matching versions of
+all Bijou packages in your app.
+
+```sh
+npm install @flyingrobots/bijou-web @flyingrobots/bijou @flyingrobots/bijou-tui
+```
 
 ## What it provides
 
