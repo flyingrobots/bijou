@@ -8,7 +8,11 @@ Chat UI with a message input line. Type to compose, `Enter` sends, `Backspace` d
 ## Run
 
 ```sh
-npx tsx examples/chat/main.ts
+node --import tsx --input-type=module -e '
+  import { initDefaultContext } from "@flyingrobots/bijou-node";
+  initDefaultContext();
+  await import("./examples/chat/main.ts");
+'
 ```
 
 ## Code
@@ -16,9 +20,10 @@ npx tsx examples/chat/main.ts
 ```typescript
 import { separator, kbd } from '@flyingrobots/bijou';
 import {
-  run, quit, isKeyMsg, isResizeMsg, type App,
+  quit, isKeyMsg, isResizeMsg, type App,
   flexSurface, viewportSurface, createScrollState, scrollToBottom,
 } from '@flyingrobots/bijou-tui';
+import { startApp } from '@flyingrobots/bijou-node';
 
 interface Message {
   sender: string;
@@ -102,7 +107,7 @@ const app: App<Model, Msg> = {
   },
 };
 
-void run(app);
+void startApp(app);
 ```
 
 [← Examples](../README.md)

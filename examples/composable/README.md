@@ -7,7 +7,11 @@ Tabbed dashboard combining many components
 ## Run
 
 ```sh
-npx tsx examples/composable/main.ts
+node --import tsx --input-type=module -e '
+  import { initDefaultContext } from "@flyingrobots/bijou-node";
+  initDefaultContext();
+  await import("./examples/composable/main.ts");
+'
 ```
 
 ## Code
@@ -18,9 +22,10 @@ import {
   tabs, table, tree, progressBar, timeline,
 } from '@flyingrobots/bijou';
 import {
-  run, quit, isKeyMsg, isResizeMsg, type App,
+  quit, isKeyMsg, isResizeMsg, type App,
   flexSurface, vstack,
 } from '@flyingrobots/bijou-tui';
+import { startApp } from '@flyingrobots/bijou-node';
 
 const TAB_ITEMS = [
   { label: 'Overview' },
@@ -136,7 +141,7 @@ const app: App<Model, Msg> = {
   },
 };
 
-void run(app);
+void startApp(app);
 ```
 
 [← Examples](../README.md)
