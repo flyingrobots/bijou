@@ -135,7 +135,7 @@ export const readerBlock = defineBlock({
 export const manifest = defineBlockPackage({
   packageName: '@example/blocks',
   version: '1.0.0',
-  bijouPeerRange: '^5.0.0',
+  bijouPeerRange: '^8.0.0',
   blocks: ['Reader'],
 });
 ```

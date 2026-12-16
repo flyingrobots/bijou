@@ -1,6 +1,10 @@
-# `parseMouse()`, `MouseMsg`
+# `isMouseMsg()`, `MouseMsg`
 
 Mouse event inspector for the keyboard-first pointer layer in `@flyingrobots/bijou-tui`.
+
+The example lists the last 10 mouse events with their action, button, coordinates,
+and `CTRL`, `ALT`, and `SHIFT` modifier badges, and shows the position of the last
+press in a box. Press `q` or `Ctrl+C` to quit.
 
 ## Run
 

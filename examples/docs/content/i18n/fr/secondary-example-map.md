@@ -9,7 +9,7 @@ Ce fichier n’est plus un registre géant de l’état de chaque exemple.
 C’est une carte de référence destinée aux mainteneurs et aux agents, et non un
 point d’entrée public de la documentation.
 
-DOGFOOD est la principale documentation vivante et surface de mise à l’épreuve. Dans la v4.4.0,
+DOGFOOD est la principale documentation vivante et interface de mise à l’épreuve. Dans la v4.4.0,
 31 exemples ont été retirés parce que DOGFOOD couvre désormais directement leurs familles
 de composants. Les exemples restants servent de références pour les jointures du runtime,
 de mise à l’épreuve du shell et de démonstrations d’API terminales que DOGFOOD
@@ -43,7 +43,7 @@ Ils gardent leurs noms historiques `v3-*`, mais restent les références les plu
 Conservez-les parce qu’ils prouvent un comportement au niveau du produit plutôt qu’un rendu terminal isolé :
 
 - `examples/docs`
-  - l’application de documentation vivante et la surface de mise à l’épreuve actuelle
+  - l’application de documentation vivante et l’interface de mise à l’épreuve actuelle
 - `examples/release-workbench`
   - shell canonique de salle de contrôle à vues multiples
 - `examples/notifications`

@@ -6,7 +6,7 @@ summary: "Comment s’articulent dans DOGFOOD les pages de doctrine, d’archite
 
 Bijou n’est pas seulement un catalogue de composants. Le dépôt adopte un parti
 pris de conception explicite sur la vérité du runtime, l’honnêteté du shell, la
-portabilité et le rôle de la documentation comme surface de mise à l’épreuve.
+portabilité et le rôle de la documentation comme interface de mise à l’épreuve.
 
 ## Thèmes centraux
 

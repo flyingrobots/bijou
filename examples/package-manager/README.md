@@ -4,6 +4,12 @@ Simulated `npm install` (resolve → download → link)
 
 ![demo](demo.gif)
 
+The example runs three timed phases: a spinner while resolving, per-package
+spinners and progress bars with a total progress bar while downloading, and a
+spinner while linking. It ends with a success alert and a `tree()` of the
+installed packages, then quits after two seconds. Press `q` or `Ctrl+C` to quit
+early.
+
 ## Run
 
 ```sh
@@ -14,10 +20,11 @@ npx tsx examples/package-manager/main.ts
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { spinnerFrame, progressBar, badge, alert, tree, separator } from '@flyingrobots/bijou';
-import { run, quit, tick, isKeyMsg, type App, vstack } from '@flyingrobots/bijou-tui';
+import { spinnerFrame, progressBar, alert, tree, separator, type Surface } from '@flyingrobots/bijou';
+import { run, quit, tick, isKeyMsg, type App } from '@flyingrobots/bijou-tui';
+import { badgeSurface, column, contentSurface, line, row, spacer } from '../_shared/example-surfaces.js';
 
-initDefaultContext();
+const ctx = initDefaultContext();
 
 type Phase = 'resolving' | 'downloading' | 'linking' | 'done';
 
@@ -92,44 +99,44 @@ const app: App<Model, Msg> = {
   },
 
   view: (model) => {
-    const lines: string[] = [''];
+    const rows: Surface[] = [spacer()];
 
     if (model.phase === 'resolving') {
-      lines.push(`  ${spinnerFrame(model.frame)} Resolving dependencies...`);
-      lines.push('');
-      return lines.join('\n');
+      rows.push(line(`  ${spinnerFrame(model.frame)} Resolving dependencies...`));
+      rows.push(spacer());
+      return column(rows);
     }
 
     if (model.phase === 'downloading') {
-      lines.push('  Downloading packages...');
-      lines.push('');
+      rows.push(line('  Downloading packages...'));
+      rows.push(spacer());
       for (const p of model.packages) {
         const name = `${p.name}@${p.version}`.padEnd(28);
         if (p.done) {
-          lines.push(`  ${badge('OK', { variant: 'success' })} ${name}`);
+          rows.push(row(['  ', badgeSurface('OK', 'success', ctx), ` ${name}`]));
         } else {
-          lines.push(`  ${spinnerFrame(model.frame, { label: '' })} ${name}`);
-          lines.push(`    ${progressBar(Math.round(p.progress), { width: 36, showPercent: true })}`);
+          rows.push(line(`  ${spinnerFrame(model.frame, { label: '' })} ${name}`));
+          rows.push(line(`    ${progressBar(Math.round(p.progress), { width: 36, showPercent: true })}`));
         }
       }
-      lines.push('');
+      rows.push(spacer());
       const total = model.packages.reduce((s, p) => s + p.progress, 0) / model.packages.length;
-      lines.push(separator({ label: 'total', width: 50 }));
-      lines.push(`  ${progressBar(Math.round(total), { width: 42, showPercent: true })}`);
-      lines.push('');
-      return lines.join('\n');
+      rows.push(contentSurface(separator({ label: 'total', width: 50 })));
+      rows.push(line(`  ${progressBar(Math.round(total), { width: 42, showPercent: true })}`));
+      rows.push(spacer());
+      return column(rows);
     }
 
     if (model.phase === 'linking') {
-      lines.push(`  ${spinnerFrame(model.frame)} Linking dependencies...`);
-      lines.push('');
-      return lines.join('\n');
+      rows.push(line(`  ${spinnerFrame(model.frame)} Linking dependencies...`));
+      rows.push(spacer());
+      return column(rows);
     }
 
     // Done
-    lines.push(alert('Packages installed successfully!', { variant: 'success' }));
-    lines.push('');
-    lines.push(tree([
+    rows.push(contentSurface(alert('Packages installed successfully!', { variant: 'success' })));
+    rows.push(spacer());
+    rows.push(contentSurface(tree([
       { label: 'node_modules', children: [
         { label: 'typescript@5.9.3' },
         { label: 'vitest@4.0.18' },
@@ -137,16 +144,16 @@ const app: App<Model, Msg> = {
         { label: 'chalk@5.6.2' },
         { label: 'tsx@4.19.0' },
       ]},
-    ]));
-    lines.push('');
-    lines.push(`  Added ${badge('5', { variant: 'primary' })} packages in 3.2s`);
-    lines.push('');
+    ])));
+    rows.push(spacer());
+    rows.push(row(['  Added ', badgeSurface('5', 'primary', ctx), ' packages in 3.2s']));
+    rows.push(spacer());
 
-    return lines.join('\n');
+    return column(rows);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

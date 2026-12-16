@@ -24,6 +24,66 @@ Die In-Memory-Lokalisierungslaufzeit für Bijou.
 
 Dieses Paket ist bewusst nur Laufzeit. Tabellen-Workflows, Erkennung veralteter Einträge, Pseudolokalisierung und Katalogkompilierung gehören in `@flyingrobots/bijou-i18n-tools`.
 
+## Kataloge und Abfrage
+
+Ein Katalog ist ein Namensraum mit einer Liste von Einträgen. Jeder Eintrag hat
+einen Schlüssel (`{ namespace, id }`), eine Art (`message`, `resource` oder
+`data`), eine Quell-Locale und einen Wert pro Locale. Ein Wert kann `ref(key)`
+sein, das auf einen anderen Eintrag verweist.
+
+```ts
+import { createI18nRuntime, ref, type I18nCatalog } from '@flyingrobots/bijou-i18n';
+
+const app: I18nCatalog = {
+  namespace: 'app',
+  entries: [
+    {
+      key: { namespace: 'app', id: 'greeting' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: 'Hello, {name}', fr: 'Bonjour, {name}' },
+    },
+    {
+      key: { namespace: 'app', id: 'title' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: ref({ namespace: 'app', id: 'greeting' }) },
+    },
+  ],
+};
+
+const runtime = createI18nRuntime({ locale: 'fr', direction: 'ltr', catalogs: [app] });
+
+runtime.t({ namespace: 'app', id: 'greeting' }, { name: 'Ada' }); // 'Bonjour, Ada'
+runtime.formatNumber(1234.5, runtime.locale);
+```
+
+- `t(key, values?)` gibt einen Nachrichten-String zurück. Platzhalter wie
+  `{name}` werden aus `values` ersetzt; ein Platzhalter ohne Wert bleibt so
+  stehen, wie er geschrieben ist. `t()` wirft, wenn der Schlüssel fehlt und
+  keine `missingMessage` gesetzt ist, wenn der Eintrag keine Nachricht ist oder
+  wenn der Wert kein String ist.
+- `resource(key)` gibt den eingefrorenen Wert eines `resource`- oder
+  `data`-Eintrags zurück, oder `undefined`, wenn der Schlüssel fehlt.
+- `localize(request)` gibt das strukturierte `LocalizedObject` zurück, das unter
+  [Lokalisierungs-Port](#lokalisierungs-port) beschrieben ist.
+- Ein Wert wird zuerst aus der aktiven Locale aufgelöst, dann aus der
+  Quell-Locale des Eintrags, dann aus `fallbackLocale` (Standard `en`) und
+  schließlich aus dem `fallbackValue` des Eintrags. Ein fehlendes oder
+  zyklisches `ref()`-Ziel wirft.
+- `loadCatalog()`, `loadCatalogs()` und `unloadCatalog(namespace)` ändern die
+  geladenen Kataloge zur Laufzeit. Einträge mit demselben Schlüssel in
+  Fallback-Katalogen, geladenen Katalogen und Loader-Katalogen führen ihre Werte
+  pro Locale zusammen; bei derselben Locale gewinnt die spätere Quelle.
+  Zusammengeführte Einträge müssen in Art und Quell-Locale übereinstimmen, sonst
+  wirft die Zusammenführung.
+- `setLocale(locale, direction?)` wechselt die Locale. Ohne Loader wirkt das
+  sofort; mit Loader lädt es zuerst die Kataloge der Locale, und eine ältere
+  Anfrage, die nach einer neueren fertig wird, wird verworfen.
+- `formatNumber`, `formatDate`, `formatTime` und `formatList` verwenden `Intl`
+  (`dateStyle: 'medium'`, `timeStyle: 'short'` und eine lange
+  Konjunktionsliste). Ersetze jede davon über die Option `formatter`.
+
 ## Loader-Nahtstelle
 
 Verwende `createI18nRuntime()` für vollständig vorab geladene Kataloge oder

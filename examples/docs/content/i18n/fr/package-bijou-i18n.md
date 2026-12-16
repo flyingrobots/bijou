@@ -24,6 +24,66 @@ Le runtime de localisation en mémoire de Bijou.
 
 Ce paquet est volontairement limité à l’exécution. Les flux de travail sur tableur, la détection d’obsolescence, la pseudo-localisation et la compilation des catalogues relèvent de `@flyingrobots/bijou-i18n-tools`.
 
+## Catalogues et recherche
+
+Un catalogue est un espace de noms et une liste d’entrées. Chaque entrée a une clé
+(`{ namespace, id }`), un type (`message`, `resource` ou `data`), une locale
+source et une valeur par locale. Une valeur peut être `ref(key)`, qui pointe vers
+une autre entrée.
+
+```ts
+import { createI18nRuntime, ref, type I18nCatalog } from '@flyingrobots/bijou-i18n';
+
+const app: I18nCatalog = {
+  namespace: 'app',
+  entries: [
+    {
+      key: { namespace: 'app', id: 'greeting' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: 'Hello, {name}', fr: 'Bonjour, {name}' },
+    },
+    {
+      key: { namespace: 'app', id: 'title' },
+      kind: 'message',
+      sourceLocale: 'en',
+      values: { en: ref({ namespace: 'app', id: 'greeting' }) },
+    },
+  ],
+};
+
+const runtime = createI18nRuntime({ locale: 'fr', direction: 'ltr', catalogs: [app] });
+
+runtime.t({ namespace: 'app', id: 'greeting' }, { name: 'Ada' }); // 'Bonjour, Ada'
+runtime.formatNumber(1234.5, runtime.locale);
+```
+
+- `t(key, values?)` renvoie une chaîne de message. Les espaces réservés `{name}`
+  sont remplacés à partir de `values` ; un espace réservé sans valeur reste tel
+  quel. `t()` lève une exception lorsque la clé est absente et qu’aucun
+  `missingMessage` n’est défini, lorsque l’entrée n’est pas un message, ou
+  lorsque la valeur n’est pas une chaîne.
+- `resource(key)` renvoie la valeur figée d’une entrée `resource` ou `data`, ou
+  `undefined` lorsque la clé est absente.
+- `localize(request)` renvoie le `LocalizedObject` structuré décrit dans
+  [Port de localisation](#port-de-localisation).
+- Une valeur se résout depuis la locale active, puis la locale source de
+  l’entrée, puis `fallbackLocale` (par défaut `en`), puis le `fallbackValue` de
+  l’entrée. Une cible `ref()` absente ou cyclique lève une exception.
+- `loadCatalog()`, `loadCatalogs()` et `unloadCatalog(namespace)` modifient les
+  catalogues chargés à l’exécution. Les entrées de même clé dans les catalogues
+  de repli, les catalogues chargés et les catalogues du chargeur fusionnent leurs
+  valeurs par locale ; pour une même locale, la source la plus tardive
+  l’emporte. Les entrées fusionnées doivent avoir le même type et la même locale
+  source, sinon la fusion lève une exception.
+- `setLocale(locale, direction?)` change de locale. Sans chargeur, le changement
+  prend effet immédiatement ; avec un chargeur, les catalogues de la locale sont
+  d’abord chargés, et une requête plus ancienne qui se termine après une plus
+  récente est ignorée.
+- `formatNumber`, `formatDate`, `formatTime` et `formatList` utilisent `Intl`
+  (`dateStyle: 'medium'`, `timeStyle: 'short'` et une liste de conjonction
+  longue). Remplacez n’importe laquelle d’entre elles avec l’option `formatter`.
+
 ## Jointure de chargement
 
 Utilisez `createI18nRuntime()` pour des catalogues entièrement préchargés, ou

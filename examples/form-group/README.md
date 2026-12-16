@@ -13,14 +13,23 @@ npx tsx examples/form-group/main.ts
 ## Code
 
 ```typescript
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { group, input, select, multiselect, confirm, separator, box } from '@flyingrobots/bijou';
+import { type BijouContext, group, input, select, multiselect, confirm, separator, box } from '@flyingrobots/bijou';
 
-const ctx = initDefaultContext();
+type ExampleWriter = (line?: string) => void;
 
-async function main() {
-  console.log(separator({ label: 'Project Setup', ctx }));
-  console.log();
+function consoleWriter(line = ''): void {
+  console.log(line);
+}
+
+export async function main(
+  ctx: BijouContext = initDefaultContext(),
+  writeLine: ExampleWriter = consoleWriter,
+): Promise<void> {
+  writeLine(separator({ label: 'Project Setup', ctx }));
+  writeLine();
 
   const result = await group({
     name: () => input({
@@ -55,12 +64,12 @@ async function main() {
     }),
   });
 
-  console.log();
-  console.log(separator({ label: 'Summary', ctx }));
-  console.log();
+  writeLine();
+  writeLine(separator({ label: 'Summary', ctx }));
+  writeLine();
 
   if (result.cancelled) {
-    console.log('Setup cancelled.');
+    writeLine('Setup cancelled.');
     return;
   }
 
@@ -71,10 +80,12 @@ async function main() {
     `Deploy:     ${result.values.deploy ? 'yes' : 'no'}`,
   ].join('\n');
 
-  console.log(box(summary, { ctx }));
+  writeLine(box(summary, { ctx }));
 }
 
-main().catch(console.error);
+if (process.argv[1] != null && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch(console.error);
+}
 ```
 
 [← Examples](../README.md)

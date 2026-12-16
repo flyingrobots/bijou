@@ -25,8 +25,8 @@ npm install @flyingrobots/bijou @flyingrobots/bijou-node @flyingrobots/bijou-tui
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
-import { createSubAppAdapter, mount, type App } from '@flyingrobots/bijou-tui';
-import { createSurface } from '@flyingrobots/bijou';
+import { createSubAppAdapter, mount, type App, type ViewOutput } from '@flyingrobots/bijou-tui';
+import { createSurface, type Surface } from '@flyingrobots/bijou';
 
 type ChildMsg = { type: 'tick' };
 type ParentModel = {
@@ -53,16 +53,23 @@ const mapRight = createSubAppAdapter<ParentMsg, ChildMsg>({
   tick: (msg) => ({ type: 'right', msg }),
 });
 
+// mount() returns the child's view output, a Surface or a LayoutNode.
+// This child always returns a Surface.
+function asSurface(view: ViewOutput): Surface {
+  if ('rect' in view) throw new Error('expected a Surface');
+  return view;
+}
+
 const app: App<ParentModel, ParentMsg> = {
   init: () => [{ left: { count: 0 }, right: { count: 0 } }, []],
   update: (msg, model) => [model, []],
   view: (model) => {
     const [left] = mount(childApp, { model: model.left, onMsg: mapLeft });
     const [right] = mount(childApp, { model: model.right, onMsg: mapRight });
-    
+
     const screen = createSurface(80, 24);
-    screen.blit(left, 0, 0);
-    screen.blit(right, 40, 0);
+    screen.blit(asSurface(left), 0, 0);
+    screen.blit(asSurface(right), 40, 0);
     return screen;
   }
 };
@@ -70,22 +77,27 @@ const app: App<ParentModel, ParentMsg> = {
 await startApp(app);
 ```
 
+`mount()` ne fait que rendre : sa liste de commandes est toujours vide. Utilisez
+`initSubApp()` et `updateSubApp()` dans les fonctions `init()` et `update()` du
+parent pour exécuter les commandes de l'enfant, avec leurs messages traduits
+vers le parent.
+
 Pour les hôtes Node, préférez `startApp()` pour une première application.
 Utilisez `run(app, { ctx })` lorsque l'hôte gère lui-même explicitement la
 création du contexte.
 
 Lorsque vous devez mélanger de petits fragments de chaînes avec des primitives
-qui renvoient des surfaces, gardez la composition du côté des surfaces :
+qui renvoient des Surfaces, gardez la composition du côté des Surfaces :
 utilisez directement `contentSurface()` ou passez des chaînes à
 `vstackSurface()` / `hstackSurface()`. Les chaînes brutes ne sont toujours pas
 un type de retour valide pour `view()`.
 
 Utilisez `proseSurface(text, { width })` lorsqu'un texte de type paragraphe doit
-être renvoyé à la ligne aux limites de mots avant de devenir une surface.
+être renvoyé à la ligne aux limites de mots avant de devenir une Surface.
 Réservez `contentSurface()` à la sortie préformatée, aux tableaux, aux boîtes et
 aux sauts de ligne gérés par l'appelant.
 
-## Stratégie : choisir les familles de Composants
+## Stratégie : choisir les familles de composants
 
 Choisissez la famille selon la sémantique d'interaction.
 
@@ -94,15 +106,15 @@ Choisissez la famille selon la sémantique d'interaction.
 - **`modal()`** : décision obligatoire qui bloque l'activité en arrière-plan.
 - **`toast()`** : notification passagère pour un événement unique.
 - **`tooltip()`** : micro-explication pour une cible locale.
-- **`debugOverlay()`** : HUD de performance réservé au développement, composé sur n'importe quelle surface d'application.
+- **`debugOverlay()`** : HUD de performance réservé au développement, composé sur n'importe quelle Surface d'application.
 - **`layoutInspectorOverlay()`** : HUD de géométrie réservé au développement
   pour les limites de régions, le focus et les calques.
 - **`inputRoutingInspectorText()`** : trace de routage réservée au
   développement pour les événements clavier et pointeur récents.
 - **`focusMapText()`** : rapport de propriété du focus et d'ordre de tabulation réservé au développement.
 - **`evaluateSurfaceBudget()`** : avertissements déterministes pour les seuils
-  de surface et de temps.
-- **`surfaceDiffSurface()`** : inspection côte à côte ou superposée de deux surfaces rendues.
+  de Surface et de temps.
+- **`surfaceDiffSurface()`** : inspection côte à côte ou superposée de deux Surfaces rendues.
 
 ### Interaction avec les collections
 - **`navigableTable()`** : parcours au clavier et inspection des cellules.
@@ -115,6 +127,10 @@ Choisissez la famille selon la sémantique d'interaction.
 - **`splitPane()`** : comparaison dynamique entre contexte principal et secondaire.
 - **`grid()`** : régions stables visibles simultanément.
 - **`viewport()`** : le masque de défilement canonique pour une composition riche.
+- **`findKeyBindingConflicts()`** / **`describeKeyBindingConflict()`** : signalent
+  les combinaisons de touches revendiquées plus d'une fois, dans une même table de
+  touches ou entre une page et son cadre, et nomment le raccourci qui l'emporte à
+  l'exécution. Les raccourcis désactivés sont tout de même signalés.
 
 Pour les shells encadrés, les hôtes Node peuvent toujours préférer
 `startApp(app)` : l'amorçage Node hébergé délègue automatiquement aux
@@ -137,6 +153,27 @@ télémétrie de timing et de budget des frames reste attachée au modèle de fr
 pour l'interface gérée par le shell. Pour les applications hébergées sous Node,
 `startApp(app)` reste l'amorçage par défaut.
 
+## Options du runtime
+
+`run(app, options)` accepte ces options. [API.md](./API.md#running-an-app)
+donne le tableau complet.
+
+| Option | Par défaut | Usage |
+| --- | --- | --- |
+| `ctx` | contexte par défaut | Le `BijouContext` pour les E/S, le style et le mode. |
+| `altScreen`, `hideCursor` | `true`, `true` | Écran alternatif, curseur masqué et pas de retour à la ligne. Le runtime applique les trois lorsque l'une des deux options vaut `true` ; mettez les deux à `false` pour les ignorer. |
+| `mouse` | `false` | Entrée souris SGR en mode `drag`. |
+| `mouseMode` | aucune | `'press'`, `'drag'` ou `'any'` ; la définir active l'entrée souris. |
+| `middlewares` | aucun | Middleware du bus d'événements, `(msg, next) => void`. |
+| `configurePipeline` | aucun | Ajoute un middleware au pipeline de rendu. |
+| `surfaceBudget` | aucun | Avertissements non fatals de budget de Surface et de temps. |
+| `commandBackpressureThreshold` | `1000` | Seuil d'avertissement des commandes en attente ; `0` le désactive. |
+| `css` | aucune | Une feuille de style BCSS sous forme de chaîne. |
+| `presenter` | aucun | Un `SurfacePresenter` pour un hôte qui n'est pas un terminal. |
+
+Dans les modes `static`, `pipe` et `accessible`, `run()` écrit une seule fois le
+premier `view()` et rend la main sans exécuter les commandes de `init()`.
+
 ## Diagnostics du runtime
 
 L'EventBus expose les informations de la file de commandes via
@@ -149,6 +186,32 @@ Le middleware du pipeline de rendu est synchrone par contrat. Si un middleware
 renvoie une Promise, Bijou signale un diagnostic de pipeline, poursuit la frame
 en cours et ignore toute continuation `next()` tardive afin que l'ordre des
 étapes reste déterministe.
+
+## Applications de scène sémantique
+
+Une `SemanticSceneApp` est une `App` qui projette aussi son modèle vers une scène
+`ui-scene-ir/1` avec `viewScene()` et associe une action déclarée à un message
+avec `dispatchAction()`. `createSemanticSceneController()` exécute une telle
+application sans terminal ni DOM : il valide chaque scène, ne distribue que les
+identifiants d'action que la scène actuelle déclare, et envoie chaque message via
+l'EventBus à `update()`. `run()` n'utilise pas ce contrat.
+
+Consultez le
+[contrat des applications de scène sémantique](../../docs/topics/semantic-scene-app/README.md).
+
+## Hôtes qui ne sont pas des terminaux
+
+`SurfacePresenter` est une interface synchrone pour un hôte qui dessine lui-même
+les images, comme un canvas de navigateur. Passez-en un à `run()` via
+`RunOptions.presenter`. En mode `interactive`, le runtime appelle alors
+`enter?()`, `present(current, target, ctx)`, `onResize?(cols, rows)` et
+`exit?()`, et n'écrit aucun octet d'image, d'écran, de curseur ou de souris dans
+`ctx.io`. `present()` doit lire ce dont il a besoin avant de rendre la main, car
+le runtime réutilise les deux Surfaces. Une exécution sans presenter est
+inchangée, et les sorties `static`, `pipe` et `accessible` l'ignorent. Le contrat
+ne couvre ni la surimpression d'un curseur matériel, ni les hyperliens OSC 8, ni
+le titre de fenêtre. Le paquet de l'espace de travail `@flyingrobots/bijou-web`
+l'utilise dans `mountBijouCanvas()`.
 
 ## Animation
 
@@ -183,7 +246,7 @@ const tl = timeline()
 
 ## Shaders de post-traitement
 
-`canvas()` peut rendre des surfaces procédurales en résolution cellule, Quad,
+`canvas()` peut rendre des Surfaces procédurales en résolution cellule, Quad,
 Braille ou glyph-fit. Utilisez `resolution: 'glyph'` lorsqu'un shader doit
 échantillonner une grille 2x4 mais se réduire en caractères Unicode ou ASCII
 adaptés à la géométrie plutôt qu'en Braille.
@@ -212,7 +275,7 @@ await run(app, {
 
 Utilisez `surfaceShaderFilter(...)` pour composer des passes de post-traitement
 intégrées comme `scanlines()`, `flicker()`, `noise()` et `vignette()` sur la
-surface cible compactée avant le diff et la sortie.
+Surface cible compactée avant le diff et la sortie.
 
 ## Tests
 
@@ -256,7 +319,7 @@ await runScript(app, [
 
 Pour les intégrations d'applications encadrées qui doivent envelopper ou router
 des commandes au niveau des pages, importez les utilitaires de frame limités à
-une page depuis la racine du package :
+une page depuis la racine du paquet :
 
 ```typescript
 import { PAGE_MSG_TOKEN, emitMsgForPage, isPageScopedMsg, wrapCmdForPage, wrapPageMsg } from '@flyingrobots/bijou-tui';
@@ -339,6 +402,7 @@ fournit des noms d'événements standard tels que `press`, `held`, `release`,
 propres chaînes de type d'événement.
 
 ```typescript
+import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -350,7 +414,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const action = actions.handle(recognizer.observeKey(keyMsg, ctx.runtime.clock.now()));
+const action = actions.handle(recognizer.observeKey(keyMsg, resolveClock(ctx).now()));
 ```
 
 Utilisez `focusMapText()` ou `focusMapSurface()` lorsque la propriété du focus et
@@ -408,7 +472,7 @@ glyphe possède son masque. Les points de code inconnus lèvent une exception sa
 si la police désigne explicitement un glyphe de repli. Cette première API
 effectue une mise en page par point de code, sans façonnage, bidi ni crénage. Un
 texte vide produit une frame RGBA transparente de 1 × 1, de sorte qu'il peut
-passer directement par `rasterToGlyphSurface()`. Les couleurs de surface
+passer directement par `rasterToGlyphSurface()`. Les couleurs de Surface
 proviennent de `fg` et `bg` ; la couverture est monochrome et n'utilise pas
 l'échantillonnage des couleurs du moteur de rendu d'images.
 
@@ -420,7 +484,7 @@ sortie. Aux petites tailles, cela peut arrondir un trait à un pixel ou fermer u
 proche voisin. Le budget de travail inclut les visites de l'atlas et les
 écritures de pixels projetées ainsi que l'échantillonnage de sortie.
 
-Les surfaces de texte Braille et en quadrants conservent par défaut toute
+Les Surfaces de texte Braille et en quadrants conservent par défaut toute
 couverture non nulle lors de l'ajustement à la grille du terminal. Un `threshold`
 explicite du moteur de rendu remplace ce comportement par défaut. Les jeux de
 caractères personnalisés conservent la correspondance de densité du moteur de
@@ -434,17 +498,22 @@ textuelle lisible pour les informations essentielles dans les présentations pip
 et accessible : le lettrage raster est une illustration.
 
 Le rendu refuse plus de 20 000 unités de code en entrée, 1 048 576 pixels alloués
-ou 16 777 216 échantillons de glyphes. La sortie de surface est limitée à
+ou 16 777 216 échantillons de glyphes. La sortie de Surface est limitée à
 131 072 cellules, 4 096 colonnes et 1 024 lignes. La hauteur des pixels de
 sortie doit être un entier de 1 à 4 096. L'appelant choisit sa propre politique
 de cache ; la bibliothèque n'a pas de cache de polices global.
 
 ## Documentation
 
-- **[GUIDE.md](./GUIDE.md)** : le chemin le plus rapide et productif pour construire des applications.
-- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)** : doctrine du shell, shaders et fonctionnement interne de l'animation.
-- **[Guide du pipeline de rendu](../../docs/book/bijou-designs.pdf#page=332)** : ordre des étapes, `RenderState` et vérité de `configurePipeline()`.
-- **[Design system](../../docs/book/bijou-designs.pdf#page=338)** : conseils sémantiques et modèles.
+- **[GUIDE.md](./GUIDE.md)** : le chemin le plus rapide et productif pour construire des applications, y compris les touches des applications encadrées et le routage des touches.
+- **[API.md](./API.md)** : chaque export, regroupé, avec ses signatures et ses valeurs par défaut.
+- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)** : moteur du runtime, pipeline de rendu, presenters de Surface, transitions, inspecteurs.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** : flux des événements, carte des modules et fonctionnement interne des sous-systèmes.
+- **[Tutoriel d'application encadrée](../../docs/guides/framed-app-tutorial.md)** : construire une application encadrée pas à pas.
+- **[Contrat des applications de scène sémantique](../../docs/topics/semantic-scene-app/README.md)** : `SemanticSceneApp` et son contrôleur.
+- **[Journal des modifications de la version 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03)** : notes de mise à niveau pour cette version.
+- **[Guide du pipeline de rendu (R49, document historique)](../../docs/book/bijou-designs.pdf#page=332)** : ordre des étapes, `RenderState` et `configurePipeline()`.
+- **[Bijou Design System (R50, document historique)](../../docs/book/bijou-designs.pdf#page=338)** : conseils sémantiques et modèles.
 
 ---
 Construit avec 💎 par [FLYING ROBOTS](https://github.com/flyingrobots)

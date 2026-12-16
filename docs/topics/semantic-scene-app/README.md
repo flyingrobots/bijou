@@ -18,7 +18,8 @@ It needs the scene, and a typed way to send an action back to
 
 The contract gives the host both. It does not render. The
 [browser renderer seam](../ui-scene-browser/README.md) lowers a scene to
-elements, and a host connects the two.
+elements, and a host such as the
+[DOM host](../bijou-web-dom/README.md) connects the two.
 
 ## Types
 
@@ -170,8 +171,10 @@ controller.stop();
 
 - The contract is not connected to `run()`. The terminal runtime does not call
   `viewScene()` or `dispatchAction()`.
-- No DOM host exists in this repository yet. The tests run the controller with
-  two different `BijouContext` values and bus owners, not in a browser.
+- The tests on this page run the controller with two different
+  `BijouContext` values and bus owners, not in a browser. The DOM host
+  [`mountBijouDom()`](../bijou-web-dom/README.md) in `@flyingrobots/bijou-web`
+  runs a semantic scene app in a DOM container through this controller.
 - The controller projects the whole scene after each model change. It does not
   compare scenes or produce patches.
 - The browser renderer seam lowers `group` and `text` nodes only, and it has no

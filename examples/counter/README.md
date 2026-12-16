@@ -10,13 +10,19 @@ Minimal counter — hello world of TEA
 npx tsx examples/counter/main.ts
 ```
 
+or, from the repository root:
+
+```sh
+npm run counter
+```
+
 ## Code
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
 import { box, kbd } from '@flyingrobots/bijou';
 import { quit, isKeyMsg, type App } from '@flyingrobots/bijou-tui';
-import { ansiSurface } from '../_shared/example-surfaces.ts';
+import { ansiSurface } from '../_shared/example-surfaces.js';
 
 interface Model {
   count: number;
@@ -40,7 +46,7 @@ const app: App<Model, Msg> = {
   view: (model) => {
     const lines = [
       '',
-      box(`  Count: ${model.count}  `),
+      box(`  Count: ${String(model.count)}  `),
       '',
       `  ${kbd('↑')} ${kbd('k')} ${kbd('+')}  increment`,
       `  ${kbd('↓')} ${kbd('j')} ${kbd('-')}  decrement`,

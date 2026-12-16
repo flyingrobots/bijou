@@ -1,6 +1,8 @@
-# `timeline()`, `animate()`, `sequence()`
+# `animate()`, `sequence()`
 
-Orchestrated GSAP-style animation
+Orchestrated GSAP-style animation: a `sequence()` of five `animate()` commands slides the title in
+on the `wobbly` spring, reveals the Build, Test and Deploy badges with eased tweens, then fills a
+progress bar. The app quits three seconds after the sequence finishes; `q` or `Ctrl+C` quits early.
 
 ![demo](demo.gif)
 
@@ -31,13 +33,14 @@ npx tsx examples/timeline-anim/main.ts
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { box, badge, progressBar, gradientText } from '@flyingrobots/bijou';
+import { progressBar, type Surface } from '@flyingrobots/bijou';
 import {
   run, quit, tick, isKeyMsg, type App,
-  animate, sequence, vstack, EASINGS,
+  animate, sequence, EASINGS,
 } from '@flyingrobots/bijou-tui';
+import { badgeSurface, column, line, row, spacer } from '../_shared/example-surfaces.js';
 
-initDefaultContext();
+const ctx = initDefaultContext();
 
 interface Model {
   titleX: number;
@@ -62,31 +65,26 @@ const app: App<Model, Msg> = {
     { titleX: -30, card1Opacity: 0, card2Opacity: 0, card3Opacity: 0, barPercent: 0, phase: 'animating' },
     [
       // Orchestrated sequence: title slides in, then cards fade in, then bar fills
-      sequence(
-        animate({
+      sequence<Msg>(
+        animate<Msg>({
           from: -30, to: 0,
           spring: 'wobbly',
-          fps: 60,
           onFrame: (v: number) => ({ type: 'title-x', value: v }),
         }),
-        animate({
+        animate<Msg>({
           type: 'tween', from: 0, to: 1, duration: 300, ease: EASINGS.easeOut,
-          fps: 30,
           onFrame: (v: number) => ({ type: 'card1', value: v }),
         }),
-        animate({
+        animate<Msg>({
           type: 'tween', from: 0, to: 1, duration: 300, ease: EASINGS.easeOut,
-          fps: 30,
           onFrame: (v: number) => ({ type: 'card2', value: v }),
         }),
-        animate({
+        animate<Msg>({
           type: 'tween', from: 0, to: 1, duration: 300, ease: EASINGS.easeOut,
-          fps: 30,
           onFrame: (v: number) => ({ type: 'card3', value: v }),
         }),
-        animate({
+        animate<Msg>({
           type: 'tween', from: 0, to: 100, duration: 800, ease: EASINGS.easeInOut,
-          fps: 30,
           onFrame: (v: number) => ({ type: 'bar', value: v }),
           onComplete: () => ({ type: 'all-done' }),
         }),
@@ -106,19 +104,24 @@ const app: App<Model, Msg> = {
       case 'card3': return [{ ...model, card3Opacity: msg.value }, []];
       case 'bar': return [{ ...model, barPercent: msg.value }, []];
       case 'all-done': return [{ ...model, phase: 'done' }, [tick(3000, { type: 'quit' })]];
+      case 'quit': return [model, [quit()]];
+      case 'key':
+      case 'mouse':
+      case 'pulse':
+      case 'resize': return [model, []];
     }
 
     return [model, []];
   },
 
   view: (model) => {
-    const lines: string[] = [];
+    const rows: Surface[] = [];
 
     // Title with spring offset
     const indent = Math.max(0, Math.round(model.titleX + 4));
-    lines.push('');
-    lines.push(' '.repeat(indent) + '  Timeline Animation');
-    lines.push('');
+    rows.push(spacer());
+    rows.push(line(' '.repeat(indent) + '  Timeline Animation'));
+    rows.push(spacer());
 
     // Cards fade in (use opacity to show/hide)
     const cards = [
@@ -129,29 +132,29 @@ const app: App<Model, Msg> = {
 
     for (const card of cards) {
       if (card.opacity > 0.5) {
-        lines.push(`    ${badge(card.label, { variant: card.variant })}`);
+        rows.push(row(['    ', badgeSurface(card.label, card.variant, ctx)]));
       } else {
-        lines.push('');
+        rows.push(spacer());
       }
     }
 
     // Progress bar
-    lines.push('');
+    rows.push(spacer());
     if (model.barPercent > 0) {
-      lines.push(`    ${progressBar(Math.round(model.barPercent), { width: 40, showPercent: true })}`);
+      rows.push(line(`    ${progressBar(Math.round(model.barPercent), { width: 40, showPercent: true })}`));
     }
 
     if (model.phase === 'done') {
-      lines.push('');
-      lines.push(`    ${badge('COMPLETE', { variant: 'success' })}  Sequence finished.`);
+      rows.push(spacer());
+      rows.push(row(['    ', badgeSurface('COMPLETE', 'success', ctx), '  Sequence finished.']));
     }
 
-    lines.push('');
-    return lines.join('\n');
+    rows.push(spacer());
+    return column(rows);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

@@ -1,8 +1,12 @@
-# `parseKey()`
+# `isKeyMsg()`
 
 Key event inspector with modifier badges
 
 ![demo](demo.gif)
+
+Every key press is appended to a history of the last 12 keys, each shown with
+`kbd()` and with `CTRL`, `ALT`, and `SHIFT` badges for active modifiers. Only
+`Ctrl+C` quits, so every other key, including `q`, can be inspected.
 
 ## Run
 
@@ -14,10 +18,11 @@ npx tsx examples/print-key/main.ts
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { box, kbd, separator, badge } from '@flyingrobots/bijou';
+import { kbd, separator } from '@flyingrobots/bijou';
 import { run, quit, isKeyMsg, type App } from '@flyingrobots/bijou-tui';
+import { badgeSurface, column, contentSurface, line, row, spacer } from '../_shared/example-surfaces.js';
 
-initDefaultContext();
+const ctx = initDefaultContext();
 
 interface KeyEntry {
   key: string;
@@ -30,7 +35,7 @@ interface Model {
   history: KeyEntry[];
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
 
 const MAX_HISTORY = 12;
 
@@ -49,37 +54,36 @@ const app: App<Model, Msg> = {
   },
 
   view: (model) => {
-    const lines: string[] = [
-      '',
-      '  Key Event Inspector',
-      '',
-      `  ${separator({ label: 'press any key', width: 50 })}`,
-      '',
+    const rows = [
+      spacer(),
+      line('  Key Event Inspector'),
+      spacer(),
+      contentSurface(`  ${separator({ label: 'press any key', width: 50 })}`),
+      spacer(),
     ];
 
     if (model.history.length === 0) {
-      lines.push('  Waiting for input...');
+      rows.push(line('  Waiting for input...'));
     } else {
       for (const entry of model.history) {
-        const mods: string[] = [];
-        if (entry.ctrl) mods.push(badge('CTRL', { variant: 'warning' }));
-        if (entry.alt) mods.push(badge('ALT', { variant: 'info' }));
-        if (entry.shift) mods.push(badge('SHIFT', { variant: 'accent' }));
-
-        const modStr = mods.length > 0 ? mods.join(' ') + ' ' : '';
-        lines.push(`  ${modStr}${kbd(entry.key)}`);
+        const parts: (string | ReturnType<typeof badgeSurface>)[] = ['  '];
+        if (entry.ctrl) parts.push(badgeSurface('CTRL', 'warning', ctx), ' ');
+        if (entry.alt) parts.push(badgeSurface('ALT', 'info', ctx), ' ');
+        if (entry.shift) parts.push(badgeSurface('SHIFT', 'accent', ctx), ' ');
+        parts.push(kbd(entry.key));
+        rows.push(row(parts));
       }
     }
 
-    lines.push('');
-    lines.push(`  ${kbd('Ctrl')}+${kbd('C')} to quit`);
-    lines.push('');
+    rows.push(spacer());
+    rows.push(line(`  ${kbd('Ctrl')}+${kbd('C')} to quit`));
+    rows.push(spacer());
 
-    return lines.join('\n');
+    return column(rows);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

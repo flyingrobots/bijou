@@ -6,7 +6,7 @@ The browser host adapter for Bijou.
 I/O ports for a browser window or worker, composes them into a
 `BijouContext`, and mounts a TEA app on a `<canvas>` it owns. It has no
 runtime dependencies, imports nothing from Node.js, and depends on
-`@flyingrobots/bijou-tui` only as a peer.
+`@flyingrobots/bijou` and `@flyingrobots/bijou-tui` only as peers.
 
 This package is a workspace package. It is not published to npm yet.
 
@@ -23,8 +23,12 @@ This package is a workspace package. It is not published to npm yet.
 | `createWebInteractiveContext()` | `BijouContext` | The same, with `createWebInteractiveIO()` as the I/O port. |
 | `mountBijouCanvas()` | — | Runs a TEA app on an owned `<canvas>` through injected presenters. |
 | `mountBijouDom()` | DOM host | Runs a semantic scene app as native DOM elements. |
+| `createPassThrough(platform)` | — | The default browser-shortcut policy for `'mac'` or `'other'`, to wrap in your own `passThrough`. |
+| `WebUnsupportedCapabilityError`, `WEB_UNSUPPORTED_CAPABILITY` | — | The refusal a browser port throws, and its `code`. |
+| `BijouCanvasError`, `isGpuBackendUnavailable()`, `GPU_BACKEND_UNAVAILABLE_CODE`, `BIJOU_CANVAS_LADDER` | — | Canvas mount errors, the default unavailability test and its code, and the `'auto'` backend order. |
 
-`createWebContext()` only writes output.
+The package also exports the structural types these functions take and
+return. `createWebContext()` only writes output.
 
 ## Mount on a canvas
 
@@ -51,7 +55,9 @@ await handle.stop(); // idempotent; removes everything it added
 Only an unavailable backend falls back; a renderer fault rejects. The
 [reference](../../docs/topics/bijou-web/README.md#mountbijoucanvasapp-container-options)
 has the presenter interface and an example that wires Geordi's factories. The
-mount has been tested with in-memory fakes, not in a real browser.
+package's own tests use in-memory fakes; the
+[web GPU showcase](../../examples/web-gpu/README.md) mounts apps with it on
+Geordi's presenters, and its browser suite drives that page in Google Chrome.
 
 ## Read input
 
@@ -81,8 +87,9 @@ IME composition arrives once as committed text. Single-line paste arrives as
 text; multi-line paste is rejected rather than turned into Enter keys. Browser
 shortcuts such as reload and DevTools pass through. `cellFromPoint()` and
 `mouseInput()` use 0-based cells; only the SGR packets on `rawInput()` are
-1-based. The adapter has been tested against in-memory event targets, not in a
-real browser. The [reference](../../docs/topics/bijou-web/README.md) has the
+1-based. The package's own tests use in-memory event targets; the showcase's
+browser suite sends real keys and pointer input through a canvas mount in
+Google Chrome. The [reference](../../docs/topics/bijou-web/README.md) has the
 full contract.
 
 ## Create a context
@@ -173,15 +180,20 @@ handle.stop();
 ```
 
 The package needs `@flyingrobots/bijou-tui` as a peer for this function. The
-seam lowers `group` and `text` nodes only. The tests run against an in-memory
-document, not a browser; real focus, selection, and IME behavior is not
-verified yet. Read the [DOM host reference](../../docs/topics/bijou-web-dom/README.md)
+seam lowers `group` and `text` nodes only. A `switch` node that declares
+`state.checked` gets `role="switch"` and `aria-checked`. The package's own tests
+run against an in-memory document. The showcase's browser suite checks
+`examples/web-gpu/dom.html` in Google Chrome: one dispatch per click, Enter and
+Space on a `<button>`, an `<input>` that keeps its element, focus, and
+selection through typing and an IME commit, and keys that stay inside a
+mounted input or button. It also round-trips the dual-host counter between
+the canvas and the DOM host. Read the [DOM host reference](../../docs/topics/bijou-web-dom/README.md)
 for the element mapping, events, focus fallback, and limits.
 
 ## Unsupported capabilities
 
-A browser has no filesystem, and this package attaches no input. These calls
-refuse with a `WebUnsupportedCapabilityError` instead of returning an empty
+A browser has no filesystem, and `createWebOutputIO()` attaches no input.
+These calls refuse with a `WebUnsupportedCapabilityError` instead of returning an empty
 value:
 
 | Call | `capability` |
@@ -189,7 +201,7 @@ value:
 | `io.readFile(path)` | `FilePort.readFile` |
 | `io.readDir(path)` | `FilePort.readDir` |
 | `io.question(prompt)` (rejects) | `QueryPort.question` |
-| `io.rawInput(onKey)` | `InteractivePort.rawInput` |
+| `io.rawInput(onKey)` (only on `createWebOutputIO()`; `createWebInteractiveIO()` supplies it) | `InteractivePort.rawInput` |
 
 Every such error has `code` equal to `BIJOU_WEB_UNSUPPORTED_CAPABILITY`.
 
@@ -200,6 +212,28 @@ never run.
 
 When `BIJOU_THEME` names a `.json` file, `createBijou()` cannot read it in a
 browser and uses the fallback theme. Pass `theme` or `presets` instead.
+
+## Exported types
+
+Every type the package exports, by the function it belongs to. The package
+uses structural interfaces instead of the DOM library's types, so any object
+with the right members works, including a test fake.
+
+| Area | Types |
+|---|---|
+| Context | `CreateWebContextOptions`, `CreateWebInteractiveContextOptions` |
+| Runtime, clock and style | `WebRuntimeOptions`, `WebClockOptions`, `WebClockHost` (the time and scheduling functions the clock runs on), `WebCancel` (`() => void`, which cancels one scheduled callback), `WebStyleOptions` |
+| Output and input | `WebOutputIOOptions`, `WebInteractiveIOOptions` |
+| Pointer cells | `WebCell`, `WebGridSize` |
+| Shortcut pass-through | `WebPassThrough` (the predicate), `WebShortcutEvent` (the chord it sees), `WebPlatform` (`'mac'` or `'other'`) |
+| Structural DOM | `WebEventTarget`, `WebListenerOptions`, `WebPointerEvent`, `WebTextEvent`, `WebClipboardData`, `WebRect` |
+| Canvas mount | `MountBijouCanvasOptions`, `BijouCanvasBackendChoice` (`'auto'` or a backend), `BijouCanvasPresenters`, `BijouCanvasPresenterInit`, `BijouCanvasPresentContext`, `BijouCanvasFallbackReason`, `BijouCanvasErrorCode` |
+| Canvas structural DOM | `BijouCanvasDocument`, `BijouCanvasContainer`, `BijouCanvasElement`, `BijouCanvasNode`, `BijouCanvasTextarea`, `BijouCanvasBox`, `BijouCanvasAbortSignal`, `BijouCanvasAbortToken` |
+| DOM mount | `BijouDomNode`, `BijouDomText`, `BijouDomEvent`, `BijouDomStyle`, `BijouDomDirection` (`'ltr'`, `'rtl'` or `'auto'`) |
+
+The remaining exported types are named in the sections above. Field-level
+detail is in the TypeScript declarations and the
+[reference](../../docs/topics/bijou-web/README.md).
 
 ## License
 

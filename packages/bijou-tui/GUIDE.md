@@ -2,6 +2,8 @@
 
 This guide covers the normal path for building and shipping a Bijou TUI app.
 
+[API.md](./API.md) lists every export with its signature and defaults.
+
 For shell doctrine, bytes-only runtime expectations, programmable pipeline internals, motion choreography, shaders, advanced inspectors, and proving surfaces like DOGFOOD and PTY smoke, use [ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md).
 
 ## Building a TEA App
@@ -119,19 +121,78 @@ animate({ type: 'tween', from: 0, to: 1, duration: 500, onFrame: (v) => ({ type:
 Coordinated sequences and parallel choreography.
 ```typescript
 timeline()
-  .add('slide', { from: -100, to: 0, duration: 300 })
-  .add('fade', { from: 0, to: 1, duration: 200 }, '<') // parallel with slide
+  .add('slide', { type: 'tween', from: -100, to: 0, duration: 300 })
+  .add('fade', { type: 'tween', from: 0, to: 1, duration: 200 }, '<') // parallel with slide
   .build();
 ```
+
+A track without `type: 'tween'` is a spring track and takes `spring` instead
+of `duration`. `Timeline.step(state, dt)` takes seconds.
 
 ## Shell: App Frame
 
 `createFramedApp()` provides a batteries-included shell:
 - Tab and page switching.
 - Pane focus and scroll isolation.
-- Built-in help (`?`) and command-palette (`Ctrl+P`).
+- Built-in help (`?`), and a command palette (`ctrl+p` or `:`) and search
+  (`/`) when `enableCommandPalette` is `true`.
 - Shell-owned performance HUD toggled with the backtick key.
 - Notification review and shell-owned settings.
+
+A page declares `id`, `title`, `init()`, `update()` and `layout()`. `layout()`
+returns a `FrameLayoutNode`: a `pane` with a `render(width, height)` function,
+a `split`, or a `grid`. A page's `update()` receives its own messages, mouse
+messages and pulses. Keys reach a page only through its `keyMap`, the
+`inputAreas` of its focused pane, or its `modalKeyMap`. The full option list
+is in [API.md](./API.md#framed-apps), and the
+[framed app tutorial](../../docs/guides/framed-app-tutorial.md) builds one
+step by step.
+
+### Frame keys
+
+| Key | Action | Available |
+| --- | --- | --- |
+| `?` | Toggle help | Always |
+| `` ` `` | Toggle the perf HUD | Always |
+| `[` / `]` | Previous / next tab | Always |
+| `tab` / `shift+tab` | Next / previous pane | Always |
+| `ctrl+m` | Fold or unfold the focused pane | Always |
+| `ctrl+f` | Show the focused pane full screen | Always |
+| `ctrl+shift+up`, `down`, `left`, `right` | Move the focused pane | Always |
+| `j` / `k` | Scroll down / up | Always |
+| `d` / `u` | Page down / up | Always |
+| `g` / `shift+g` | Top / bottom | Always |
+| `h` / `l` | Scroll left / right | Always |
+| `ctrl+p` or `:` | Command palette | `enableCommandPalette` |
+| `/` | Search the page's `searchItems` | `enableCommandPalette` |
+| `ctrl+,` or `F2` | Settings | `settings`, or more than one shell theme choice |
+| `ctrl+t` | Toggle the shell theme mode | A shell theme with more than one mode |
+| `shift+n` | Notifications | `notificationCenter`, or runtime notifications (on by default) |
+| `q`, `escape`, `ctrl+c` | Open the quit confirmation | Always; `pipe` mode quits at once |
+
+In the quit confirmation, `y` or `enter` quits, and `n`, `escape` or `q`
+stays. While help is open, the arrow keys also scroll it.
+
+On terminals that send xterm-style modified arrow sequences, use
+`ctrl+shift+arrow` to move the focused pane. Bijou decodes the modifiers from
+sequences such as `ESC [1;6D` for Ctrl+Shift+Left.
+
+When a terminal sends carriage return for `ctrl+m` or a plain comma for
+`ctrl+,`, Bijou receives Enter or comma. A host that supplies those modifiers
+in a `KeyMsg` can invoke either binding. Use `F2` for settings in a terminal.
+
+### Key routing
+
+Open layers stack in this order, top first: the quit confirmation, the
+command palette or search, notifications, help, settings, and a page modal
+from `modalKeyMap`. The topmost open layer receives each key. When only the workspace is open, the shell checks quit keys
+first. With `keyPriority: 'frame-first'` (the default) it then checks frame keys, the focused pane's `inputAreas` key map,
+`globalKeys`, and the page `keyMap`, in that order. When a frame key also
+matches a page binding, the frame wins and the shell reports one runtime
+warning per page. With `keyPriority: 'page-first'` the order is pane, page,
+`globalKeys`, then frame. Use
+[`findKeyBindingConflicts()`](./API.md#key-maps-key-binding-conflicts-and-help)
+to find these collisions in a test.
 
 For framed shells, Node hosts can keep using `startApp(app)`: the hosted
 bootstrap now delegates to self-running framed apps automatically. Use the
@@ -170,8 +231,28 @@ update(msg, model) {
 ## Interaction
 
 - **`KeyMap`**: Declarative keyboard bindings with group-aware help generation.
+- **`findKeyBindingConflicts()`**: Reports a key combo that two bindings claim.
 - **`InputStack`**: Layered input routing for modals and overlays.
-- **`MouseMsg`**: Support for SGR mouse reporting (click, drag, scroll).
+- **`MouseMsg`**: SGR mouse reporting (press, release, move, wheel). Enable it
+  with `run(app, { mouse: true })`, or pick `mouseMode: 'press' | 'drag' | 'any'`.
+  `drag` is the default mode; `any` also reports movement with no button held.
+
+This example is abridged: it builds a key map and its footer line.
+
+```typescript
+import { createKeyMap, helpShort } from '@flyingrobots/bijou-tui';
+
+type Msg = { type: 'up' } | { type: 'down' } | { type: 'quit' };
+
+const keys = createKeyMap<Msg>()
+  .group('Navigation', (g) => g
+    .bind('k', 'Up', { type: 'up' })
+    .bind('j', 'Down', { type: 'down' }))
+  .bind('q', 'Quit', { type: 'quit' });
+
+// In update(): const action = msg.type === 'key' ? keys.handle(msg) : undefined;
+const footer = helpShort(keys);
+```
 
 ## Testing with `testRuntime()`
 

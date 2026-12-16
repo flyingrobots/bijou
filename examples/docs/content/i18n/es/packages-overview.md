@@ -17,6 +17,9 @@ Esta sección es la guía de paquetes del espacio de trabajo publicado de Bijou.
 - `@flyingrobots/bijou-i18n*` — runtime, herramientas y adaptadores de localización
 - `@flyingrobots/bijou-mcp` — renderizado de componentes y datos semánticos para clientes MCP
 
+`@flyingrobots/bijou-web` (host de navegador: `mountBijouCanvas()`, `mountBijouDom()`)
+es un paquete del espacio de trabajo que no se publica en npm, así que no tiene página aquí.
+
 ## Cómo usar esta sección
 
 - usa el panel izquierdo para abrir el paquete que te interese

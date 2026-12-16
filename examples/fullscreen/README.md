@@ -1,6 +1,8 @@
 # `enterScreen()`
 
-Alternate screen with centered content
+Alternate screen with centered content. The example does not call `enterScreen()` itself: `run()`
+enters the alternate screen through it by default (the `altScreen` option defaults to `true`).
+`q`, `Enter`, or `Ctrl+C` returns to the normal screen.
 
 ![demo](demo.gif)
 
@@ -16,6 +18,7 @@ npx tsx examples/fullscreen/main.ts
 import { initDefaultContext } from '@flyingrobots/bijou-node';
 import { box, kbd } from '@flyingrobots/bijou';
 import { run, quit, isKeyMsg, isResizeMsg, type App } from '@flyingrobots/bijou-tui';
+import { ansiSurface } from '../_shared/example-surfaces.js';
 
 initDefaultContext();
 
@@ -24,10 +27,17 @@ interface Model {
   rows: number;
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
+
+function terminalSize(): Model {
+  return {
+    cols: Number.isFinite(process.stdout.columns) ? process.stdout.columns : 80,
+    rows: Number.isFinite(process.stdout.rows) ? process.stdout.rows : 24,
+  };
+}
 
 const app: App<Model, Msg> = {
-  init: () => [{ cols: process.stdout.columns ?? 80, rows: process.stdout.rows ?? 24 }, []],
+  init: () => [terminalSize(), []],
 
   update: (msg, model) => {
     if (isResizeMsg(msg)) {
@@ -45,7 +55,7 @@ const app: App<Model, Msg> = {
     const content = [
       'You are in the alternate screen.',
       '',
-      `Terminal: ${model.cols}×${model.rows}`,
+      `Terminal: ${String(model.cols)}×${String(model.rows)}`,
       '',
       `Press ${kbd('q')} or ${kbd('Enter')} to return.`,
     ].join('\n');
@@ -56,11 +66,11 @@ const app: App<Model, Msg> = {
     const padLeft = Math.max(0, Math.floor((model.cols - 44) / 2));
     const indent = ' '.repeat(padLeft);
 
-    return '\n'.repeat(padTop) + boxLines.map(l => indent + l).join('\n');
+    return ansiSurface('\n'.repeat(padTop) + boxLines.map(l => indent + l).join('\n'), model.cols, model.rows);
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)

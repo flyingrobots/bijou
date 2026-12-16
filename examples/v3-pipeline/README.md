@@ -17,3 +17,5 @@ What to look for:
 - alternating scanlines dim the rendered card,
 - `SPACE` toggles the post-process middleware effect,
 - `q` exits.
+
+[← Examples](../README.md)

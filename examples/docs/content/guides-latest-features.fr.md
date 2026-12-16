@@ -9,7 +9,7 @@ paquet. Une démo en cours d’exécution ne prouve pas une publication stable.
 
 `@flyingrobots/bijou-tui` exporte `RasterFont`, `RasterFontGlyph`,
 `layoutRasterText()`, `rasterizeText()` et `rasterTextSurface()`.
-Le cœur reçoit une couverture de glyphes précompilée et immuable ainsi que les
+Le core reçoit une couverture de glyphes précompilée et immuable ainsi que les
 métriques d’avance. Le décodage des fichiers appartient à un adaptateur.
 La démo Markdown utilise OpenType.js pour les TTF/OTF locaux et Google Fonts.
 DOGFOOD charge de petits atlas hors ligne.
@@ -36,7 +36,7 @@ pour garder les traits fins. Des traits sous-pixel peuvent devenir plus épais
 et des espaces sous-pixel peuvent se fermer.
 
 L’API limite la longueur, la mémoire de sortie, le travail sur les glyphes et
-la taille des surfaces. Voir **Packages → @flyingrobots/bijou-tui → Raster Fonts**
+la taille des Surfaces. Voir **Packages → @flyingrobots/bijou-tui → Raster Fonts**
 pour les limites complètes et le format de couverture.
 
 ## Démo de typographie Markdown
@@ -85,7 +85,7 @@ texte et choisit sa présentation.
 | Présentation | Démo Markdown | Invite du titre DOGFOOD |
 | :--- | :--- | :--- |
 | Interactive | Géométrie et animation du thème | Space Grotesk et balayage coloré |
-| Statique | Texte raster figé | Mots localisés |
+| Static | Texte raster figé | Mots localisés |
 | Pipe / accessible | Texte ; pipe peut demander `--raster` | Mots localisés |
 | Glyphes absents / manque de place | Texte de repli | Texte de repli |
 
@@ -105,12 +105,35 @@ Des glyphes Jacquard 12 tournent sur un cylindre devant un bruit ASCII discret.
 L’invite localisée « Press [Enter] » utilise Space Grotesk sur deux ou trois lignes
 quand la place le permet. Les deux polices sont incluses avec leur licence.
 L’invite utilise un atlas ASCII imprimable et revient au texte pour les autres
-écritures. Vérifier la reproductibilité :
+écritures. Pour vérifier la reproductibilité :
 
 ```sh
 npm run check:dogfood:title
 npm run check:dogfood:prompt
 ```
+
+## Bijou 8 sur main
+
+8.0.0 est préparé sur `main` et n’est pas encore publié. **Version → Nouveautés
+de la v8.0.0** donne la liste complète ; les principaux ajouts sont :
+
+- Mise en page de droite à gauche : `createBijou({ direction: 'rtl' })` ou une
+  option `direction`. `breadcrumb()`, `progressBar()`, `stepper()`,
+  `paginator()`, `tree()`, `enumeratedList()`, `accordion()` et les titres de
+  boîte se reflètent dans la sortie `interactive` et `static` ; `pipe` et
+  `accessible` gardent l’ordre logique.
+- Sapphire Noir : `BIJOU_DARK` et `BIJOU_LIGHT` sont compilés à partir d’une
+  palette de référence (`createSapphireReferencePalette()`), avec des utilitaires
+  de couleur OKLCH.
+- `findKeyBindingConflicts()` et `describeKeyBindingConflict()` dans
+  `@flyingrobots/bijou-tui` signalent les touches revendiquées par plusieurs raccourcis.
+- `SurfacePresenter` (`run(app, { presenter })`) transmet les images à un hôte
+  qui n’est pas un terminal. `mountBijouCanvas()` de `@flyingrobots/bijou-web`
+  l’utilise dans le navigateur (`mountBijouDom()` rend plutôt une scène sémantique
+  dans le DOM) ; ce paquet de l’espace de travail n’est pas publié sur npm.
+- Les pages de documentation de DOGFOOD ont un tiroir contextuel : appuyez sur `i`.
+  `npm run components` ouvre les diapositives de la Components Library.
+- `NO_COLOR` retire la couleur et conserve la TUI interactive.
 
 ## Références actuelles et documents historiques
 
@@ -120,7 +143,7 @@ de ce dépôt restent des preuves historiques préservées. DOGFOOD marque les
 articles de cette archive comme **Référence historique**. Leurs affirmations
 gardent leur portée d’origine et ne suivent pas automatiquement ce checkout.
 
-Pour le comportement récent, utiliser ce guide, les README actuels, les exemples
+Pour le comportement récent, utilisez ce guide, les README actuels, les exemples
 exécutables et le changelog. **Récit de version actuel** suit la version en cours
 dans les quatre langues prises en charge. **Packages → @flyingrobots/bijou-mcp**
 décrit l’adaptateur MCP, ses sorties structurées et le repli des hyperliens en texte simple.

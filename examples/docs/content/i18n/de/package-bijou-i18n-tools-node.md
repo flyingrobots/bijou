@@ -55,9 +55,45 @@ const runtime = await createI18nRuntimeAsync({
 ```
 
 Der Loader liest für die ausgewählte Locale nur `./i18n/catalogs/fr/*.json`.
-Für produktives Fallback-Verhalten lade `./i18n/catalogs/en/*.json` als explizite
-Fallback-Kataloge über `createI18nRuntime({ fallbackCatalogs })` und lass den
-Verzeichnis-Loader nur für die aktive ausgewählte Locale zuständig sein.
+Für produktives Fallback-Verhalten übergib `./i18n/catalogs/en/*.json` als
+explizite `fallbackCatalogs` in denselben Laufzeitoptionen und lass den
+Verzeichnis-Loader nur für die aktive ausgewählte Locale zuständig sein:
+
+```ts
+import { createI18nRuntimeAsync } from '@flyingrobots/bijou-i18n';
+import {
+  createRuntimeCatalogDirectoryLoader,
+  readRuntimeCatalogFilesForLocaleSync,
+} from '@flyingrobots/bijou-i18n-tools-node';
+
+const runtime = await createI18nRuntimeAsync({
+  locale: 'fr',
+  direction: 'ltr',
+  fallbackLocale: 'en',
+  fallbackCatalogs: readRuntimeCatalogFilesForLocaleSync('./i18n/catalogs', 'en'),
+  loader: createRuntimeCatalogDirectoryLoader({ rootDir: './i18n/catalogs' }),
+});
+```
+
+`createCatalogBundleFileLoader()` liest das Bundle unter `resolvePath(locale)`
+und kompiliert es mit `compileCatalogs()`, sodass das Ergebnis jede Locale
+enthält, die das Bundle mitbringt.
+
+## Dateihelfer
+
+Ein Pfad zu einem Blatt oder einer String-Tabelle muss auf `.csv` oder `.tsv`
+enden, sofern du kein `format` übergibst; ein Bundle-Pfad muss auf `.json`
+enden. Jede andere Endung wirft. Schreibfunktionen legen fehlende
+Elternverzeichnisse an.
+
+| Funktion | Zweck |
+| --- | --- |
+| `readStringTableFile(path, format?)`, `readStringTableFileSync(path, format?)`, `writeStringTableFile(path, table, format?)` | Liest oder schreibt eine Quell-String-Tabelle. |
+| `writeRuntimeCatalogFiles(dir, table)`, `writeRuntimeCatalogFilesSync(dir, table)` | Schreibt `dir/<locale>/<namespace>.json` für jede Locale einer String-Tabelle. Der Namensraum wird im Dateinamen URI-kodiert. |
+| `readRuntimeCatalogFilesForLocale(dir, locale)`, `readRuntimeCatalogFilesForLocaleSync(dir, locale)` | Liest jede `.json`-Datei in `dir/<locale>`, in der Reihenfolge der Dateinamen. |
+| `readExchangeSheetFile(path, format?)`, `writeExchangeSheetFile(path, sheet, format?)` | Liest oder schreibt ein Arbeitsmappenblatt. Beim Lesen erhält das Blatt den Namen der Datei. |
+| `readCatalogBundleFile(path)`, `writeCatalogBundleFile(path, bundle)` | Liest oder schreibt ein Katalog-Bundle als JSON. |
+| `writeExchangeWorkbookDirectory(dir, workbook, format)`, `readExchangeWorkbookDirectory(dir)` | Schreibt jedes Blatt als CSV- oder TSV-Datei plus ein Manifest in Version 1, `workbook.json` (`WorkbookDirectoryManifest`: `version`, `format` und `sheets` aus `{ name, fileName }`); liest es wieder ein. Das Lesen wirft, wenn das Manifest fehlt oder ungültig ist. |
 
 ## Dokumentation
 

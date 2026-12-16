@@ -3,7 +3,7 @@
 [English](README.md) · [Français](README.fr.md) · [Español](README.es.md) · Deutsch
 
 Wenn du Bijou lernen möchtest, beginne mit
-[../../docs/DOGFOOD.md](../../docs/book/bijou-designs.pdf#page=292). Diese Datei ist die
+dem DOGFOOD-Kapitel der [eingefrorenen vollständigen Ausgabe](../../docs/book/bijou-designs.pdf#page=292). Diese Datei ist die
 implementierungsnahe Notiz zur aktuellen DOGFOOD-App-Oberfläche.
 
 Erster DOGFOOD-Schnitt: eine storygetriebene Dokumentationsoberfläche, gebaut mit Bijou selbst.
@@ -26,19 +26,21 @@ Für einen textbasierten BlockLab-Index und eine Capture-Matrix über denselben 
 npm run blocklab:index
 ```
 
-Du landest jetzt zuerst auf einem eigenen Vollbild-Titelbildschirm: Die App rendert über den Shader des Landing-Hintergrunds eine prozedurale, gestapelte Sinuswellen-Spur und schreibt die Spurfarben in die Zellhintergründe, während Dichte-Glyphen passende Vordergrundfarben verwenden. Danach nutzt sie [assets/Bijou.svg](../../assets/Bijou.svg) als
-Glyphenmaske mit transparentem Hintergrund in Komplementärfarben. Der Landing-Bildschirm
-bleibt sparsam:
-die V7-Titelgrafik, ein zentrierter `Press [Enter]`-Hinweis, die
-[assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt)-Wortmarke und eine
-reservierte Fußzeile in der letzten Zeile mit Hinweisen zum Beenden und Fortfahren sowie der Bijou-Version. Die
-Bijou-Marke bewahrt den vorhandenen Zellhintergrund, während sie aus der sichtbaren Spur
-eine komplementäre Vordergrundfarbe ableitet. Die FlyingRobots-Braille-Wortmarke lässt leere
-Asset-Zellen transparent, bewahrt den darunterliegenden Zellhintergrund für sichtbare
-Glyphen und malt diese Glyphen in der Gegenfarbe des bewahrten
-Hintergrunds.
+Du landest zuerst auf einem Vollbild-Titelbildschirm. Der Hintergrund ist ein
+animiertes Rauschfeld: Dichte-Glyphen in den Tintenfarben des Landing-Themes auf
+dessen Hintergrundfarbe. Davor rollt der V8-Titel Jacquard-12-Glyphen um einen
+Zylinder, über einem zentrierten `Press [Enter]`-Hinweis aus Space-Grotesk-Glyphen.
+Die [assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt)-Wortmarke
+und eine reservierte Fußzeile in der letzten Zeile mit Hinweisen zum Beenden und
+Fortfahren sowie der Bijou-Version vervollständigen den Bildschirm. In der
+Ausgabe `static`, `pipe` und `accessible` gibt der Titelbildschirm seine
+Release-Fakten als Text aus.
 
-Nur auf dem Landing-Bildschirm wechseln `1-5` zwischen Palettenvorgaben und `←` / `→` schalten durch die Themes. Der Backtick schaltet das gemeinsame Perf-HUD der Shell direkt ein und aus, `Esc` oder `q` beenden dort sofort, und jede andere Taste ohne Modifikator öffnet die Dokumentations-Shell.
+Nur auf dem Landing-Bildschirm wählen `1`–`6` ein Landing-Theme, `←` / `→`
+schalten durch die Themes und `↑` / `↓` ändern die Renderqualität. Der Backtick
+schaltet das gemeinsame Perf-HUD der Shell direkt ein und aus, `Esc`, `q` oder
+`Ctrl+C` fragen nach dem Beenden, und `Enter` öffnet die Dokumentations-Shell.
+Andere Tasten bewirken auf dem Landing-Bildschirm nichts.
 
 Die Maus ist in dieser Vorschau aktiviert. In der Dokumentations-Shell fokussiert ein Klick auf einen Bereich diesen,
 und mit dem Mausrad scrollst du lange Dokumente oder Hilfeinhalte.
@@ -66,14 +68,14 @@ und mit dem Mausrad scrollst du lange Dokumente oder Hilfeinhalte.
 ## Tasten
 
 - `Enter`: vom Landing-Bildschirm in die Dokumentation wechseln
-- `Esc` / `q`: vom Landing-Bildschirm beenden
+- `Esc` / `q`: vom Landing-Bildschirm die Beenden-Bestätigung öffnen
 - `↑` / `↓`: Qualitätsmodi des Landing-Bildschirms durchschalten, bevor du die Dokumentation betrittst
-- `1` `2` `3` `4` `5`: Theme-Vorgaben des Landing-Bildschirms wechseln
+- `1`–`6`: Theme-Vorgaben des Landing-Bildschirms wechseln
 - `←` / `→`: Themes des Landing-Bildschirms durchschalten
 - `[` / `]`: zwischen den Dokumentationsabschnitten der obersten Ebene wechseln
-- `?`: Tastaturhilfe öffnen
 - `/`: Komponenten-Stories und Dokumentationsseiten in der Standard-Suchoberfläche der Shell durchsuchen
 - `F2`: die Standard-Einstellungsschublade der Shell öffnen
+- `F10`: die Schublade des Theme Inspectors öffnen oder schließen
 - Backtick: das Standard-Performance-HUD der Shell umschalten
 - `↑` / `↓`: durch die Zeilen des fokussierten Bereichs navigieren
 - `Enter` / `Space`: den fokussierten Leitfaden öffnen, eine Familie aufklappen, eine Komponente auswählen oder die fokussierte Zeile aktivieren

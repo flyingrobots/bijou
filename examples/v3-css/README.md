@@ -23,3 +23,5 @@ What to look for:
 - badges and the surrounding box pick up BCSS colors,
 - shrinking the terminal below 80 columns swaps the box styling,
 - `q` exits.
+
+[← Examples](../README.md)

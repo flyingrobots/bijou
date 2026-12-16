@@ -8,6 +8,12 @@ Tiny local explanatory overlay with directional placement.
 npx tsx examples/tooltip/main.ts
 ```
 
+## Keys
+
+- arrow keys move the `◆` target
+- `d` cycles the tooltip direction: `top`, `bottom`, `left`, `right`
+- `q` quits
+
 ## Use this when
 
 - the user needs a short local explanation near a target

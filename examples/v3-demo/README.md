@@ -19,3 +19,5 @@ What to look for:
 - live terminal dimensions in the UI,
 - `SPACE` increments the counter,
 - `q` or `ctrl+c` exits cleanly.
+
+[← Examples](../README.md)

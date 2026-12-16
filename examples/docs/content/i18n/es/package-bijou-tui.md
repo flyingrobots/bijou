@@ -26,8 +26,8 @@ npm install @flyingrobots/bijou @flyingrobots/bijou-node @flyingrobots/bijou-tui
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
-import { createSubAppAdapter, mount, type App } from '@flyingrobots/bijou-tui';
-import { createSurface } from '@flyingrobots/bijou';
+import { createSubAppAdapter, mount, type App, type ViewOutput } from '@flyingrobots/bijou-tui';
+import { createSurface, type Surface } from '@flyingrobots/bijou';
 
 type ChildMsg = { type: 'tick' };
 type ParentModel = {
@@ -54,22 +54,33 @@ const mapRight = createSubAppAdapter<ParentMsg, ChildMsg>({
   tick: (msg) => ({ type: 'right', msg }),
 });
 
+// mount() returns the child's view output, a Surface or a LayoutNode.
+// This child always returns a Surface.
+function asSurface(view: ViewOutput): Surface {
+  if ('rect' in view) throw new Error('expected a Surface');
+  return view;
+}
+
 const app: App<ParentModel, ParentMsg> = {
   init: () => [{ left: { count: 0 }, right: { count: 0 } }, []],
   update: (msg, model) => [model, []],
   view: (model) => {
     const [left] = mount(childApp, { model: model.left, onMsg: mapLeft });
     const [right] = mount(childApp, { model: model.right, onMsg: mapRight });
-    
+
     const screen = createSurface(80, 24);
-    screen.blit(left, 0, 0);
-    screen.blit(right, 40, 0);
+    screen.blit(asSurface(left), 0, 0);
+    screen.blit(asSurface(right), 40, 0);
     return screen;
   }
 };
 
 await startApp(app);
 ```
+
+`mount()` solo renderiza: su lista de comandos siempre está vacía. Usa
+`initSubApp()` y `updateSubApp()` en `init()` y `update()` del padre
+para ejecutar los comandos del hijo con sus mensajes asignados al padre.
 
 En hosts de Node, prefiere `startApp()` para la ruta de la primera app. Recurre a
 `run(app, { ctx })` cuando el host se encargue explícitamente de crear el contexto.
@@ -113,6 +124,10 @@ Elige la familia según la semántica de la interacción.
 - **`splitPane()`**: comparación dinámica de contexto principal/secundario.
 - **`grid()`**: regiones estables con visibilidad simultánea.
 - **`viewport()`**: la máscara de desplazamiento canónica para composiciones ricas.
+- **`findKeyBindingConflicts()`** / **`describeKeyBindingConflict()`**: informan de
+  combinaciones de teclas reclamadas más de una vez, dentro de un mapa de teclas o entre una página y
+  su marco, y nombran la asignación que gana en tiempo de ejecución. Las asignaciones desactivadas
+  también se informan.
 
 Para shells enmarcados, los hosts de Node pueden seguir prefiriendo `startApp(app)`: el arranque
 de Node alojado delega automáticamente en las apps enmarcadas que se ejecutan solas. Usa la
@@ -133,6 +148,27 @@ el bucle de runtime compartido sigue haciendo el trabajo pesado y la telemetría
 del frame permanece ligada al modelo de frame para la UI propia del shell. Para apps
 alojadas en Node, `startApp(app)` sigue siendo el arranque predeterminado.
 
+## Opciones del runtime
+
+`run(app, options)` acepta estas opciones. [API.md](./API.md#running-an-app)
+ofrece la tabla completa.
+
+| Opción | Predeterminado | Uso |
+| --- | --- | --- |
+| `ctx` | contexto predeterminado | El `BijouContext` para E/S, estilo y modo. |
+| `altScreen`, `hideCursor` | `true`, `true` | Pantalla alternativa, cursor oculto y sin ajuste de línea. El runtime aplica las tres cosas cuando cualquiera de las dos opciones es `true`; pon ambas en `false` para omitirlas. |
+| `mouse` | `false` | Entrada de ratón SGR en modo `drag`. |
+| `mouseMode` | ninguno | `'press'`, `'drag'` o `'any'`; definirlo activa la entrada de ratón. |
+| `middlewares` | ninguno | Middleware del bus de eventos, `(msg, next) => void`. |
+| `configurePipeline` | ninguno | Añade middleware al pipeline de renderizado. |
+| `surfaceBudget` | ninguno | Avisos no fatales de presupuesto de Surface y de tiempo. |
+| `commandBackpressureThreshold` | `1000` | Umbral de aviso de comandos pendientes; `0` lo desactiva. |
+| `css` | ninguno | Una hoja de estilos BCSS como cadena. |
+| `presenter` | ninguno | Un `SurfacePresenter` para un host que no es un terminal. |
+
+En los modos `static`, `pipe` y `accessible`, `run()` escribe el primer `view()`
+una vez y termina sin ejecutar los comandos de `init()`.
+
 ## Diagnóstico del runtime
 
 El EventBus expone datos de la cola de comandos mediante `getCommandDiagnostics()`.
@@ -144,6 +180,31 @@ El middleware del pipeline de renderizado es síncrono por contrato. Si un middl
 Promise, Bijou informa de un diagnóstico del pipeline, mantiene en marcha el frame actual
 e ignora cualquier continuación tardía de `next()` para que el orden de las etapas siga siendo
 determinista.
+
+## Apps de escena semántica
+
+Una `SemanticSceneApp` es una `App` que además proyecta su modelo a una escena
+`ui-scene-ir/1` con `viewScene()` y asigna una acción declarada a un
+mensaje con `dispatchAction()`. `createSemanticSceneController()` ejecuta esa
+app sin terminal ni DOM: valida cada escena, despacha solo los ids de
+acción que la escena actual declara y envía cada mensaje a través del
+EventBus a `update()`. `run()` no usa este contrato.
+
+Consulta el
+[contrato de aplicación de escena semántica](../../docs/topics/semantic-scene-app/README.md).
+
+## Hosts que no son terminales
+
+`SurfacePresenter` es una costura síncrona para un host que dibuja los frames por sí mismo,
+como un canvas de navegador. Pásale uno a `run()` como `RunOptions.presenter`. En el modo
+`interactive`, el runtime llama entonces a `enter?()`,
+`present(current, target, ctx)`, `onResize?(cols, rows)` y `exit?()`, y
+no escribe en `ctx.io` ningún byte de frame, pantalla, cursor ni ratón. `present()` debe
+leer lo que necesite antes de devolver el control, porque el runtime reutiliza ambas
+Surfaces. Una ejecución sin presentador no cambia, y la salida `static`, `pipe` y
+`accessible` lo ignora. El contrato no cubre una superposición de cursor
+de hardware, los hipervínculos OSC 8 ni el título de la ventana. El paquete del espacio de trabajo
+`@flyingrobots/bijou-web` lo usa en `mountBijouCanvas()`.
 
 ## Animación
 
@@ -325,6 +386,7 @@ eventos de función como `press`, `held`, `release`, `tap`, `double-tap`,
 `long-press`, y permite a las apps aportar sus propias cadenas de tipo de evento.
 
 ```typescript
+import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -336,7 +398,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const action = actions.handle(recognizer.observeKey(keyMsg, ctx.runtime.clock.now()));
+const action = actions.handle(recognizer.observeKey(keyMsg, resolveClock(ctx).now()));
 ```
 
 Usa `focusMapText()` o `focusMapSurface()` cuando la propiedad del foco y el orden de tabulación
@@ -418,10 +480,15 @@ Quien llama elige su propia política de caché; la biblioteca no tiene caché g
 
 ## Documentación
 
-- **[GUIDE.md](./GUIDE.md)**: la ruta rápida y productiva para construir apps.
-- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: doctrina del shell, shaders y detalles internos del movimiento.
-- **[Guía del pipeline de renderizado](../../docs/book/bijou-designs.pdf#page=332)**: orden de las etapas, `RenderState` y la verdad de `configurePipeline()`.
-- **[Sistema de diseño](../../docs/book/bijou-designs.pdf#page=338)**: guía semántica y patrones.
+- **[GUIDE.md](./GUIDE.md)**: la ruta rápida y productiva para construir apps, incluidas las teclas de las apps con marco y el enrutamiento de teclas.
+- **[API.md](./API.md)**: todas las exportaciones, agrupadas, con firmas y valores predeterminados.
+- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: motor del runtime, pipeline de renderizado, presentadores de Surface, transiciones e inspectores.
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: flujo de eventos, mapa de módulos y detalles internos de los subsistemas.
+- **[Tutorial de aplicación con marco](../../docs/guides/framed-app-tutorial.md)**: construye una app con marco paso a paso.
+- **[Contrato de aplicación de escena semántica](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` y su controlador.
+- **[Registro de cambios de 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03)**: notas de actualización para esta versión.
+- **[Guía del pipeline de renderizado (R49, registro histórico)](../../docs/book/bijou-designs.pdf#page=332)**: orden de las etapas, `RenderState` y `configurePipeline()`.
+- **[Sistema de diseño de Bijou (R50, registro histórico)](../../docs/book/bijou-designs.pdf#page=338)**: guía semántica y patrones.
 
 ---
 Hecho con 💎 por [FLYING ROBOTS](https://github.com/flyingrobots)

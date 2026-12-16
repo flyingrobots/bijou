@@ -3,7 +3,7 @@
 [English](README.md) · [Français](README.fr.md) · Español · [Deutsch](README.de.md)
 
 Si quieres aprender Bijou, empieza por
-[../../docs/DOGFOOD.md](../../docs/book/bijou-designs.pdf#page=292). Este archivo es la
+el capítulo DOGFOOD de la [edición completa congelada](../../docs/book/bijou-designs.pdf#page=292). Este archivo es la
 nota orientada a la implementación de la superficie actual de la aplicación DOGFOOD.
 
 Primer corte de DOGFOOD: una superficie de documentación guiada por historias, creada con el propio Bijou.
@@ -26,21 +26,22 @@ Para un índice de BlockLab en texto y una matriz de capturas sobre el mismo cat
 npm run blocklab:index
 ```
 
-Ahora aterrizas primero en una pantalla de título dedicada a pantalla completa: la aplicación dibuja una
-estela procedural de ondas sinusoidales apiladas mediante el shader del fondo de aterrizaje, escribiendo
-los colores de la estela en los fondos de las celdas mientras los glifos de densidad usan colores de
-primer plano a juego. Después usa [assets/Bijou.svg](../../assets/Bijou.svg) como
-máscara de glifos con fondo transparente en colores complementarios. La pantalla de aterrizaje
-mantiene un tratamiento sobrio:
-el arte del título V7, una indicación `Press [Enter]` centrada, el
-logotipo de [assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt) y una
-última línea reservada al pie con la guía para salir o continuar y la versión de Bijou. La
-marca de Bijou conserva el fondo de celda existente y deriva el primer plano complementario
-de la estela visible. El logotipo Braille de FlyingRobots mantiene transparentes las celdas vacías del recurso,
-conserva el fondo de celda subyacente para los glifos visibles y pinta esos glifos con el color opuesto al de
-ese fondo conservado.
+Primero aterrizas en una pantalla de título a pantalla completa. El fondo es un
+campo de ruido animado: glifos de densidad con los colores de tinta del tema de
+aterrizaje sobre su color de fondo. Delante, el título V8 hace rodar glifos
+Jacquard 12 alrededor de un cilindro, sobre una indicación `Press [Enter]`
+centrada dibujada con glifos Space Grotesk. El logotipo de
+[assets/flyingrobotslogo.txt](../../assets/flyingrobotslogo.txt) y una última
+línea reservada al pie, con la guía para salir o continuar y la versión de Bijou,
+completan la pantalla. En la salida `static`, `pipe` y `accessible`, la
+pantalla de título imprime sus datos de versión como texto.
 
-Solo en la pantalla de aterrizaje, `1-5` cambian entre los ajustes preestablecidos de paleta y `←` / `→` recorren los temas. La tecla de acento grave activa o desactiva en su lugar el HUD de rendimiento compartido del shell, `Esc` o `q` salen de inmediato allí, y cualquier otra tecla sin modificadores entra en el shell de documentación.
+Solo en la pantalla de aterrizaje, `1`–`6` eligen un tema de aterrizaje,
+`←` / `→` recorren los temas y `↑` / `↓` cambian la calidad de renderizado.
+La tecla de acento grave activa o desactiva en su lugar el HUD de rendimiento
+compartido del shell, `Esc`, `q` o `Ctrl+C` piden confirmación para salir, y
+`Enter` entra en el shell de documentación. Las demás teclas no hacen nada en
+la pantalla de aterrizaje.
 
 El ratón está activado en esta vista previa. En el shell de documentación, haz clic en un panel para
 darle el foco y usa la rueda para desplazar documentos largos o el contenido de la ayuda.
@@ -68,14 +69,14 @@ darle el foco y usa la rueda para desplazar documentos largos o el contenido de 
 ## Teclas
 
 - `Enter`: entrar en la documentación desde la página de aterrizaje
-- `Esc` / `q`: salir desde la página de aterrizaje
+- `Esc` / `q`: abrir la confirmación de salida desde la página de aterrizaje
 - `↑` / `↓`: recorrer los modos de calidad de la pantalla de aterrizaje antes de entrar en la documentación
-- `1` `2` `3` `4` `5`: cambiar los ajustes preestablecidos de tema de la pantalla de aterrizaje
+- `1`–`6`: cambiar los ajustes preestablecidos de tema de la pantalla de aterrizaje
 - `←` / `→`: recorrer los temas de la pantalla de aterrizaje
 - `[` / `]`: moverse entre las secciones de documentación de nivel superior
-- `?`: abrir la ayuda de teclado
-- `/`: buscar historias de componentes y páginas de documentación en la superficie de búsqueda estándar del shell
+- `/`: buscar historias de componentes y páginas de documentación en la interfaz de búsqueda estándar del shell
 - `F2`: abrir el cajón de ajustes estándar del shell
+- `F10`: abrir o cerrar el cajón del inspector de temas (Theme Inspector)
 - Acento grave: activar o desactivar el HUD de rendimiento estándar del shell
 - `↑` / `↓`: moverse por las filas del panel con el foco
 - `Enter` / `Space`: abrir la guía con el foco, expandir una familia, seleccionar un componente o activar la fila con el foco

@@ -1,6 +1,6 @@
-# `flex()`, `vstack()`, `hstack()`
+# `flexSurface()`, `vstack()`
 
-Responsive sidebar + main layout
+Responsive sidebar + main layout. Resize the terminal to see the layout reflow; `q` or `Ctrl+C` quits.
 
 ![demo](demo.gif)
 
@@ -14,12 +14,11 @@ npx tsx examples/flex-layout/main.ts
 
 ```typescript
 import { initDefaultContext } from '@flyingrobots/bijou-node';
-import { box, badge, separator, kbd, tree } from '@flyingrobots/bijou';
+import { box, separator, kbd, tree } from '@flyingrobots/bijou';
 import {
   run, quit, isKeyMsg, isResizeMsg, type App,
-  flex, vstack,
+  flexSurface, vstack,
 } from '@flyingrobots/bijou-tui';
-
 initDefaultContext();
 
 interface Model {
@@ -27,7 +26,14 @@ interface Model {
   rows: number;
 }
 
-type Msg = { type: 'quit' };
+interface Msg { type: 'quit' }
+
+function terminalSize(): Model {
+  return {
+    cols: Number.isFinite(process.stdout.columns) ? process.stdout.columns : 80,
+    rows: Number.isFinite(process.stdout.rows) ? process.stdout.rows : 24,
+  };
+}
 
 const sidebarContent = tree([
   { label: 'src', children: [
@@ -40,7 +46,7 @@ const sidebarContent = tree([
 ]);
 
 const app: App<Model, Msg> = {
-  init: () => [{ cols: process.stdout.columns ?? 80, rows: process.stdout.rows ?? 24 }, []],
+  init: () => [terminalSize(), []],
 
   update: (msg, model) => {
     if (isResizeMsg(msg)) {
@@ -53,16 +59,16 @@ const app: App<Model, Msg> = {
   },
 
   view: (model) => {
-    return flex(
+    return flexSurface(
       { direction: 'column', width: model.cols, height: model.rows },
       // Header
       { basis: 3, content: (w) => {
-        const header = `  ${badge('bijou', { variant: 'primary' })}  Dashboard  ${badge(`${model.cols}×${model.rows}`, { variant: 'muted' })}`;
+        const header = `  [bijou]  Dashboard  [${String(model.cols)}×${String(model.rows)}]`;
         return vstack(separator({ width: w }), header, separator({ width: w }));
       }},
       // Body: sidebar + main
       { flex: 1, content: (w, h) =>
-        flex(
+        flexSurface(
           { direction: 'row', width: w, height: h, gap: 1 },
           // Sidebar
           { basis: 24, content: () => {
@@ -73,7 +79,7 @@ const app: App<Model, Msg> = {
             const mainContent = box([
               'Main content area',
               '',
-              `Available: ${mw} cols`,
+              `Available: ${String(mw)} cols`,
               '',
               'Resize the terminal to see',
               'the layout reflow.',
@@ -90,7 +96,7 @@ const app: App<Model, Msg> = {
   },
 };
 
-run(app);
+void run(app);
 ```
 
 [← Examples](../README.md)
