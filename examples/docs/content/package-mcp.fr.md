@@ -17,7 +17,7 @@ Chaque outil accepte `output` : `text` renvoie le contenu rendu, `data` renvoie
 le `structuredContent` MCP, et `both` renvoie les deux. Choisir les données
 sémantiques si le consommateur a besoin de valeurs plutôt que d’art terminal.
 
-L’outil Mermaid n’a pas encore été publié. Compilez le serveur depuis cette copie du dépôt pour l’essayer. En mode données, Mermaid renvoie le code source, les options de rendu et les dimensions.
+Bijou 8.0.0 inclut l’outil Mermaid. En mode données, Mermaid renvoie le code source, les options de rendu et les dimensions.
 
 Transmettre le code Mermaid à `bijou_mermaid` dans le champ `source`. Le serveur détecte le type de diagramme à partir de l’en-tête. Utiliser `mode: "accessible"` pour obtenir une description des relations ou des valeurs du graphique. Le champ `terminalWidth` permet de choisir entre 20 et 240 colonnes (80 par défaut).
 

@@ -101,9 +101,8 @@ For a local checkout, run `npm run build` at the repository root before pointing
 
 ## bijou_mermaid
 
-This tool is unreleased. To try it now, build this checkout and use the local
-client configuration above. For a prerelease that includes the tool, install
-matching exact versions of `@flyingrobots/bijou` and `@flyingrobots/bijou-mcp`.
+The tool is included in Bijou 8.0.0. Install matching versions of
+`@flyingrobots/bijou` and `@flyingrobots/bijou-mcp`.
 
 Send Mermaid source to `bijou_mermaid` to render a diagram without a browser. Only `source` is required. This example uses the same arguments as the `bijou_docs` entry for `mermaid`.
 
