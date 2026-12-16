@@ -20,7 +20,7 @@ Anwendung bauen, ihre Mechanik verstehen, sie zuverlässig machen sowie sie
 ausliefern und pflegen. Es enthält praktisches Referenzmaterial und den
 Komponentenatlas.
 
-Das Archiv bewahrt 426 Leitfäden, Prinzipien, Designdokumente,
+Das Archiv bewahrt 417 Leitfäden, Prinzipien, Designdokumente,
 Release Notes, Audits und Retrospektiven als historische Anhänge. Ihre ursprünglichen
 Aussagen und ihr Status wurden nicht als aktuelle Implementierungsgarantien
 umklassifiziert. Die Gesamtausgabe bewahrt die kombinierte Veröffentlichung vom

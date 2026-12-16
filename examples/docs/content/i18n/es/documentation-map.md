@@ -19,7 +19,7 @@ El libro didáctico sigue a un monitor de trabajos a lo largo de cinco Partes: p
 de la aplicación, la comprensión de su maquinaria, cómo hacerla fiable, y su publicación
 y mantenimiento. Incluye material de referencia práctico y el atlas de componentes.
 
-El archivo preserva 426 guías, principios, registros de diseño,
+El archivo preserva 417 guías, principios, registros de diseño,
 notas de versión, auditorías y retrospectivas como apéndices históricos. Sus afirmaciones
 y estados originales no se han reclasificado como garantías de la implementación actual.
 La edición completa preserva la publicación combinada del 20 de octubre de 2026. El libro

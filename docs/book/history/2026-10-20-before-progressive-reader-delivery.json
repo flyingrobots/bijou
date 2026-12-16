@@ -1,11 +1,9 @@
 {
-  "id": "21a2e2bb-ffe4-4ff5-9a94-2c9701f76d9c",
   "status": "awaiting_filing",
   "integrity": "intact",
   "fingerprint": "4445c40be4917f6c7ff30aee6332c5eafc2a6e8a28d06d6000cfa726fb1039af",
-  "document_path": "/Users/j/git/reader/inbox/21a2e2bb-ffe4-4ff5-9a94-2c9701f76d9c/bijou-book-and-archive.md",
+  "document_path": "bijou-book-and-archive.md",
   "received_at": "2026-10-20T21:49:24.407552+00:00",
-  "supersedes": "bdf1d8e9-27fc-40bd-8417-7ebba2543691",
   "editions": {
     "teaching": {
       "pdf": "bijou-book.pdf",

@@ -186,7 +186,7 @@
       "status": "PASS",
       "detail": "gif bytes=122",
       "meta": {
-        "out": "/var/folders/wt/s8clst9955x1l0qblsl4925w0000gn/T/bijou-gif-opbwB3/frame.gif"
+        "out": "frame.gif"
       },
       "at": "2026-12-10T18:57:54.392Z"
     },

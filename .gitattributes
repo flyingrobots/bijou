@@ -37,3 +37,7 @@ examples/web-gpu/src/components/theme-switch.tsx -text
 # Vendored Unicode Character Database files: the generated width table records their SHA-256.
 scripts/unicode/ucd/** -text
 packages/bijou/src/core/text/generated/*.ts text eol=lf
+
+# Published PDFs contain binary streams.
+/docs/book/bijou-archive.pdf binary
+/docs/book/bijou-designs.pdf binary
