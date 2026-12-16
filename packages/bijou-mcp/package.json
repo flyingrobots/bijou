@@ -39,7 +39,7 @@
     "@flyingrobots/bijou": "8.0.0-alpha.5"
   },
   "devDependencies": {
-    "@flyingrobots/bijou-mermaid": "8.0.0",
+    "@flyingrobots/bijou-mermaid": "8.0.0-alpha.5",
     "@types/node": "^22.0.0",
     "esbuild": "0.28.1",
     "typescript": "^5.9.3"

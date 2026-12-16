@@ -73,7 +73,7 @@ export function renderLanes(db: GanttDb, options: LaneTerminalOptions, lanes: Ga
     height += ends.length;
   }
 
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 0, 0, db.title, palette.title);
   const format = (time: number) => timestamp(time).slice(max - min >= 86400000 ? 0 : 11);
   const tickWidth = max - min >= 86400000 ? 19 : 8;
