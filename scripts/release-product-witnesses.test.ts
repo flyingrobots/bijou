@@ -55,6 +55,22 @@ describe('release product witness CLI failures', () => {
     });
   });
 
+  it('accepts the sealed omission of tracked agent files', () => {
+    withCheckout((root, env) => {
+      const path = '.claude/fixture.md';
+      mkdirSync(resolve(root, '.claude'));
+      writeFileSync(resolve(root, path), 'fixture\n');
+      execFileSync('git', ['add', '--', path], { cwd: root, env, stdio: 'pipe' });
+      execFileSync('git', ['commit', '-qm', 'agent fixture'], { cwd: root, env, stdio: 'pipe' });
+      rmSync(resolve(root, path));
+
+      const result = invoke(root, env);
+      expect(result.status).toBe(1);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toContain('Witness failed: fresh-build');
+    });
+  });
+
   it('does not emit a receipt when the actual build process fails', () => {
     withCheckout((root, env) => {
       // This real checkout deliberately has no installed compiler.
