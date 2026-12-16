@@ -117,7 +117,7 @@ Verwende diesen Scaffolder, wenn du einen echten Shell-Starter willst und nicht 
 Optionen und Tasten der generierten Shell stehen in der
 [README von `@flyingrobots/bijou-tui-app`](../bijou-tui-app/README.md).
 Hinweise zum Upgrade stehen im
-[Änderungsprotokoll für 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03). Die
+[Änderungsprotokoll für 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800). Die
 historischen Quellen [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
 und [ARCHITECTURE (R5)](../../docs/book/bijou-designs.pdf#page=141) liefern
 älteren Kontext.

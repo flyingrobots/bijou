@@ -29,11 +29,14 @@ The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.
 - `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
 - A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.
 
-## [8.0.0] - 2026-12-03
+## [8.0.0]
 
-Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
+Stable candidate for the thirteen lock-step packages listed above.
 
 ### Added
+
+- Import the offline Mermaid Gantt renderer from `@flyingrobots/bijou/gantt`.
+- The Node and Bun adapters share a terminal host. Bun applications can import `@flyingrobots/bijou-bun`.
 
 - The `bijou_mermaid` MCP tool detects 33 diagram kinds and renders Unicode diagrams or accessible descriptions over stdio. The server bundles the private Mermaid renderer and Pele, with MIT notices in the package.
 

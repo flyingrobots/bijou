@@ -487,7 +487,7 @@ Der Aufrufer wählt seine eigene Caching-Strategie; die Bibliothek hat keinen gl
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Ereignisfluss, Modulübersicht und Interna der Subsysteme.
 - **[Tutorial für gerahmte Apps](../../docs/guides/framed-app-tutorial.md)**: Baue Schritt für Schritt eine gerahmte App.
 - **[Vertrag für Semantic-Scene-Apps](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` und ihr Controller.
-- **[Änderungsprotokoll für 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03)**: Hinweise zum Upgrade auf dieses Release.
+- **[Änderungsprotokoll für 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800)**: Hinweise zum Upgrade auf dieses Release.
 - **[Leitfaden zur Render-Pipeline (R49, historische Quelle)](../../docs/book/bijou-designs.pdf#page=332)**: Reihenfolge der Stufen, `RenderState` und `configurePipeline()`.
 - **[Bijou-Designsystem (R50, historische Quelle)](../../docs/book/bijou-designs.pdf#page=338)**: Semantische Hinweise und Muster.
 

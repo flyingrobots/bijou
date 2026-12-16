@@ -157,7 +157,7 @@ await app.run({ ctx });
   `escape` and `ctrl+c` before global keys.
 
 For release upgrade notes, see the
-[8.0.0 changelog](../../docs/CHANGELOG.md#800---2026-12-03). The
+[8.0.0 changelog](../../docs/CHANGELOG.md#800). The
 historical [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
 record covers the move to the shell-based app.
 

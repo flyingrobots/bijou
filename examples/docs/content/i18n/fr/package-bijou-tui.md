@@ -511,7 +511,7 @@ de cache ; la bibliothèque n'a pas de cache de polices global.
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)** : flux des événements, carte des modules et fonctionnement interne des sous-systèmes.
 - **[Tutoriel d'application encadrée](../../docs/guides/framed-app-tutorial.md)** : construire une application encadrée pas à pas.
 - **[Contrat des applications de scène sémantique](../../docs/topics/semantic-scene-app/README.md)** : `SemanticSceneApp` et son contrôleur.
-- **[Journal des modifications de la version 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03)** : notes de mise à niveau pour cette version.
+- **[Journal des modifications de la version 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800)** : notes de mise à niveau pour cette version.
 - **[Guide du pipeline de rendu (R49, document historique)](../../docs/book/bijou-designs.pdf#page=332)** : ordre des étapes, `RenderState` et `configurePipeline()`.
 - **[Bijou Design System (R50, document historique)](../../docs/book/bijou-designs.pdf#page=338)** : conseils sémantiques et modèles.
 

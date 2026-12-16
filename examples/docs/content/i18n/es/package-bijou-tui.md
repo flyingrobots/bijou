@@ -486,7 +486,7 @@ Quien llama elige su propia política de caché; la biblioteca no tiene caché g
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)**: flujo de eventos, mapa de módulos y detalles internos de los subsistemas.
 - **[Tutorial de aplicación con marco](../../docs/guides/framed-app-tutorial.md)**: construye una app con marco paso a paso.
 - **[Contrato de aplicación de escena semántica](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` y su controlador.
-- **[Registro de cambios de 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03)**: notas de actualización para esta versión.
+- **[Registro de cambios de 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800)**: notas de actualización para esta versión.
 - **[Guía del pipeline de renderizado (R49, registro histórico)](../../docs/book/bijou-designs.pdf#page=332)**: orden de las etapas, `RenderState` y `configurePipeline()`.
 - **[Sistema de diseño de Bijou (R50, registro histórico)](../../docs/book/bijou-designs.pdf#page=338)**: guía semántica y patrones.
 
