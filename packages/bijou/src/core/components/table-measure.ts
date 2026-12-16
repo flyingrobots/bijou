@@ -11,10 +11,7 @@ import type {
   TableColumn,
 } from './table-contract.js';
 
-const TABLE_EMOJI_PRESENTATION_RE = /\p{Emoji_Presentation}/u;
-
 export function tableGraphemeWidth(grapheme: string): number {
-  if (TABLE_EMOJI_PRESENTATION_RE.test(grapheme)) return 2;
   return graphemeClusterWidth(grapheme);
 }
 

@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Add random font and color actions and custom sample sizes",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/controls.ts",
+    "examples/font-showcase/deck.ts",
+    "examples/font-showcase/main.ts",
+    "examples/font-showcase/specimen.ts",
+    "tests/font-showcase.test.ts",
+    ".graft/receipts/font-showcase-controls.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "Workspace lint, strict example typecheck and all five focused font showcase tests passed."
+}

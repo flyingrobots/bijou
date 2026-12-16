@@ -1,15 +1,14 @@
 # Components: which one, when, and how
 
-Authority: the component-family guidance (`docs/design-system/component-families.md`, an archived source: read it in
-bounded chunks with `node --import tsx scripts/read-documentation.ts docs/design-system/component-families.md START
-LIMIT`). A parsed copy of the 37 families is `examples/components/generated/component-families.json`. Live
+Authority: the component-family guidance (`docs/design-system/component-families.md`, read it in bounded chunks with
+`node --import tsx scripts/read-documentation.ts docs/design-system/component-families.md START LIMIT`). Live
 examples of every variant in every mode: `npm run components`. Sources: `packages/bijou/src/core/components/`,
 `packages/bijou/src/core/forms/`, `packages/bijou-tui/src`.
 
 A **family** is one semantic job; its functions are the components. Pick by job: read *Use when* and *Avoid when*,
 then follow the content guidance. Every component takes `ctx?` (mode and theme); pass it explicitly in tests.
 
-## The 37 families
+## The 36 families
 
 Format: **Family** `functions` [ownership]: use when / avoid when / content / lowering.
 
@@ -40,89 +39,64 @@ Format: **Family** `functions` [ownership]: use when / avoid when / content / lo
 10. **Explainability walkthroughs** `explainability()` [core]: an AI recommendation with rationale, evidence,
     governance, and one next action / generic status, or dressing speculation as authority / title is the
     recommendation; `[AI]` provenance; sections stay separate.
-11. **Guided flows** `guidedFlow()` [core]: one calm recommendation or setup path with an explicit next action,
-    not a full wizard / AI-mediated content needing provenance (use `explainability()`), or only location in a
-    process (use `stepper()`) / title is the outcome; short step titles with honest status; one imperative next
-    action / pipe lowers to indented sections and a labelled next action.
-12. **Inspector panels** `inspector()` [core]: a calm side summary of the current selection / a recommendation or an
-    alert / the selection outranks supporting copy. Related: `inspectorDrawer()` [TUI] puts inspector content in a
-    shell-owned drawer overlay; `preferenceListSurface()` [core] renders settings-style rows (toggles as `☑`/`☐`).
-13. **Formatted documents** `markdown()` [core]: bounded help, reference, release notes / deep navigation or layout
+11. **Inspector panels** `inspector()` [core]: a calm side summary of the current selection / a recommendation or an
+    alert / the selection outranks supporting copy.
+12. **Formatted documents** `markdown()` [core]: bounded help, reference, release notes / deep navigation or layout
     / scannable headings; move to `pager` once it becomes reading.
-14. **Linked destinations** `hyperlink()` [core]: the destination matters / untrusted targets or app actions /
+13. **Linked destinations** `hyperlink()` [core]: the destination matters / untrusted targets or app actions /
     describe the destination; never "click here"; pipe shows text plus URL.
-15. **Dividers** `separator()`, `separatorSurface()` [core]: a boundary without containment / content needs its own
+14. **Dividers** `separator()`, `separatorSurface()` [core]: a boundary without containment / content needs its own
     region / the label names the next section.
 
 ### Choice and forms (core, async prompts)
-16. **Text entry** `input()`, `textarea()`: free text / enumerable choices.
-17. **Single choice** `select()`, `filter()`: a stored value (`filter` when search is the real job) / choosing runs a
+15. **Text entry** `input()`, `textarea()`: free text / enumerable choices.
+16. **Single choice** `select()`, `filter()`: a stored value (`filter` when search is the real job) / choosing runs a
     command (use the command palette).
-18. **Multiple choice** `multiselect()`: building a set.
-19. **Binary decision** `confirm()`: a genuinely binary decision; state the consequence of yes and of no; name the
+17. **Multiple choice** `multiselect()`: building a set.
+18. **Binary decision** `confirm()`: a genuinely binary decision; state the consequence of yes and of no; name the
     target of destructive actions.
-20. **Staged forms** `group()`, `wizard()`: related inputs in a progression; one goal per step.
+19. **Staged forms** `group()`, `wizard()`: related inputs in a progression; one goal per step.
 
 ### Organization
-21. **Peer navigation** `tabs()` [core]: peer views with one active / order or hierarchy is the point / short
+20. **Peer navigation** `tabs()` [core]: peer views with one active / order or hierarchy is the point / short
     destination names, never actions; counts go in `badge`.
-22. **Progressive disclosure** `accordion()`, `interactiveAccordion()`: detail secondary to a summary / peers that
+21. **Progressive disclosure** `accordion()`, `interactiveAccordion()`: detail secondary to a summary / peers that
     deserve navigation.
-23. **Path and progress** `breadcrumb()`, `stepper()`, `paginator()` [core]: wayfinding or process progress / tabs or
+22. **Path and progress** `breadcrumb()`, `stepper()`, `paginator()` [core]: wayfinding or process progress / tabs or
     lists express it better.
-24. **Motion and shader effects** `canvas()`, transition shaders, `animate()`, `timeline()` [TUI]: motion clarifies a
+23. **Motion and shader effects** `canvas()`, transition shaders, `animate()`, `timeline()` [TUI]: motion clarifies a
     change / decoration that harms reading / static shows the final state, pipe drops the effect.
-25. **Expressive branding** `loadRandomLogo()`, `gradientText()` [core]: splash, docs, launch moments / routine
+24. **Expressive branding** `loadRandomLogo()`, `gradientText()` [core]: splash, docs, launch moments / routine
     chrome or critical labels / never put meaning in gradient colour.
-26. **Mode-aware custom primitives** `renderByMode()` [core]: an app primitive that must lower honestly / an existing
+25. **Mode-aware custom primitives** `renderByMode()` [core]: an app primitive that must lower honestly / an existing
     family fits / every branch carries the same meaning.
 
 ### Data and browsing
-27. **Dense comparison** `table()`, `tableSurface()`, `navigableTable()`, `navigableTableSurface()`: row and column
+26. **Dense comparison** `table()`, `tableSurface()`, `navigableTable()`, `navigableTableSurface()`: row and column
     comparison / hierarchy or one dimension / headers name comparable attributes; pipe is TSV (`pipeFormat`).
-28. **Hierarchy** `tree()`, `filePicker()`, `filePickerSurface()`: single-parent nesting / graphs or comparison.
-29. **Lists** `enumeratedList()`, `browsableList()`, `browsableListSurface()`: one-dimensional scanning; lead each row
+27. **Hierarchy** `tree()`, `filePicker()`, `filePickerSurface()`: single-parent nesting / graphs or comparison.
+28. **Lists** `enumeratedList()`, `browsableList()`, `browsableListSurface()`: one-dimensional scanning; lead each row
     with its most distinguishing label.
-30. **Temporal or dependency views** `timeline()`, `dag()`, `dagSlice()`, `dagStats()`, `dagPane()`: time or
+29. **Temporal or dependency views** `timeline()`, `dag()`, `dagSlice()`, `dagStats()`, `dagPane()`: time or
     causality is the structure / a table or tree is enough, or the graph is wallpaper.
-31. **Viewport and scroll panes** `viewport()`, `viewportSurface()`, `pager()`, `pagerSurface()`, `focusArea()`,
+30. **Viewport and scroll panes** `viewport()`, `viewportSurface()`, `pager()`, `pagerSurface()`, `focusArea()`,
     `focusAreaSurface()` [TUI]: a bounded pane for reading / row semantics (use a table or list).
 
 ### Overlay and shell (TUI)
-32. **Overlay primitives** `tooltip()`, `drawer()`, `modal()`, `toast()`: layered interaction / content that belongs
+31. **Overlay primitives** `tooltip()`, `drawer()`, `modal()`, `toast()`: layered interaction / content that belongs
     in the document or shell. Overlays accept Surface content.
-33. **Notification system** `pushNotification()`, `dismissNotification()`, `tickNotifications()`,
+32. **Notification system** `pushNotification()`, `dismissNotification()`, `tickNotifications()`,
     `renderNotificationStack()`, `renderNotificationHistory()`: messaging as a system with history / the user must
     stop and decide (use a modal).
-34. **App shell** `createFramedApp()`, `statusBar()`, `statusBarSurface()`, `commandPalette()`,
-    `commandPaletteSurface()`: multiple views, overlays, navigation / one screen. The palette groups actions and
-    navigation by intent; events go to notifications, not the status rail.
-35. **Keybinding help** `createKeyMap()`, `helpView()`, `helpShort()`, `helpFor()`, and `helpViewSurface()`,
-    `helpShortSurface()`, `helpForSurface()`: discoverable shortcuts / help that only restates visible labels.
-36. **Workspace layout** `splitPane()`, `grid()`, `flex()`, `vstack()`, `hstack()`, `place()` and their Surface forms
-    (`splitPaneSurface()`, `gridSurface()`, `flexSurface()`, `vstackSurface()`, `hstackSurface()`, `placeSurface()`):
+33. **App shell** `createFramedApp()`, `statusBar()`, `commandPalette()`: multiple views, overlays, navigation / one
+    screen. The palette groups actions and navigation by intent; events go to notifications, not the status rail.
+34. **Keybinding help** `createKeyMap()`, `helpView()`, `helpShort()`, `helpFor()`: discoverable shortcuts / help
+    that only restates visible labels.
+35. **Workspace layout** `splitPane()`, `grid()`, `flex()`, `vstack()`, `hstack()`, `place()` and `*Surface` forms:
     spatial arrangement helps / a sequential flow is clearer. Pipe gives a sensible sequential order.
-37. **Data visualization** `sparkline()`, `brailleChartSurface()`, `statsPanelSurface()`, `perfOverlaySurface()`
+36. **Data visualization** `sparkline()`, `brailleChartSurface()`, `statsPanelSurface()`, `perfOverlaySurface()`
     [core], plus `@flyingrobots/bijou/viz`: trends at a glance / precision (use a table) / pass `min`/`max` when
     comparing; accessible speaks the trend.
-
-## Exported Components outside the family guidance
-
-These are exported and documented in source, but no family entry names them. Prefer a family Component when one
-fits.
-
-- `note({ message, title? })` [core, forms]: a display-only step in a `group()` or `wizard()` flow; resolves to
-  `undefined`. Pipe and accessible print `Note: {message}`.
-- `constrain(content, { maxWidth?, maxHeight? })` [core]: clips a multiline string with an ellipsis in `interactive`
-  and `static`; `pipe` and `accessible` pass the content through unchanged.
-- `timer(ms)`, `createTimer({ duration, ... })`, `createStopwatch()` [core]: a formatted time, a live countdown, a
-  live count-up. Accessible output reads `2 minutes, 30 seconds`; pipe prints `02:30`.
-- `withHiddenCursor(io, fn)` and `cursorGuard(io)` [core]: hide the cursor for the length of `fn` and always restore
-  it.
-- `proseSurface(text, { width })` and `contentSurface(text)` [TUI]: bring wrapped prose or preformatted text onto the
-  Surface path.
-- Developer overlays [TUI]: `layoutInspectorOverlay()`, `focusMapSurface()`, `inputRoutingInspectorSurface()`,
-  `surfaceDiffSurface()`, `debugOverlay()` (composites `perfOverlaySurface()`), `renderFramePerfHudOverlay()`.
 
 ## Choosing between look-alikes
 
@@ -158,6 +132,5 @@ fits.
   `confirm({ title, defaultValue? })`: all return Promises.
 - Overlays return `Overlay { content, surface?, row, col }`: `modal({ body, screenWidth, screenHeight, title?, hint? })`,
   `drawer({ content, anchor, width|height, screenWidth, screenHeight })`, `toast({ message, variant?, anchor? })`
-  (variants `success`, `error`, `info`; no warning variant), `tooltip({ content, row, col, direction? })`.
-  `toast()` and `tooltip()` also require `screenWidth` and `screenHeight`; `drawer()` defaults `anchor` to the right edge.
+  (no warning variant), `tooltip({ content, row, col, direction? })`.
 - Notifications: `pushNotification(state, { title, message?, variant?, tone?, durationMs?, placement?, action? }, nowMs)`.

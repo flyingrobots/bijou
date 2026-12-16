@@ -2,12 +2,111 @@
 
 All notable changes to this project will be documented in this file.
 
-All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
+All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyingrobots/bijou-bun`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`) are versioned in lock-step.
 
 ## [Unreleased]
 
+## [8.0.0-alpha.5] - 2026-12-14
+
+The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.
+
+### Added
+
+- Import the offline Mermaid Gantt renderer from `@flyingrobots/bijou/gantt`.
+- The Node and Bun adapters share a terminal host. Bun applications can import `@flyingrobots/bijou-bun`.
+
+- The experimental Mermaid workspace renders diagrams to Bijou Surfaces. Its showcase includes Risque headings, a title and closing slide, progress, dissolve transitions, theme selection, and a toggleable TypeScript listing with Graft syntax highlighting.
+- The Google Fonts specimen deck supports live text, face and color controls, custom sizes, random picks, gradient sweeps, and center-out grid stagger.
+- `@flyingrobots/bijou-tui` exports `SplitText` for raster text entrances, Surface gradients, and numeric property tweens with easing, repeats, yoyo, and grid stagger.
+- [Mermaid Gantt lanes](../packages/bijou-mermaid/GANTT.md) group intervals by task and expose selected cells, time labels and duration labels.
+
+### Changed
+
+- The release dry run covers every package in the publish matrix.
+- Scripted TUI runs preserve external mock clock ordering. ESLint ratchet failures include file and line locations.
+
+- The Mermaid showcase offers ten light and dark theme pairs. Press **F3** to browse families and **Ctrl+T** to switch light or dark within a family. Pie slices use colored Braille dots with matching legend entries.
+- `bijou-dark` and `bijou-light` use the Theme Book survey’s median page and body text colors. Focus and status colors use adjusted contrast and separation.
+- A sweep for old repository and language names found no maintained-doc line to change. The remaining `jedit` mentions name the editor app in generated book files, release history or accepted decision records, so they stay unchanged.
+
+## [8.0.0] - 2026-12-03
+
+Stable release across all eleven lock-step packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/bijou-tui`, `@flyingrobots/bijou-tui-app`, `@flyingrobots/bijou-web`, `create-bijou-tui-app`, `@flyingrobots/bijou-i18n`, `@flyingrobots/bijou-i18n-tools`, `@flyingrobots/bijou-i18n-tools-node`, `@flyingrobots/bijou-i18n-tools-xlsx`, `@flyingrobots/bijou-mcp`).
+
 ### Fixed
 
+- Framed apps (`createFramedApp`) now pass their own `BijouContext` to `shouldUseShellQuitConfirm()` when routing `q` and opening the quit-confirmation dialog, instead of reading the process-wide default context (flyingrobots/bijou#917).
+
+- Every entry on the DOGFOOD Blocks page renders its live `interactive` block drawing instead of framed slot boxes, and the `AppShell` preview sizes its nested `ReaderSurface` and `InspectorPanel` to fit inside the shell's regions without clipping (flyingrobots/bijou#942).
+
+- DOGFOOD, BlockLab, Storybook, and other terminal examples resolve workspace packages from the current checkout. They can launch after `npm ci` even when package build output is absent or stale.
+
+- The key parser reads arrow, `Home` and `End` keys sent with modifiers in the
+  `CSI 1;modifier` form (for example `ESC [1;6D`, Ctrl+Shift+Left). Before,
+  they parsed as `unknown`, so the frame's `Ctrl+Shift` dock keys and any other
+  modified arrow binding could not be typed in a terminal
+  (flyingrobots/bijou#572).
+
+- Transition animations play only in `interactive` mode (flyingrobots/bijou#1011). A framed app built with a `static`,
+  `pipe` or `accessible` context switches pages and toggles its footer at once, with no transition, and the components
+  library's variant carousel and family slide neither animate nor wait on an animation timer outside `interactive`.
+  In `interactive` nothing changes.
+
+- Surface text accepts wide graphemes. `createTextSurface`, `createSegmentSurface` and `segmentSurfaceText` used to
+  throw on any grapheme wider than one cell, so every surface Component threw on East Asian or emoji text
+  (flyingrobots/bijou#859). A wide grapheme now takes its lead cell and an empty continuation cell, the convention
+  `writeSurfaceGrapheme` and the packed cell format already use, so `createTextSurface('漢字')` is four cells wide.
+  `segmentSurfaceText` returns one entry per cell and no longer takes a purpose argument. The new
+  `clipSurfaceCells` clips without cutting a wide grapheme in half, and the separator, box title, UI scene lowering
+  and its parity witness use it. Surfaces that rendered before are unchanged.
+- `DividerBlock` draws a divider. In `interactive` and `static` mode it now draws one labelled rule at the requested
+  width, instead of one framed box per slot (flyingrobots/bijou#935). `style` picks the line (`rule`, `heavy`,
+  `double` or `dashed`), and `density: 'spacious'` adds a blank row above and below it. Its `pipe` and `accessible`
+  output and its facts are unchanged. `renderStandardSectionBlock` takes an optional drawing function for
+  `interactive` and `static` mode, which the other standard blocks will use to draw themselves
+  (flyingrobots/bijou#934).
+- `TextEntryBlock`, `SingleChoiceBlock`, `MultipleChoiceBlock` and `BinaryDecisionBlock` draw form controls. In
+  `interactive` and `static` mode, instead of one framed box per slot, `TextEntryBlock` draws its field label, a
+  bordered input holding the value (or the dimmed placeholder when the value is empty) and its validation line;
+  `SingleChoiceBlock` draws one radio row per option with the selected option filled; `MultipleChoiceBlock` draws a
+  checkbox row for every checked and unchecked option; and `BinaryDecisionBlock` draws yes and no choices with the
+  selected one emphasised, then its consequence, confirmation and disabled reason (flyingrobots/bijou#937). Long slot
+  text wraps at the requested width, and a Surface slot value is drawn with its own styles. Their `pipe` and
+  `accessible` output and their facts are unchanged.
+- `AppShell`, `ReaderSurface` and `InspectorPanel` draw their regions. In `interactive` and `static` mode they now draw
+  one framed layout instead of one framed box per slot (flyingrobots/bijou#941). `AppShell` puts navigation beside the
+  content and the inspector on the trailing side, then lists the overlays and the status row below a rule.
+  `ReaderSurface` puts navigation and outline columns beside the content. `InspectorPanel` shows the selection as a
+  heading, the details one per row and the actions as one cue row. Below 44 columns the regions stack. A Surface slot
+  value, such as a nested block, is placed cell by cell. Text wraps at its words. Their `pipe` and `accessible` output
+  and their facts are unchanged.
+- The navigation standard blocks draw themselves. In `interactive` and `static` mode, instead of one framed box per
+  slot, `PeerNavigationBlock` draws previous, current and next on one row with direction marks, `PathProgressBlock`
+  draws a stepper that marks the step named by `current`, `ProgressiveDisclosureBlock` draws a disclosure that shows
+  `details` only when `state` is `open`, and `LinkDestinationBlock` draws a link with its destination, kind and
+  status (flyingrobots/bijou#938). Long slot text wraps instead of being cut, a slot that holds a nested block's
+  Surface is drawn cell by cell, and rows start at the logical start edge under right-to-left. Their `pipe` and
+  `accessible` output and their facts are unchanged.
+- The document blocks draw formatted content. In `interactive` and `static` mode, `FormattedDocumentBlock` draws its
+  heading, wrapped body, callout as an info alert and code as an indented code block; `ExplainabilityWalkthroughBlock`
+  draws its title, numbered steps and labelled evidence, decision and next step; `FramedGroupBlock` draws one frame
+  titled with its `title`, marking the selected item; and `BrandEmphasisBlock` draws the brand, an accent rule and the
+  tagline (flyingrobots/bijou#939). Slot text wraps to the width, a nested Surface slot keeps its own cells, and
+  their `pipe` and `accessible` output and facts are unchanged.
+- The six status standard blocks draw as status Components. In `interactive` and `static` mode, `InlineStatusBlock`
+  draws a status badge with its label and message, `InFlowStatusBlock` an alert whose variant follows `severity`,
+  `TransientOverlayBlock` a framed notice, `ActivityStreamBlock` one entry per event with the selected one marked,
+  `ShortcutCueBlock` a row of key cues, and `ProgressIndicatorBlock` a progress bar whose filled length follows
+  `percent`, instead of one framed box per slot (flyingrobots/bijou#936, flyingrobots/bijou#934). Slot text wraps to
+  the width instead of being cut, and a Surface slot is drawn with its cells unchanged. Their `pipe` and `accessible`
+  output and their facts are unchanged.
+- The data standard Blocks draw their data. In `interactive` and `static` mode `DenseComparisonBlock` draws its title
+  over a table with one header row and one data row, `HierarchyBlock` a tree with the selected node marked,
+  `ExplorationListBlock` its facet as a badge and its items with the selected one marked above the preview,
+  `TemporalDependencyBlock` a timeline of its events with the dependency below, and `ModeAwarePrimitiveBlock` its
+  primitive as a badge with its fact and value, instead of one framed box per slot (flyingrobots/bijou#940). Long slot
+  text wraps at words, and a slot that holds a Surface is drawn cell by cell. Their `pipe` and `accessible` output and
+  their facts are unchanged.
 - Shatter's debris settles. A falling glyph now lands in its own cell when the cell under it is the floor or the
   pile, where it used to land one cell above. That jump made settling glyphs climb in a column forever, which looked
   like cells left behind. A glyph that the pile grew around, or whose cell was taken while it fell, moves to the
@@ -15,35 +114,112 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
-- Tests cover runtime behaviour only. 55 test files and 6 support files are
-  removed, and 68 test files lose assertions, about 4,300 lines in all. What
-  went: assertions on the wording or existence of Markdown documents, design
-  records, release packets and the changelog; checks that grep TypeScript,
-  JSON, CSS or workflow YAML for text (barrel exports, `package.json`
-  scripts, CI job settings, git-locks use); and pinned counts of documentation
-  and debt inventories. Tests that run code stay, including code that takes
-  Markdown as input and the debt ratchets' pass/fail results.
-- Every public export of `@flyingrobots/bijou` and `@flyingrobots/bijou-tui` is
-  documented, in new `packages/bijou/API.md` and `packages/bijou-tui/API.md`
-  references. The bijou-node, bijou-mcp (all 24 tool inputs), bijou-web and
-  i18n package READMEs cover their full public API. `docs/development.md`
-  has a script reference and describes every CI workflow; every example
-  directory has a README and an entry in `examples/README.md`. German, Spanish
-  and French translations of the READMEs and DOGFOOD articles follow the
-  corrected English.
-- DOGFOOD reads as v8 throughout. The Release page's What's New and Migration
-  Guide come from live `docs/releases/8.0.0/whats-new.md` and
-  `migration-guide.md`, translated into French, Spanish and German, instead of
-  the archived `8.0.0-rc.1` records, and are no longer labelled historical
-  references. Both say that 8.0.0 is prepared on `main` and not yet published.
-  The V7 Product Truth and V7 Launch Wake release titles, their 76 localization
-  rows and their guides are removed; the V8 title is the only one. The DOGFOOD
-  README describes the current landing screen: a noise background, the V8
-  cylinder title, six landing themes and the quit confirmation.
-- The README, package READMEs, contributor guides and the Bijou skill describe
-  current `main`: right-to-left Components, Sapphire Noir, `SurfacePresenter`,
-  `@flyingrobots/bijou-web` (not published), the browser suite as the one
-  suite outside the seal, eight CI shards, and no Windows lane.
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
+- `isWideChar()` and every width built on it (`graphemeClusterWidth()`,
+  `graphemeWidth()`, wrapping, truncation and table widths) follow UAX #11
+  East_Asian_Width from the Unicode Character Database 18.0.0: W and F are two
+  cells, everything else one. The table is generated by
+  `npm run unicode:wide-table` from the vendored `EastAsianWidth.txt`
+  (Unicode License v3) into
+  `packages/bijou/src/core/text/generated/east-asian-wide.ts`, and a test
+  holds it to the generator. Emoji-presentation symbols such as `⌚` and `☕`,
+  Yi, Tangut, Khitan, Nushu and the kana supplements are now two cells;
+  Ambiguous U+3248..U+324F, U+303F and text-presentation emoji-block symbols
+  such as U+1F321 are now one cell (two with U+FE0F). Regional indicators stay
+  two cells by policy, so flags are unchanged. The same generated file lists
+  the UAX #11 H (Halfwidth) ranges that `graphemeClusterWidth()` counts as a
+  cell when they extend a cluster. `npm run unicode:width-report` lists every
+  change (#860).
+  `packed-bijou-cells/1` validation follows the new widths without a new
+  format id, so a receipt that was valid can now be rejected and the reverse:
+  `isSafeUnitGlyph()` now rejects a direct glyph that became two cells, such as
+  `☕` (U+2615) or `ᄀ` (U+1100), with `invalid-glyph`, and accepts a side-table
+  glyph that became one cell, such as `🌡` (U+1F321), that it used to reject.
+  A consumer that stores or checks packed receipts sees this change.
+
+- A pull request whose every path is `docs-only` runs only CI's fast lane (DL-046, flyingrobots/bijou#1020): the
+  build, lint, the docs and DOGFOOD gates, the DOGFOOD smoke and the tests that read `docs/`, instead of the full
+  suite, the browser suite, the cross-platform and Windows units and the bench. One `Verification gate` job reports
+  which lane ran and passes only when that lane passed. Any other pull request, `main` and tags run the full lane.
+
+- DL-046 records that a pull request whose every path classifies `docs-only` merges on CI's fast lane, which runs
+  the build, lint, the tests that read `docs/` and the DOGFOOD smoke (flyingrobots/bijou#1019). It amends DL-030;
+  every other pull request, `main` and release tags keep the full lane.
+
+- The web-gpu showcase page fits the window from the `lg` width up and never scrolls: the Surface fills the space
+  beside one panel that holds Controls, HUD and Keys (flyingrobots/bijou#1008). The panel is compact enough for a
+  1440 × 900 window, and a shorter one scrolls the panel, not the page. The fallback and problem alerts moved to the
+  top of the panel, so nothing that appears resizes the canvas. The DOM check and gallery pages are unchanged.
+
+- DL-039 records that machine-drafted translations enter the catalogs as `current`, as the French, Spanish and
+  German translations did, with an outstanding native-speaker review noted once per locale
+  (flyingrobots/bijou#960).
+
+- `npm run test:local -- <files>` runs the Vitest unit tests directly on this machine, outside the seal and outside
+  CI, for a quick answer while working (flyingrobots/bijou#1012). It builds with `tsc -b`, then runs Vitest with
+  `scripts/vitest-local.config.ts`, which shares the sealed config's settings without its guard. It is not a gate:
+  CI still gates merges and `npm run verify:sealed` releases, and `npm test` stays sealed.
+
+- DL-040 records that Bijou's i18n packages become an independent localization toolkit that works especially well
+  with Bijou: the core never imports Bijou, Bijou-specific behaviour moves to an adapter package, and the plan is
+  container flyingrobots/bijou#992 (flyingrobots/bijou#993).
+
+- The web-gpu showcase switches the cell font while the app runs, from a Cell font select above the Surface:
+  JetBrains Mono, now the default, Sometype Mono, Geist Mono, Space Mono or VT323, each bundled from fontsource
+  (flyingrobots/bijou#1006). The demo is chosen from a select beside it, which replaces the Controls card's App
+  buttons. The app keeps its model and backend and every cell redraws at once; each font has a size that fits the same 9 × 18 cell, so the grid never
+  changes. A HUD row names the font, the command palette lists the five, and `?font=` picks the first.
+
+- DL-041 names the independent i18n toolkit Turnphrase: the core packages `turnphrase`, `turnphrase-tools`,
+  `turnphrase-node` and `turnphrase-xlsx` never import Bijou, and `turnphrase-bijou` carries the Bijou adapter
+  (flyingrobots/bijou#968).
+
+- The web-gpu gallery has a Four Modes demo: any other showcase app in all four output modes at once, a 2×2 grid of
+  `interactive`, `static`, `pipe` and `accessible` panes driven by the same keys (flyingrobots/bijou#1009).
+  `?app=four-modes&of=<id>` picks the app, and F8 and Shift+F8 step through the others. The bottom row says when an
+  app looks the same in every mode. The components library's previews now start in the context's mode, which is
+  `interactive` on the showcase page as before.
+
+- DL-042 records that catalog messages use Unicode MessageFormat 2 for plural, select, inline formatting and markup,
+  with today's `{name}` placeholders migrating to `{$name}` (flyingrobots/bijou#970).
+
+- The web-gpu showcase draws its cells and its monospace chrome in Sometype Mono, bundled from
+  `@fontsource-variable/sometype-mono` as Geist already is, so the demos look the same on every machine instead of
+  using whichever of Menlo, DejaVu Sans Mono or Liberation Mono the host has (flyingrobots/bijou#1003). A mount waits
+  up to three seconds for the face, then draws with those fonts as fallbacks; box-drawing, block and braille
+  glyphs, which Sometype Mono lacks, still come from them.
+
+- DL-043 records that each translation carries a review state (`missing`, `machine`, `reviewed`) and a separate
+  `stale` flag; existing French, Spanish and German values migrate to `machine` (flyingrobots/bijou#981).
+
+- Git hooks no longer run the sealed suite. The pre-commit hook runs only the dependency-free Code Dojo checks
+  (staged-file size, core purity, the mock ban and graft receipts) on the host, in seconds, and there is no pre-push
+  hook (flyingrobots/bijou#956). GitHub CI on the exact head gates every merge. `npm run verify:sealed` runs the
+  former commit and push gates in the seal and is the local release gate; the publish workflow runs the suite
+  sealed on GitHub. AGENTS.md, CONTRIBUTING.md and `docs/guides/sealed-tests.md` say so.
+- DL-044 records how documents are translated: one segment per Markdown block, inline markup replaced by numbered
+  tokens, ids that survive edits elsewhere, and the string-table and XLIFF 2 mapping (flyingrobots/bijou#987).
+
+- The local sealed test worker uses the CPUs and memory Docker has. It was fixed at 2 CPUs, 4 GiB and 2 Vitest
+  workers. It now takes Docker's CPUs minus 2 (between 2 and 8) and its memory minus 2 GiB (between 4 and 8 GiB),
+  and runs one Vitest worker per CPU, never more than one per GiB (flyingrobots/bijou#953). On a 10-CPU workstation
+  with an 8 GB Docker VM the pre-push full suite took 271 s instead of 467 s. A 4-CPU GitHub runner keeps 2 CPUs.
+  The worker is renamed `bijou-sealed-tests-v2`; `docs/guides/sealed-tests.md` records the sizing.
+- DL-045 records the ids, aliases and fallback of the seven new DOGFOOD locales (`zh-Hans`, `ja`, `ko`, `pt-BR`,
+  `it`, `ru`, `ar`); Traditional Chinese tags resolve to English until a `zh-Hant` locale exists
+  (flyingrobots/bijou#673).
+
+- CI tests Windows again. The new job "Focused Unit Tests (windows, Node 22, outside the seal)" runs the Linux focused
+  lane's tests on a fresh GitHub-hosted Windows runner, outside the sealed runner, because the sealed Windows worker
+  ran out of storage before any test started (flyingrobots/bijou#932, flyingrobots/bijou#788). Its config, `scripts/vitest-windows.config.ts`,
+  refuses to load anywhere else, and `tests/ci-windows-job.test.ts` holds the job to its install, build, typecheck and test
+  commands and its list to the Linux lane's. `docs/guides/sealed-tests.md` and `AGENTS.md` record it as the second
+  exception to the seal. The suite's Vitest settings move to `scripts/vitest-shared-config.ts`, which both configs use.
+  The sealed Windows launcher (`scripts/docker-seal/windows.mjs`, its worker, image and bootstrap, and their tests) is
+  removed. The guards now refuse any Windows execution, and the local-path policy no longer admits Windows paths.
 
 - `createSurface` encodes its fill cell once and copies those bytes, instead of encoding every cell: a 210x50
   Surface is created in about 0.6 ms instead of 8 ms, which makes every full-screen Surface and composite cheaper.
@@ -73,6 +249,14 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   `createSoloApp` (`examples/fun/solo.ts`) and `loadSolo`. `npm run fun` lists and switches every demo as before.
   Origin: flyingrobots/bijou#902.
 
+- The sealed runner takes `--no-consumer-graphs`, which skips warming npm's
+  cache for the consumer graphs after the lockfile install. CI's full-suite
+  shards use it: the suite's only packed install, the CLI test of
+  `create-bijou-tui-app`, has no external runtime dependencies, so it needs
+  nothing from that cache, and the suite passed in the sealed runner with the
+  warm-up skipped. A test fails if `create-bijou-tui-app` gains a runtime
+  dependency. The packaging smoke jobs keep the warm-up. Origin:
+  flyingrobots/bijou#907.
 - The full test suite runs most files with Vitest's isolation off, so the files
   in a worker share the modules they load; loading them once per file was about
   three quarters of the suite's time. A file that changes shared state (a
@@ -152,6 +336,30 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Added
 
+- A framed app reports key binding conflicts once at start, as
+  `runtime-issue` warnings in the frame notification stack, before any key is
+  pressed. Under the default `keyPriority: 'frame-first'` it reports every
+  combo a page binds that the frame also binds; under either priority it
+  reports duplicates inside one page. Each warning names the combo, every
+  claimant and which one is checked first. A page that overrides a frame key
+  under `keyPriority: 'page-first'` is a chosen override and stays silent, as
+  does one key reused on two pages. The press-time collision warning no longer
+  repeats a conflict already reported at start. Conflicts are warned, never
+  fatal, follow the `runtimeNotifications` switch and add no option (#507).
+
+- `README.zh.md` adds a Simplified Chinese README, and every README's language
+  bar now links to it.
+
+- `npm run verify:lane` classifies changed paths into the fast or full
+  verification lane of DL-030, with the rule that decided each path. The diff
+  is the merge base with `origin/main` to `HEAD`, or a `--paths-from` list.
+  Unknown paths, empty change sets, invalid paths, deletions, renames and every
+  error classify full; the sealed runner, gate scripts, schemas and nested
+  manifests are full in addition to the DL-030 table. Output is JSON Lines
+  against `schemas/bijou.verify-lane.event.v1.schema.json`, with `--human`
+  prose. Nothing reads the lane yet, so no required check changes
+  (flyingrobots/bijou#610).
+
 - Five original fun demos, in the Demos menu, the gallery and `npm run fun`:
   Gargantua (a geodesic-raytraced Schwarzschild black hole with a lensed
   accretion disk, photon ring and Doppler beaming); Shatter (a live dashboard of
@@ -178,6 +386,21 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   Endless Loop, Random Bitmap, Voronoi Incircles, Line Integral Convolution
   (stwind), Generative Painting (Karim Douieb), Noise Trails and Dashed Rings
   (makio135), Oil Brushstrokes (akngs) and Periodic Tilings (Claudio Esperança).
+
+- `ReplayOutbox` records `bijou-replay-event/1` events (DL-033). It assigns
+  `seq` in append order, rejects non-plain payload values (functions, class
+  instances, `NaN`, cycles and the rest of the DL-033 list) before a `seq` is
+  used, and writes canonical JSONL with keys sorted by code point.
+  `createMemoryReplayOutbox()`, `createReplayOutbox(sink)`, `canonicalJson()`
+  and `surfaceFrameHash()` are pure and exported from `@flyingrobots/bijou`
+  (they run in a browser) and re-exported from `@flyingrobots/bijou-node`,
+  which adds `createReplayFileOutbox()`: one `fsync`ed line per append,
+  exclusive create unless `overwrite`, and byte-identical output to the memory
+  mode. It reads only own data fields, never invokes accessors, and refuses a
+  reentrant append or close with `busy`, so a sink cannot reorder `seq`.
+  Failures are typed `ReplayOutboxError` codes. The line schema is
+  `schemas/bijou-replay-event.v1.schema.json`. No host path emits to it yet
+  (#600).
 
 - `npm run fun` and the published site have eleven more generative demos, ported
   from Observable sketches: Seamless Squares (after cdr6934), Truchet Tiles,
@@ -325,20 +548,6 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Fixed
 
-- DOGFOOD's `readMarkdownDocExcerpt()` refuses a stop heading the document
-  does not have. A renamed heading had made the bijou-tui and
-  create-bijou-tui-app package guides show the whole README without notice;
-  those two guides now read the whole README on purpose.
-
-- `scripts/docker-seal/bootstrap.mjs` builds a toolchain image whose seal
-  marker the worker can read. The marker took its mode from the host umask, so
-  on a workstation with umask 027 `/etc/bijou-test-seal` was root-only and every
-  sealed run failed with `EACCES`. The build context now writes the marker with
-  mode 0444, and `COPY` keeps that mode
-  (`scripts/docker-seal/toolchain-context.mjs`). An existing worker made from an
-  older image is refused as before; remove the stopped `bijou-sealed-tests`
-  containers after bootstrapping.
-
 - A framed app run through `run()` (as the browser canvas host does) now feeds
   measured frame timings to its perf HUD. `App` gains an optional
   `runtimeHooks(ctx)`, which `run()` applies; `createFramedApp` supplies its
@@ -347,6 +556,20 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 - The sealed toolchain image builds with the legacy Docker builder as well as
   BuildKit: the seal marker gets its read-only mode from the build context, not
   `COPY --chmod`.
+
+- `graphemeClusterWidth()` measures a grapheme cluster as the cells of its
+  base plus one cell for every extender that is itself a spacing character.
+  A Hangul syllable written as conjoining jamo (`U+1112 U+1161 U+11AB`) and a
+  lone leading jamo are now two cells, because `isWideChar()` covers the
+  UAX #11 Wide leading jamo `U+1100..U+115F` and `U+A960..U+A97C`; vowel and
+  final jamo still add nothing. A halfwidth katakana letter with the halfwidth
+  sound mark `ﾞ` or `ﾟ` (`ｶﾞ`) is now two cells, one per halfwidth character.
+  Emoji ZWJ, flag, skin-tone, keycap, VS16 and tag sequences keep two cells
+  (flyingrobots/bijou#854, flyingrobots/bijou#855). Combining marks that
+  UAX #11 classes Wide, U+302A..U+302D and U+3099..U+309A, no longer widen a
+  narrow base: `ｶ` with U+3099 is one cell. A surface background now keeps
+  every continuation cell of a grapheme wider than two cells, such as `ｶﾞﾞ`,
+  instead of filling the third cell with a space.
 
 - `main` is green again after the showcase and fun-demo merges
   (flyingrobots/bijou#926). The lens demo's wave-front fallback typechecks; the
@@ -475,6 +698,26 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   glyph mapping applies. `pipe` and `accessible` output keep logical order.
   `ltr` output is unchanged.
 
+- Split panes and grids follow the inline direction
+  (flyingrobots/bijou#572). Under `rtl` in `interactive` and `static` output,
+  each `row` split puts pane A on the physical right, with exactly the `ltr`
+  pane and divider sizes, and each grid reads its column tracks and area
+  strings from the right; `column` splits never mirror. In `createFramedApp()`
+  the direction is the frame `i18n` runtime's direction, else the context's
+  (including the context given to `app.run()`), and it applies at every
+  nesting depth. Drawing and mouse hit-testing share one placement, and the
+  hit-test cache is keyed on the resolved direction and output mode, so a
+  context change before the next view cannot route a click to the wrong pane.
+  `Tab` order stays logical, the `Ctrl+Shift+Left`/`Right` dock keys stay
+  physical, and a saved split ratio keeps meaning pane A's share. A new optional
+  `inlineDirection` field on `split` and `grid` layout nodes pins a subtree's
+  direction; `'ltr'` keeps a physical order. `splitPane()`,
+  `splitPaneSurface()`, `splitPaneLayout()`, `grid()`, `gridSurface()` and
+  `gridLayout()` take new optional `ctx` and `inlineDirection` options, and the
+  workspace-layout story mirrors with the Components Library `r` toggle.
+  `pipe`, `accessible`, every `ltr` render and every call without the new
+  options are unchanged.
+
 ### Added
 
 - `ui-scene-ir/1` nodes can declare an optional `state.checked` boolean,
@@ -506,6 +749,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   `accessible` output keep logical order, and `ltr` output is unchanged.
 
 ### Changed
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 - The DOGFOOD docs SVG path parser (`examples/docs/svg-path.ts`) is total and
   no longer loops forever on a number after `Z` (for example
@@ -776,6 +1023,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - New GitHub issues use issue-dag/2 card templates (feature, bug, decision,
   investigation, research, spike): the first block is the Taskalisk
   frontmatter (`.dag`, `.id`, `.kind`, `.type`, `.blocked_by`,
@@ -931,6 +1182,10 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - **Sapphire Theme Lab interaction pass** — DOGFOOD now opens Theme Lab with
   its full shell-theme picker and a live component specimen above the fold,
   applies draft colours to the preview, marks edits across every editable
@@ -946,13 +1201,11 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-node`, `@flyingrobots/
   in truecolor, ANSI-256, and ANSI-16 output. Legacy vivid presets are
   unchanged.
 
-## [8.0.0] - 2026-10-24
+### Earlier 8.0.0 preparation (2026-10-24)
 
-Stable release preparation. The live acceptance packet records candidate
-validation; a stable tag, human release signoff and registry publication remain
-separate gates. The historical `8.0.0-rc.1` entry below is preserved.
+The historical `8.0.0-rc.1` entry below is preserved.
 
-### Added
+#### Added
 
 - DOGFOOD publishes translated Latest Features and MCP package guides, labels
   archive-backed reader articles, and follows the running release version in
@@ -1057,6 +1310,10 @@ separate gates. The historical `8.0.0-rc.1` entry below is preserved.
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 - Cleared the final twelve Code Dojo file/context exceptions through focused
   module extraction, preserving public entrypoints, and tightened the aggregate
   standards-debt ceiling from twelve to zero.
@@ -1121,6 +1378,10 @@ consolidate them.
   entries without re-encoding cells.
 
 ### Changed
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
 
 - **BREAKING: `NO_COLOR` no longer changes the detected output mode** —
   [`DX-052`](book/bijou-designs.pdf#page=928) removes the
@@ -3823,6 +4084,10 @@ boundary.
 
 ### Changed
 
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now measure clusters composed solely of zero-width code points (such as lone `U+0301`, `U+200B`, or `U+3099`) as `0` cells while keeping `U+00AD` (soft hyphen) at `1`, and `surfaceCells()` skips 0-width clusters so `Surface` widths match `graphemeWidth()` (flyingrobots/bijou#930).
+
+- `graphemeClusterWidth()` and `measureGraphemeCluster()` now add one cell for each attached spacing mark extender after the base: `General_Category=Mc` vowel signs (such as Devanagari `U+093F` and Bengali `U+09BF`) as well as Thai `SARA AM` (`U+0E33`) and Lao `U+0EB3` (except inside emoji ZWJ sequences, which remain 2 cells) (flyingrobots/bijou#929).
+
 #### Core (`@flyingrobots/bijou`)
 
 - **`IOPort` interface** — added `onResize()` method (breaking for custom port implementations)
@@ -3890,7 +4155,8 @@ First public release.
 - **Screen control** — `enterScreen()`, `exitScreen()`, `clearAndHome()`, `renderFrame()`
 - **Layout helpers** — `vstack()`, `hstack()`
 
-[Unreleased]: https://github.com/flyingrobots/bijou/compare/v7.2.0...HEAD
+[Unreleased]: https://github.com/flyingrobots/bijou/compare/v8.0.0-alpha.5...HEAD
+[8.0.0-alpha.5]: https://github.com/flyingrobots/bijou/compare/v8.0.0-alpha.4...v8.0.0-alpha.5
 [7.2.0]: https://github.com/flyingrobots/bijou/compare/v7.1.0...v7.2.0
 [7.1.0]: https://github.com/flyingrobots/bijou/compare/v7.0.0...v7.1.0
 [7.0.0]: https://github.com/flyingrobots/bijou/compare/v5.0.0...v7.0.0

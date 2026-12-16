@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Preview gradient sweeps and staggered grid scaling in the font specimen app",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/deck.ts",
+    "examples/font-showcase/main.ts",
+    "examples/font-showcase/specimen.ts",
+    "examples/font-showcase/specimen-effects.ts",
+    "tests/font-showcase.test.ts",
+    ".graft/receipts/font-specimen-effects.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "Ten focused tests passed, including playback and restoration of actual specimens. Workspace lint, focused ESLint, and strict example typecheck passed."
+}

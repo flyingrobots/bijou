@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readRepoFile } from '../repo.js';
 import {
   _resetDefaultContextForTesting,
   createTestContext,
@@ -60,6 +61,14 @@ describe('DL-004 drawer rhythm and notice rows cycle', () => {
   const ctx = createTestContext({ mode: 'interactive' });
   beforeAll(() => { setDefaultContext(ctx); });
   afterAll(() => { _resetDefaultContextForTesting(); });
+  it('creates an active cycle doc with the required workflow sections', () => {
+    const cycle = readRepoFile('docs/design/DL-004-prove-drawer-rhythm-and-notice-rows.md');
+    expect(cycle).toContain('## Human playback');
+    expect(cycle).toContain('## Agent playback');
+    expect(cycle).toContain('## Linked invariants');
+    expect(cycle).toContain('## Implementation outline');
+    expect(cycle).toContain('## Retrospective');
+  });
   it('renders notification review rows with inset rhythm and secondary copy hierarchy', () => {
     const history = seedNotificationHistory([
       {
@@ -129,5 +138,9 @@ describe('DL-004 drawer rhythm and notice rows cycle', () => {
     expect(noticeLine).toBeGreaterThan(stackLine + 1);
     expect(lines[noticeLine]?.indexOf('Deploy failed')).toBeGreaterThan(0);
     expect(historyLine).toBeGreaterThan(noticeLine + 2);
+  });
+  it('spawns the next design-language backlog item', () => {
+    const cycle = readRepoFile('docs/design/DL-005-prove-inspector-and-guided-flow-rhythm.md');
+    expect(cycle).toContain('# DL-005 — Prove Inspector and Guided Flow Rhythm');
   });
 });

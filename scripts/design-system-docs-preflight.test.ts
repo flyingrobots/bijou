@@ -1,3 +1,5 @@
+import { readDocumentationFile as readFileSync } from './documentation-corpus.js';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   parseFamilySections,
@@ -25,6 +27,12 @@ const COMPLETE_SECTION = `### Example Family
 - Related families:
   - \`other()\`
 `;
+
+const REPO_ROOT = resolve(import.meta.dirname, '..');
+
+function readRepoFile(path: string): string {
+  return readFileSync(resolve(REPO_ROOT, path), 'utf8');
+}
 
 describe('design-system docs preflight', () => {
   it('finds component family sections', () => {
@@ -73,4 +81,12 @@ describe('design-system docs preflight', () => {
     });
   });
 
+  it('documents the expanded table variant anywhere table variants are enumerated', () => {
+    expect(readRepoFile('docs/design-system/component-families.md'))
+      .toContain('table({ variant: "expanded" })');
+    expect(readRepoFile('docs/design-system/patterns.md'))
+      .toContain('variant: "expanded"');
+    expect(readRepoFile('packages/bijou/GUIDE.md'))
+      .toContain('`expanded`');
+  });
 });

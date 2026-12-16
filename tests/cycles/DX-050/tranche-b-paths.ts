@@ -5,7 +5,7 @@ export const TRANCHE_B_CLEARED_PATHS = [
   'packages/bijou-i18n-tools-node/src/filesystem.ts',
   'packages/bijou-i18n-tools/src/exchange.ts',
   'packages/bijou-mcp/src/tools/docs.ts',
-  'packages/bijou-node/src/recorder.ts',
+  'packages/bijou-terminal-host/src/recorder.ts',
   'packages/bijou-tui/src/browsable-list.ts',
   'packages/bijou-tui/src/canvas.ts',
   'packages/bijou-tui/src/command-palette.ts',

@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "0dd0858c-5946-406f-8f6b-dfe3fd6814a1",
+  "agent": "codex",
+  "task": "Apply active shell theme colors to the Settings drawer",
+  "bytesConsumed": 9530,
+  "filesRead": [
+    "packages/bijou-tui/src/app-frame-overlay-render-settings.ts",
+    "packages/bijou-tui/src/app-frame-settings.part02.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-tui/src/app-frame-overlay-render-settings.ts",
+    "packages/bijou-tui/src/app-frame-settings.part02.test.ts",
+    ".graft/receipts/settings-drawer-theme.json"
+  ],
+  "tripwires": [],
+  "validation": "The regression failed before the fix and passed after it. All 21 focused tests and workspace lint passed."
+}

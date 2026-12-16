@@ -6,6 +6,7 @@ import { createKeyMap, type KeyMap } from './keybindings.js';
 export interface FrameKeyMapOptions {
   readonly enableSettings?: boolean;
   readonly enableShellThemeModeToggle?: boolean;
+  readonly enableShellThemeFamilyCycle?: boolean;
   readonly enableNotifications?: boolean;
   readonly i18n?: I18nRuntime | undefined;
 }
@@ -93,6 +94,14 @@ export function createFrameKeyMap(
     keyMap.group(group('key.group.shell', 'Shell'), (g) =>
       g.bind('ctrl+t', t('key.toggleThemeMode', 'Toggle theme mode'), {
         type: 'toggle-shell-theme-mode',
+      }),
+    );
+  }
+
+  if (options.enableShellThemeFamilyCycle) {
+    keyMap.group(group('key.group.shell', 'Shell'), (g) =>
+      g.bind('f3', t('key.cycleThemeFamily', 'Cycle theme family'), {
+        type: 'cycle-shell-theme-family',
       }),
     );
   }

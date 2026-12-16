@@ -8,9 +8,26 @@ import {
   getStory,
   it,
   NOTIFICATION_STORIES,
+  readRepoFile,
   renderNotificationVariantText,
   VISUAL_MODES,
 } from './notification-system-family-audit.test-support.js';
+
+describe('DF-062 notification system family audit', () => {
+  afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-062-audit-notification-system-family-across-real-surfaces.md');
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
+});
 
 describe('DF-062 notification system family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });

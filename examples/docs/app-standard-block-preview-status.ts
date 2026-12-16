@@ -1,5 +1,8 @@
 import type { LocalizationPort } from '../../packages/bijou-i18n/src/index.js';
-import { standardBlockPreviewText as dogfoodText } from './app-standard-block-preview-text.js';
+import {
+  standardBlockPreviewText as dogfoodText,
+  standardBlockToken,
+} from './app-standard-block-preview-text.js';
 
 export function standardBlockStatusPreviewSlots(
   blockName: string,
@@ -9,12 +12,12 @@ export function standardBlockStatusPreviewSlots(
     case 'InlineStatusBlock':
       return {
         label: dogfoodText(localization, 'blocks.preview.inlineStatus.label', 'Docs inventory'),
-        status: dogfoodText(localization, 'blocks.preview.inlineStatus.status', 'ready'),
+        status: standardBlockToken('ready'),
         message: dogfoodText(localization, 'blocks.preview.inlineStatus.message', 'catalog synced'),
       };
     case 'InFlowStatusBlock':
       return {
-        severity: dogfoodText(localization, 'blocks.preview.inFlowStatus.severity', 'warning'),
+        severity: standardBlockToken('warning'),
         source: dogfoodText(localization, 'blocks.preview.inFlowStatus.source', 'DOGFOOD Blocks'),
         message: dogfoodText(
           localization,
@@ -25,7 +28,7 @@ export function standardBlockStatusPreviewSlots(
       };
     case 'TransientOverlayBlock':
       return {
-        priority: dogfoodText(localization, 'blocks.preview.transientOverlay.priority', 'normal'),
+        priority: standardBlockToken('normal'),
         message: dogfoodText(localization, 'blocks.preview.transientOverlay.message', 'Saved DOGFOOD route'),
         dismiss: dogfoodText(localization, 'blocks.preview.transientOverlay.dismiss', 'Esc dismisses'),
       };
@@ -64,7 +67,7 @@ export function standardBlockStatusPreviewSlots(
             dogfoodText(localization, 'blocks.preview.framedGroup.item.prLinked', 'PR linked'),
           ],
           selected: testsGreen,
-          mode: dogfoodText(localization, 'blocks.preview.framedGroup.mode', 'review'),
+          mode: standardBlockToken('review'),
         };
       }
     default:

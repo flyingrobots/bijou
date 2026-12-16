@@ -1,7 +1,9 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   denseComparisonSchemaBlock,
   describe,
+  DESIGN_DOC,
   expect,
   explorationListSchemaBlock,
   it,
@@ -9,9 +11,12 @@ import {
   lintModeLowering,
   primarySemanticSlot,
   primarySemanticValue,
+  readRepoFile,
   selectedFactValue,
   slotsFor,
 } from './dogfood-late-family-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-054 to DF-059 DOGFOOD late-family Blocks', () => {
   it('accepts numeric dense-comparison values at the schema boundary', () => {
@@ -115,5 +120,26 @@ describe('DF-054 to DF-059 DOGFOOD late-family Blocks', () => {
         value: selectedFactValue(block.metadata.blockName),
       });
     }
+  });
+});
+
+describe('DF-054 to DF-059 DOGFOOD late-family Blocks', () => {
+  it('records the six-pack Method design proof with TUI and lower-mode mockups', () => {
+    const design = readRepoFile(DESIGN_DOC);
+    const changelog = readRepoFile('docs/CHANGELOG.md');
+
+    for (const issue of ['#238', '#239', '#240', '#241', '#242', '#243']) {
+      expect(design).toContain(issue);
+    }
+    for (const blockName of LATE_FAMILY_BLOCKS.map((block) => block.metadata.blockName)) {
+      expect(design).toContain(blockName);
+      expect(changelog).toContain(blockName);
+    }
+
+    expect(design).toContain('## TUI Mockups');
+    expect(design).toContain('## Lower Modes');
+    expect(design).toContain('Pipe mode');
+    expect(design).toContain('Accessible mode');
+    expect(design).toContain('Design Thinking');
   });
 });

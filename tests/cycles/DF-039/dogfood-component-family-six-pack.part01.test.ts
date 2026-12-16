@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   commandPrefix,
   COMPONENT_FAMILY_BLOCKS,
@@ -14,6 +15,8 @@ import {
   storyPrefix,
   validateBlockMetadata,
 } from './dogfood-component-family-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-039 to DF-045 DOGFOOD component-family Blocks', () => {
   it('publishes the component-family block slice through the standard catalog', () => {

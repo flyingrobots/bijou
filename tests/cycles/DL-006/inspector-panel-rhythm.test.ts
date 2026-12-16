@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { existsRepoPath, readRepoFile } from '../repo.js';
 import {
   _resetDefaultContextForTesting,
   createTestContext,
@@ -15,6 +16,16 @@ import { createDocsApp } from '../../../examples/docs/app.js';
 describe('DL-006 inspector panel rhythm cycle', () => {
   beforeAll(() => { setDefaultContext(createTestContext({ mode: 'interactive' })); });
   afterAll(() => { _resetDefaultContextForTesting(); });
+
+  it('creates an active cycle doc with the required workflow sections', () => {
+    const cycle = readRepoFile('docs/design/DL-006-prove-inspector-panel-rhythm.md');
+
+    expect(cycle).toContain('## Human playback');
+    expect(cycle).toContain('## Agent playback');
+    expect(cycle).toContain('## Linked invariants');
+    expect(cycle).toContain('## Implementation outline');
+    expect(cycle).toContain('## Retrospective');
+  });
 
   it('preserves current selection and titled sections in pipe mode', () => {
     const ctx = createTestContext({ mode: 'pipe' });
@@ -88,5 +99,15 @@ describe('DL-006 inspector panel rhythm cycle', () => {
     expect(text).toContain('Profile');
     expect(text).toContain('Rich');
     expect(text).toContain('Description');
+  });
+
+  it('spawns the next design-language backlog item', () => {
+    const cycle = readRepoFile('docs/design/DL-006-prove-inspector-panel-rhythm.md');
+
+    expect(cycle).toContain('[DL-007 — Promote Inspector Panel Block]');
+    expect(
+      existsRepoPath('docs/BACKLOG/DL-007-promote-inspector-panel-block.md') ||
+      existsRepoPath('docs/design/DL-007-promote-inspector-panel-block.md'),
+    ).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assignShards, chunkFiles, isIncludedTestFile, needsIsolation, parseShard, parseWeights } from './vitest-shards.mjs';
+import { assignShards, chunkFiles, isIncludedTestFile, needsIsolation, parseShard, parseWeights, runChunkGroups } from './vitest-shards.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VITEST = resolve(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
@@ -59,18 +59,19 @@ const groups = [
   { label: 'shared modules', flags: ['--no-isolate'], chunks: chunkFiles(mine.filter((file) => !isolated.has(file)), SHARED_CHUNK_SIZE) },
   { label: 'isolated', flags: [], chunks: chunkFiles(mine.filter((file) => isolated.has(file)), CHUNK_SIZE) },
 ];
-const total = groups.reduce((sum, group) => sum + group.chunks.length, 0);
-let done = 0;
-for (const group of groups) {
-  for (const files of group.chunks) {
-    done += 1;
-    process.stdout.write(`\nvitest chunk ${done}/${total} (${files.length} files, ${group.label})\n`);
-    const status = runVitest([...BASE_ARGS, ...group.flags, ...files]);
-    if (status !== 0) {
-      if (group.flags.length > 0) process.stdout.write('\nThis chunk ran with isolation off. If the failure is not in the test itself, run it again with BIJOU_VITEST_ISOLATE=all; a file that changes shared state needs a line `// vitest: isolate`.\n');
-      process.exit(status);
-    }
+const failedChunks = [];
+const status = runChunkGroups(groups, ({ group, files, index, total }) => {
+  process.stdout.write(`\nvitest chunk ${index}/${total} (${files.length} files, ${group.label})\n`);
+  const chunkStatus = runVitest([...BASE_ARGS, ...group.flags, ...files]);
+  if (chunkStatus !== 0) {
+    failedChunks.push({ index, total, label: group.label, status: chunkStatus });
+    if (group.flags.length > 0) process.stdout.write('\nThis chunk ran with isolation off. If the failure is not in the test itself, run it again with BIJOU_VITEST_ISOLATE=all; a file that changes shared state needs a line `// vitest: isolate`.\n');
   }
+  return chunkStatus;
+});
+if (status !== 0) {
+  process.stdout.write(`\nvitest failed in ${failedChunks.length} chunk(s): ${failedChunks.map((c) => `${c.index}/${c.total} (${c.label}, exit ${c.status})`).join(', ')}\n`);
+  process.exit(status);
 }
 
 function runVitest(vitestArgs) {

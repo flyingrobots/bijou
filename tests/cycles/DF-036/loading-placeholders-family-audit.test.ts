@@ -6,6 +6,7 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
+import { readRepoFile } from '../repo.js';
 
 const SKELETON_STORY_ID = 'skeleton';
 const EXPECTED_VARIANT_IDS = ['form-shell', 'card-region'] as const;
@@ -43,6 +44,19 @@ function renderSkeletonVariantText(variantId: string, mode: OutputMode): string 
 
 describe('DF-036 loading placeholders family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-036-audit-loading-placeholders-family-across-real-surfaces.md');
+
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
 
   it('represents loading placeholders in the DOGFOOD story catalog', () => {
     const story = getSkeletonStory();
@@ -89,5 +103,17 @@ describe('DF-036 loading placeholders family audit', () => {
     expect(cardPipe).toMatch(/Package summary|Recent activity/);
     expect(renderSkeletonVariantText('form-shell', 'accessible')).toContain('Loading...');
     expect(renderSkeletonVariantText('card-region', 'accessible')).toContain('Loading...');
+  });
+
+  it('keeps component-family guidance aligned with skeleton runtime truth', () => {
+    const families = readRepoFile('docs/design-system/component-families.md');
+
+    expect(families).toContain('### Loading placeholders');
+    expect(families).toContain('- Family: `skeleton()`');
+    expect(families).toContain('single-line, multiline, and region-shaped placeholders');
+    expect(families).toContain('the expected content shape is known');
+    expect(families).toContain('short-lived loading interval');
+    expect(families).toContain('pipe: lower to explicit loading text or field labels');
+    expect(families).toContain('accessible: announce loading state');
   });
 });

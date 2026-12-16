@@ -39,7 +39,7 @@ at startup — see the Release pages for the current version.
 - open `CHANGELOG History` to move through release version boundaries
 - open `Migration Guide` if you are upgrading from a prior major/minor
 
-What’s New and the migration guide describe 8.0.0 as prepared on `main`. It is
-not yet tagged or published; the release evidence packet tracks the remaining
-gates. The teaching book now lives in the job-monitor companion repository;
+What’s New and migration currently come from preserved archive records and are
+labeled as historical references. Their availability is not a stable-release
+claim. The teaching book now lives in the job-monitor companion repository;
 its 7.2.0 teaching application is distinct from the running package version.

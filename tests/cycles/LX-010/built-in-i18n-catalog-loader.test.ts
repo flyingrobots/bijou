@@ -8,6 +8,7 @@ import {
   createCatalogBundleFileLoader,
   writeCatalogBundleFile,
 } from '../../../packages/bijou-i18n-tools-node/src/index.js';
+import { existsRepoPath, readRepoFile } from '../repo.js';
 
 const tempDirs: string[] = [];
 
@@ -24,6 +25,14 @@ afterEach(async () => {
 });
 
 describe('LX-010 built-in i18n catalog loader cycle', () => {
+  it('records the loader seam as completed lineage', () => {
+    expect(existsRepoPath('docs/method/retro/LX-010-built-in-i18n-catalog-loader.md')).toBe(true);
+
+    const retro = readRepoFile('docs/method/retro/LX-010-built-in-i18n-catalog-loader.md');
+    expect(retro).toContain('createI18nRuntimeAsync()');
+    expect(retro).toContain('createCatalogBundleFileLoader()');
+  });
+
   it('loads locale-keyed bundle files through the shipped runtime loader seam', async () => {
     const dir = await makeTempDir();
 

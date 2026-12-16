@@ -21,8 +21,8 @@ npm install @flyingrobots/bijou @flyingrobots/bijou-node @flyingrobots/bijou-tui
 
 ```typescript
 import { startApp } from '@flyingrobots/bijou-node';
-import { createSubAppAdapter, mount, type App, type ViewOutput } from '@flyingrobots/bijou-tui';
-import { createSurface, type Surface } from '@flyingrobots/bijou';
+import { createSubAppAdapter, mount, type App } from '@flyingrobots/bijou-tui';
+import { createSurface } from '@flyingrobots/bijou';
 
 type ChildMsg = { type: 'tick' };
 type ParentModel = {
@@ -49,33 +49,22 @@ const mapRight = createSubAppAdapter<ParentMsg, ChildMsg>({
   tick: (msg) => ({ type: 'right', msg }),
 });
 
-// mount() returns the child's view output, a Surface or a LayoutNode.
-// This child always returns a Surface.
-function asSurface(view: ViewOutput): Surface {
-  if ('rect' in view) throw new Error('expected a Surface');
-  return view;
-}
-
 const app: App<ParentModel, ParentMsg> = {
   init: () => [{ left: { count: 0 }, right: { count: 0 } }, []],
   update: (msg, model) => [model, []],
   view: (model) => {
     const [left] = mount(childApp, { model: model.left, onMsg: mapLeft });
     const [right] = mount(childApp, { model: model.right, onMsg: mapRight });
-
+    
     const screen = createSurface(80, 24);
-    screen.blit(asSurface(left), 0, 0);
-    screen.blit(asSurface(right), 40, 0);
+    screen.blit(left, 0, 0);
+    screen.blit(right, 40, 0);
     return screen;
   }
 };
 
 await startApp(app);
 ```
-
-`mount()` only renders: its command list is always empty. Use
-`initSubApp()` and `updateSubApp()` in the parent's `init()` and `update()`
-to run the child's commands with their messages mapped to the parent.
 
 For Node hosts, prefer `startApp()` for the first-app path. Reach for
 `run(app, { ctx })` when the host owns context creation explicitly.
@@ -119,10 +108,6 @@ Select the family based on the interaction semantic.
 - **`splitPane()`**: Dynamic primary/secondary context comparison.
 - **`grid()`**: Stable regions with simultaneous visibility.
 - **`viewport()`**: The canonical scroll mask for rich composition.
-- **`findKeyBindingConflicts()`** / **`describeKeyBindingConflict()`**: Report
-  key combos claimed more than once, within one key map or across a page and
-  its frame, and name the binding that wins at runtime. Disabled bindings are
-  still reported.
 
 For framed shells, Node hosts can still prefer `startApp(app)`: the hosted
 Node bootstrap delegates to self-running framed apps automatically. Use the
@@ -143,26 +128,44 @@ the shared runtime loop still does the heavy lifting, and frame timing/budget
 telemetry stays attached to the frame model for shell-owned UI. For Node-hosted
 apps, `startApp(app)` remains the default bootstrap.
 
-## Runtime Options
+#### Split panes and grids in right-to-left layouts
 
-`run(app, options)` accepts these options. [API.md](./API.md#running-an-app)
-gives the full table.
+A framed app's `kind: 'split'` and `kind: 'grid'` layout nodes follow the
+frame's inline direction: the `i18n` runtime's `direction` when it is `ltr` or
+`rtl`, otherwise the direction of the frame's context (`options.ctx`, or the
+context given to `app.run()`), otherwise `ltr`.
 
-| Option | Default | Use |
-| --- | --- | --- |
-| `ctx` | default context | The `BijouContext` for I/O, styling and mode. |
-| `altScreen`, `hideCursor` | `true`, `true` | Alternate screen, hidden cursor and no wrap. The runtime applies all three when either option is `true`; set both to `false` to skip them. |
-| `mouse` | `false` | SGR mouse input in `drag` mode. |
-| `mouseMode` | none | `'press'`, `'drag'` or `'any'`; setting it enables mouse input. |
-| `middlewares` | none | Event-bus middleware, `(msg, next) => void`. |
-| `configurePipeline` | none | Add render-pipeline middleware. |
-| `surfaceBudget` | none | Non-fatal surface and timing budget warnings. |
-| `commandBackpressureThreshold` | `1000` | Pending-command warning threshold; `0` disables it. |
-| `css` | none | A BCSS stylesheet string. |
-| `presenter` | none | A `SurfacePresenter` for a host that is not a terminal. |
+- Under `rtl` in `interactive` and `static` output, a `row` split puts pane A
+  (the logical start) on the physical right and pane B on the left. Pane and
+  divider sizes are exactly the `ltr` sizes, swapped; this holds at every
+  nesting depth. `column` (top and bottom) splits never mirror. `pipe` and
+  `accessible` output keep the `ltr` placement.
+- A grid's column tracks and area strings read from the logical start, so
+  under `rtl` the first column is on the right. Rows never move, and pane order
+  (for `Tab` and for `pipe` output) stays the logical area order.
+- Set `inlineDirection` on a `split` or `grid` node to pin the direction of
+  that node and everything inside it. Use `inlineDirection: 'ltr'` where order
+  is physical rather than semantic, for example a diff view whose old and new
+  columns must not swap.
+- Drawing and mouse hit-testing use the same pane rectangles, so a click lands
+  on the pane drawn under the pointer. A click on the divider focuses no pane.
+- `Tab` and `Shift+Tab` move focus in logical order (pane A, then pane B) in
+  both directions. The dock keys are physical: `Ctrl+Shift+Left` moves the
+  focused pane toward the physical left, which in a mirrored row split is
+  toward the logical end.
+- A split ratio, including one saved by `serializeLayoutState()` and restored
+  through `initialLayout`, is pane A's share in both directions, so a saved
+  layout means the same thing after a direction change.
+- The text content of a pane, the divider glyph (`│` or an ASCII `|`, both
+  symmetric) and pane IDs are never changed.
 
-In `static`, `pipe` and `accessible` modes, `run()` writes the first `view()`
-once and returns without running `init()` commands.
+Outside a frame, `splitPane()`, `splitPaneSurface()`, `splitPaneLayout()`,
+`grid()`, `gridSurface()` and `gridLayout()` take the same rules through two
+optional options: `ctx` (its `direction` and output mode) and
+`inlineDirection`, which wins over `ctx.direction`. Without either they place
+pane A and the first grid column on the left, as before.
+`splitPaneResizeBy()` takes a logical delta (positive grows pane A); to move a
+divider physically right by `n` under `rtl`, pass `-n`.
 
 ## Runtime Diagnostics
 
@@ -187,19 +190,6 @@ EventBus to `update()`. `run()` does not use this contract.
 
 See the
 [semantic scene app contract](../../docs/topics/semantic-scene-app/README.md).
-
-## Hosts That Are Not Terminals
-
-`SurfacePresenter` is a synchronous seam for a host that draws frames itself,
-such as a browser canvas. Pass one to `run()` as `RunOptions.presenter`. In
-`interactive` mode the runtime then calls `enter?()`,
-`present(current, target, ctx)`, `onResize?(cols, rows)` and `exit?()`, and
-writes no frame, screen, cursor or mouse bytes to `ctx.io`. `present()` must
-read what it needs before it returns, because the runtime reuses both
-Surfaces. A run without a presenter is unchanged, and `static`, `pipe` and
-`accessible` output ignore it. The contract does not cover a hardware cursor
-overlay, OSC 8 hyperlinks or a window title. The workspace package
-`@flyingrobots/bijou-web` uses it in `mountBijouCanvas()`.
 
 ## Animation
 
@@ -381,7 +371,6 @@ event names such as `press`, `held`, `release`, `tap`, `double-tap`,
 `long-press`, and lets apps provide their own event type strings.
 
 ```typescript
-import { resolveClock } from '@flyingrobots/bijou';
 import {
   createInputActionMap,
   createInputGestureRecognizer,
@@ -393,7 +382,7 @@ const actions = createInputActionMap<{ type: 'open-jump-list' }>()
     { deviceId: 'keyboard', featureId: 'key.g', type: 'double-tap' },
   ], { type: 'open-jump-list' });
 
-const action = actions.handle(recognizer.observeKey(keyMsg, resolveClock(ctx).now()));
+const action = actions.handle(recognizer.observeKey(keyMsg, ctx.runtime.clock.now()));
 ```
 
 Use `focusMapText()` or `focusMapSurface()` when focus ownership and tab order
@@ -451,6 +440,8 @@ Empty text produces a transparent 1 × 1 RGBA frame, so it can pass directly
 through `rasterToGlyphSurface()`. Surface colors come from `fg` and `bg`;
 coverage is monochrome and does not use the image renderer’s color sampling.
 
+For editable specimens, pass `lineBox` with fixed `left`, `top`, and `bottom` coordinates in the same units as the glyph metrics. The renderer keeps the scale and baseline steady while the text changes and clips ink at the Surface edges.
+
 When reducing glyph coverage, the text rasterizer preserves every covered atlas
 texel by marking the output pixels it overlaps. Thin stems and bars therefore
 survive between output-pixel centers. At small sizes this can round a stroke
@@ -475,15 +466,10 @@ The caller chooses its own caching policy; the library has no global font cache.
 
 ## Documentation
 
-- **[GUIDE.md](./GUIDE.md)**: Productive-fast path for building apps, including framed-app keys and key routing.
-- **[API.md](./API.md)**: Every export, grouped, with signatures and defaults.
-- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Runtime engine, render pipeline, Surface presenters, transitions, inspectors.
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Event flow, module map, and subsystem internals.
-- **[Framed app tutorial](../../docs/guides/framed-app-tutorial.md)**: Build a framed app step by step.
-- **[Semantic scene app contract](../../docs/topics/semantic-scene-app/README.md)**: `SemanticSceneApp` and its controller.
-- **[8.0.0 migration guide](../../docs/releases/8.0.0/migration-guide.md)**: Upgrade notes for this release.
-- **[Render Pipeline Guide (R49, historical record)](../../docs/book/bijou-designs.pdf#page=332)**: Stage order, `RenderState`, and `configurePipeline()`.
-- **[Bijou Design System (R50, historical record)](../../docs/book/bijou-designs.pdf#page=338)**: Semantic guidance and patterns.
+- **[GUIDE.md](./GUIDE.md)**: Productive-fast path for building apps.
+- **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Shell doctrine, shaders, and motion internals.
+- **[Render Pipeline Guide](../../docs/book/bijou-designs.pdf#page=332)**: Stage order, `RenderState`, and `configurePipeline()` truth.
+- **[Design System](../../docs/book/bijou-designs.pdf#page=338)**: Semantic guidance and patterns.
 
 ---
 Built with 💎 by [FLYING ROBOTS](https://github.com/flyingrobots)

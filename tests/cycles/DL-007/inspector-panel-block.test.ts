@@ -4,6 +4,7 @@ import { runScript } from '../../../packages/bijou-tui/src/driver.js';
 import { inspectorDrawer } from '../../../packages/bijou-tui/src/index.js';
 import { createCanonicalWorkbenchApp } from '../../../examples/_shared/canonical-app.js';
 import { createAppFrameDemo } from '../../../examples/app-frame/main.js';
+import { existsRepoPath, readRepoFile } from '../repo.js';
 import { must } from '@flyingrobots/bijou/adapters/test';
 
 
@@ -19,6 +20,16 @@ function frameText(frame: { width: number; height: number; get(x: number, y: num
 }
 
 describe('DL-007 inspector panel block cycle', () => {
+  it('creates an active cycle doc with the required workflow sections', () => {
+    const cycle = readRepoFile('docs/design/DL-007-promote-inspector-panel-block.md');
+
+    expect(cycle).toContain('## Human playback');
+    expect(cycle).toContain('## Agent playback');
+    expect(cycle).toContain('## Linked invariants');
+    expect(cycle).toContain('## Implementation outline');
+    expect(cycle).toContain('## Retrospective');
+  });
+
   it('renders inspector content inside drawer chrome through the promoted block helper', () => {
     const ctx = createTestContext({ mode: 'interactive' });
     const overlay = inspectorDrawer({
@@ -68,5 +79,9 @@ describe('DL-007 inspector panel block cycle', () => {
     expect(text).toContain('Page');
     expect(text).toContain('Release');
     expect(text).toContain('ops:ops-summary');
+  });
+
+  it('records the next design-language note as landed lineage', () => {
+    expect(existsRepoPath('docs/method/retro/DL_008-promote-guided-flow-block.md')).toBe(true);
   });
 });

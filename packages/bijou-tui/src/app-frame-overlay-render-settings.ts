@@ -64,8 +64,8 @@ export function renderSettingsDrawer<PageModel, Msg>(
       layout.settings.title ??
       frameMessage(options.i18n, 'settings.title', 'Settings'),
     content: body,
-    borderToken: layout.settings.borderToken,
-    bgToken: layout.settings.bgToken,
+    borderToken: layout.settings.borderToken ?? (ctx?.theme.noColor ? undefined : ctx?.border('primary')),
+    bgToken: layout.settings.bgToken ?? ctx?.surface('overlay'),
     ctx,
     width: layout.drawerWidth,
     screenWidth: model.columns,

@@ -1,16 +1,21 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   bindSchemaBlockInput,
   COMPONENT_FAMILY_BLOCKS,
   describe,
+  DESIGN_DOC,
   expect,
   framedGroupBlock,
   it,
   lintModeLowering,
   primarySemanticSlot,
   primarySemanticValue,
+  readRepoFile,
   slotsFor,
   textEntrySchemaBlock,
 } from './dogfood-component-family-six-pack.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-039 to DF-045 DOGFOOD component-family Blocks', () => {
   it('rejects component-family schema accessors without invoking them', () => {
@@ -73,5 +78,26 @@ describe('DF-039 to DF-045 DOGFOOD component-family Blocks', () => {
       key: 'block.selected',
       value: 'tests green',
     });
+  });
+});
+
+describe('DF-039 to DF-045 DOGFOOD component-family Blocks', () => {
+  it('records the six-pack Method design proof with TUI and lower-mode mockups', () => {
+    const design = readRepoFile(DESIGN_DOC);
+    const changelog = readRepoFile('docs/CHANGELOG.md');
+
+    for (const issue of ['#226', '#227', '#228', '#229', '#230', '#231']) {
+      expect(design).toContain(issue);
+    }
+    for (const blockName of COMPONENT_FAMILY_BLOCKS.map((block) => block.metadata.blockName)) {
+      expect(design).toContain(blockName);
+      expect(changelog).toContain(blockName);
+    }
+
+    expect(design).toContain('## TUI Mockups');
+    expect(design).toContain('## Lower Modes');
+    expect(design).toContain('Pipe mode');
+    expect(design).toContain('Accessible mode');
+    expect(design).toContain('Design Thinking');
   });
 });

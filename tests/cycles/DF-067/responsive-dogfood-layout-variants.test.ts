@@ -3,6 +3,7 @@ import { stripAnsi, surfaceToString } from '@flyingrobots/bijou';
 import { createTestContext, must } from '@flyingrobots/bijou/adapters/test';
 import { createDocsApp, resolveDocsLayoutVariant } from '../../../examples/docs/app.js';
 import { normalizeViewOutput } from '../../../packages/bijou-tui/src/view-output.js';
+import { readRepoFile } from '../repo.js';
 
 const ENTER = { type: 'key', key: 'enter', ctrl: false, alt: false, shift: false } as const;
 const NEXT_TAB = { type: 'key', key: ']', ctrl: false, alt: false, shift: false } as const;
@@ -31,6 +32,19 @@ function activePageModel(model: DocsRootModel) {
 }
 
 describe('DF-067 responsive DOGFOOD layout variants', () => {
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-067-prove-responsive-dogfood-layout-variants.md');
+
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
+
   it('classifies docs layout variants from terminal size', () => {
     expect(resolveDocsLayoutVariant(140, 40)).toBe('wide');
     expect(resolveDocsLayoutVariant(100, 30)).toBe('standard');

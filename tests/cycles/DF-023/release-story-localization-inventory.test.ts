@@ -9,6 +9,7 @@ describe('current release-story localization inventory', () => {
   it('discovers the live source and preserves the English fallback body', () => {
     const inventory = collectDogfoodMarkdownLocalizationDebt();
     expect(inventory.documents.some(document => document.path === SOURCE)).toBe(true);
+    expect(inventory.entries.filter(entry => entry.path === SOURCE)).toEqual([]);
     const guide = RELEASE_STORY_GUIDES.find(entry => entry.id === 'release-story-current');
     if (guide == null) throw new Error('Missing current release-story guide.');
     expect(guide.body).toBe(guide.localizedBody?.(undefined));

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { existsRepoPath, readRepoFile } from '../repo.js';
 import {
   _resetDefaultContextForTesting,
   createTestContext,
@@ -12,6 +13,16 @@ import {
 describe('DL-005 inspector and guided-flow rhythm cycle', () => {
   beforeAll(() => { setDefaultContext(createTestContext({ mode: 'interactive' })); });
   afterAll(() => { _resetDefaultContextForTesting(); });
+
+  it('creates an active cycle doc with the required workflow sections', () => {
+    const cycle = readRepoFile('docs/design/DL-005-prove-inspector-and-guided-flow-rhythm.md');
+
+    expect(cycle).toContain('## Human playback');
+    expect(cycle).toContain('## Agent playback');
+    expect(cycle).toContain('## Linked invariants');
+    expect(cycle).toContain('## Implementation outline');
+    expect(cycle).toContain('## Retrospective');
+  });
 
   it('marks AI visibly and separates rationale, evidence, and next action in the guided-flow surface', () => {
     const ctx = createTestContext({ mode: 'pipe' });
@@ -67,5 +78,15 @@ describe('DL-005 inspector and guided-flow rhythm cycle', () => {
     expect(rendered).toContain('Evidence:');
     expect(rendered).toContain('1. Users cannot tell which pane owns input.');
     expect(rendered).toContain('Next action: Promote the first-run walkthrough into a canonical guided-flow block.');
+  });
+
+  it('spawns the next design-language backlog item', () => {
+    const cycle = readRepoFile('docs/design/DL-005-prove-inspector-and-guided-flow-rhythm.md');
+
+    expect(cycle).toContain('[DL-006 — Prove Inspector Panel Rhythm]');
+    expect(
+      existsRepoPath('docs/BACKLOG/DL-006-prove-inspector-panel-rhythm.md') ||
+      existsRepoPath('docs/design/DL-006-prove-inspector-panel-rhythm.md'),
+    ).toBe(true);
   });
 });

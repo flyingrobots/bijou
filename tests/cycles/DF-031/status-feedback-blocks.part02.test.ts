@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   activityStreamBlock,
   describe,
@@ -9,6 +10,8 @@ import {
   slotsFor,
   STATUS_FEEDBACK_BLOCKS,
 } from './status-feedback-blocks.test-support.js';
+
+useDefaultTestContext();
 
 describe('DF-031 to DF-038 status and feedback Blocks', () => {
   it('preserves required semantic facts in lowerings for the slice', () => {

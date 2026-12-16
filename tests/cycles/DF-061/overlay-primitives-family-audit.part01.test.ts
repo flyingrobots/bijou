@@ -11,6 +11,8 @@ import {
 
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
 
+import { readRepoFile } from '../repo.js';
+
 const OVERLAY_STORIES = [
   {
     id: 'modal',
@@ -68,6 +70,22 @@ function renderOverlayVariantText(
   }));
   return stripAnsi(surfaceToString(preview, baseCtx.style));
 }
+
+describe('DF-061 overlay primitives family audit', () => {
+  afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-061-audit-overlay-primitives-family-across-real-surfaces.md');
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
+});
 
 describe('DF-061 overlay primitives family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });

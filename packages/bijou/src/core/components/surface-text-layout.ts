@@ -41,8 +41,23 @@ export function wrapSurfaceToWidth(surface: Surface, width: number): Surface {
     for (let x = 0; x < effectiveWidth; x++) {
       cells.push({ ...surface.get(x, y) });
     }
-    for (let offset = 0; offset < cells.length; offset += width) {
-      rows.push(cells.slice(offset, offset + width));
+    let offset = 0;
+    while (offset < cells.length) {
+      let end = Math.min(cells.length, offset + width);
+      if (end < cells.length) {
+        const nextCell = cells[end];
+        if (nextCell != null && !nextCell.empty && nextCell.char === '') {
+          let lead = end - 1;
+          while (lead > offset) {
+            const prev = cells[lead];
+            if (prev == null || prev.empty || prev.char !== '') break;
+            lead -= 1;
+          }
+          if (lead > offset) end = lead;
+        }
+      }
+      rows.push(cells.slice(offset, end));
+      offset = end;
     }
   }
 

@@ -56,7 +56,7 @@ await startApp(app);
 - **`createNodeContext({ io, nodeIO })`**: Supplies a whole `IOPort`, or `NodeIOOptions` (`clock`, `stdout`, `stderr`) for the default `nodeIO()`.
 - **`initDefaultContext(options?)`**: On the first call, creates a context and registers it as the global default. Later calls return a fresh, unregistered context. Takes the same options as `createNodeContext()`.
 - **`startApp()`**: Initializes a default Node context when needed and runs a TUI app through the hosted runtime. Pass `startApp(app, { theme })` for the one-line programmatic custom-theme path, or `startApp(app, { themes, themeMode, themeOverride })` for automatic light/dark selection plus override support. When the app is a self-running framed shell, `startApp()` delegates to that hosted runner instead of bypassing it.
-- **Ambient default initializer**: Importing `@flyingrobots/bijou-node` registers a lazy Node default-context initializer so low-level `run(app)` flows can still resolve `ctx` without a separate `initDefaultContext()` call.
+- **Ambient context policy**: Importing `@flyingrobots/bijou-node` does not mutate ambient context. Call `initDefaultContext()` or `startApp()` when ambient defaults are required.
 - **`BijouBootstrapError`**: Typed startup failure with `reason`, `hint`, and optional `cause` fields for terminal/context initialization errors.
 - **`scopedNodeIO()`**: Wraps the Node file adapter in a rooted filesystem boundary for app-level reads and guarded path resolution. An escaping path throws `ScopedNodeIOError`.
 - **`nodeRuntime()`, `nodeIO()`, `chalkStyle()`**: The individual port adapters. `chalkStyle()` accepts `true` (no color) or `{ noColor, level }`, where `level` is the Chalk color level `0` to `3`.

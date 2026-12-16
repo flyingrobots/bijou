@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Render Mermaid showcase headings in Risque at size 26",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "assets/fonts/bungee-hairline/README.md",
+    "assets/fonts/risque/OFL.txt",
+    "assets/fonts/risque/README.md",
+    "assets/fonts/risque/Risque-Regular.ttf",
+    "packages/bijou-mermaid/examples/showcase-heading.ts",
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    ".graft/receipts/mermaid-risque-heading.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "All eleven focused Mermaid tests and workspace lint passed. The bundled Risque Regular font and SIL license came from the pinned Google Fonts source revision."
+}

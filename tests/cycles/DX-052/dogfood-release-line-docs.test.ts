@@ -1,5 +1,7 @@
+import { documentationFileExists as existsSync } from '../../../scripts/documentation-corpus.js';
 import { describe, it, expect } from 'vitest';
 
+import { resolve } from 'node:path';
 import { BIJOU_VERSION } from '../../../examples/docs/app-ids.js';
 import { BIJOU_RELEASE_LINE, releaseLineOf } from '../../../examples/docs/app-release-line.js';
 import { defaultMarkdownTemplateValues } from '../../../examples/docs/i18n-debt-io.js';
@@ -35,6 +37,16 @@ describe('DX-052 DOGFOOD resolves release docs by release line', () => {
     } else {
       expect(BIJOU_RELEASE_LINE).not.toBe(BIJOU_VERSION);
       expect(BIJOU_VERSION.startsWith(`${BIJOU_RELEASE_LINE}-`)).toBe(true);
+    }
+  });
+
+  it('resolves to release docs that actually exist', () => {
+    // The assertion that would have caught the crash: the derived path must be
+    // on disk, checked without booting the app.
+    const root = resolve(import.meta.dirname, '../../..');
+    for (const name of ['whats-new.md', 'migration-guide.md', 'README.md']) {
+      const path = resolve(root, 'docs/releases', BIJOU_RELEASE_LINE, name);
+      expect(existsSync(path), `${path} is missing`).toBe(true);
     }
   });
 

@@ -37,6 +37,20 @@ describe('parseKey', () => {
       });
     });
 
+  describe('arrow, Home and End keys with modifiers (CSI 1;modifier encoding)', () => {
+      it('parses Ctrl+Shift+Left and Ctrl+Shift+Right', () => {
+        expect(parseKey('\x1b[1;6D')).toEqual({ type: 'key', key: 'left', ctrl: true, alt: false, shift: true });
+        expect(parseKey('\x1b[1;6C')).toEqual({ type: 'key', key: 'right', ctrl: true, alt: false, shift: true });
+      });
+
+      it('parses Shift+Up, Alt+Down, Ctrl+Home and Ctrl+End', () => {
+        expect(parseKey('\x1b[1;2A')).toEqual({ type: 'key', key: 'up', ctrl: false, alt: false, shift: true });
+        expect(parseKey('\x1b[1;3B')).toEqual({ type: 'key', key: 'down', ctrl: false, alt: true, shift: false });
+        expect(parseKey('\x1b[1;5H')).toEqual({ type: 'key', key: 'home', ctrl: true, alt: false, shift: false });
+        expect(parseKey('\x1b[1;5F')).toEqual({ type: 'key', key: 'end', ctrl: true, alt: false, shift: false });
+      });
+    });
+
   describe('unrecognized', () => {
       it('returns unknown for unrecognized sequences', () => {
         expect(parseKey('\x1b[999~')).toEqual({ type: 'key', key: 'unknown', ctrl: false, alt: false, shift: false });

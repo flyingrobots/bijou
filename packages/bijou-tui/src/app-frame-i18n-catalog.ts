@@ -27,6 +27,7 @@ export const FRAME_I18N_CATALOG: I18nCatalog = {
     message('key.search', 'Search'),
     message('key.openPalette', 'Open command palette'),
     message('key.toggleThemeMode', 'Toggle theme mode'),
+    message('key.cycleThemeFamily', 'Cycle theme family'),
     message('key.toggleMinimize', 'Fold/unfold pane'),
     message('key.toggleMaximize', 'Full-screen pane'),
     message('key.dockUp', 'Move pane up'),

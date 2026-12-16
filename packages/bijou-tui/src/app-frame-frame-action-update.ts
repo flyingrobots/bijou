@@ -98,6 +98,9 @@ export function updateFrameScopedAction<PageModel, Msg>(
   if (action.type === 'toggle-shell-theme-mode') {
     return dependencies.themeMode.toggle(model);
   }
+  if (action.type === 'cycle-shell-theme-family') {
+    return dependencies.themeMode.cycleFamily(model);
+  }
   if (
     action.type === 'transition' ||
     action.type === 'transition-complete'
@@ -110,5 +113,6 @@ export function updateFrameScopedAction<PageModel, Msg>(
     dependencies.options,
     dependencies.pagesById,
     dependencies.measureCache,
+    dependencies.themeRuntime.resolveContext(),
   );
 }

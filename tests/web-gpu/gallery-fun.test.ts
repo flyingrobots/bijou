@@ -53,8 +53,8 @@ describe('the gallery entries made from a catalog', () => {
 });
 
 describe('the gallery entries for the fun demos', () => {
-  it('lists the fun catalog\'s demos, in its order, after DOGFOOD and the soak bench', () => {
-    expect(GALLERY_DEMOS.map((demo) => demo.id)).toEqual(['dogfood', 'soak', ...catalog.map((entry) => `fun-${entry.id}`)]);
+  it('lists the fun catalog\'s demos, in its order, after DOGFOOD, the soak bench and Four Modes', () => {
+    expect(GALLERY_DEMOS.map((demo) => demo.id)).toEqual(['dogfood', 'soak', 'four-modes', ...catalog.map((entry) => `fun-${entry.id}`)]);
     expect(fun.map(({ title, description }) => ({ title, description })))
       .toEqual(catalog.map(({ name, description }) => ({ title: name, description })));
   });

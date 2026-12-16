@@ -72,8 +72,7 @@ fake duplication rather than a real second API.
 
 ### Progress and Wayfinding
 - **`progressBar()`**: Determinate completion. Takes `direction`; under `'rtl'` the fill grows from the right edge (see Layout Direction).
-- **`spinnerFrame()` / `createSpinner()`**: Indeterminate activity, as one
-  frame string or as a live controller.
+- **`spinner()`**: Indeterminate activity.
 - **`breadcrumb()`**: Path context. Mirrors flow and separator under `direction: 'rtl'`.
 - **`stepper()`**: Ordered stages in a linear process. Steps run right to left under `direction: 'rtl'`.
 
@@ -201,10 +200,9 @@ status keys fall back to `semantic.muted`.
 - **`standardBlocks` / standard block exports**: Import the first-party
   standard block definitions for AppShell, ReaderSurface, InspectorPanel,
   inline status, in-flow status, transient overlay feedback, activity stream,
-  shortcut cues, progress, and the component-family Blocks listed in
-  [GUIDE.md](./GUIDE.md#first-party-standard-blocks). These expose
-  contracts, stories, data requirements, command intents, and schema-bound
-  posture, with deterministic first-proof render output across all output modes. Production AppShell
+  shortcut cues, and progress. These expose contracts, stories, data
+  requirements, command intents, and schema-bound posture, with deterministic
+  first-proof render output across all output modes. Production AppShell
   behavior remains a later runtime slice.
 - **`defineBlockPackage()`**: Declare exported blocks, docs, tags, version, and
   Bijou peer compatibility for ordinary NPM block packages.
@@ -253,8 +251,7 @@ think in start and end, not left and right).
 - **`resolveDirection(options)`**: The single resolver. The explicit option
   overrides the context; absent both, the direction is `'ltr'`.
 - **`mirrorsLayout(options)`**: True only for `'rtl'` in `interactive` and
-  `static` modes. `pipe` and `accessible` output keep logical order. When
-  `options` carries no `ctx`, a resolved `'rtl'` counts as mirrored.
+  `static` modes. `pipe` and `accessible` output keep logical order.
 - **`directionalSide('start' | 'end', direction)`** and
   **`orderForDirection(items, direction)`**: Map logical edges to physical
   sides and logical sequences to visual order without mutating the input.
@@ -262,21 +259,10 @@ think in start and end, not left and right).
   Swap directional glyphs (‹ ›, « », ▸ ◂, ▶ ◀, → ←, ⇒ ⇐ and similar) under
   `'rtl'`. Pass only Component-owned affordances; never code, paths, IDs,
   commands or URLs. ASCII `<` and `>` are never swapped.
+- **Mirrored Components**: `tree()`, `enumeratedList()` and `accordion()` indent from the right under `'rtl'`, padded to their widest line.
 
-Mirrored Components. Each one changes only `interactive` and `static` output
-under `'rtl'`; `pipe` and `accessible` output keep logical order, and `'ltr'`
-output is unchanged.
+Mirrored Components:
 
-- **`breadcrumb()`**: Reads right to left, keeps the current (last logical)
-  item styled, and mirrors a directional separator glyph (`›` to `‹`). ASCII
-  separators, labels, paths and IDs are never changed.
-- **`stepper()`** and **`paginator()`**: The first step or page is rightmost.
-  Step markers, labels, numbers, the `──` connector and the `Page X of Y` text
-  are never reversed.
-- **`tree()`**, **`enumeratedList()`** and **`accordion()`**: Indent from the
-  right, padded to their widest line by display width. Tree connectors mirror
-  (`├` to `┤`, `└` to `┘`), list markers sit on the right edge, and the
-  accordion disclosure glyph follows the title (`▶` to `◀`).
 - **`progressBar()`**: Under `'rtl'` in `interactive` and `static` output the
   fill grows from the right edge, the gradient's leading edge is the rightmost
   cell, and the percentage label moves to the right, flush against the bar
@@ -287,6 +273,10 @@ output is unchanged.
   symmetric glyphs, including ASCII `#`, `-`, `>` and `<`, are unchanged, so an
   ASCII fallback needs no mapping. `pipe` (`Progress: 45%`) and `accessible`
   (`45 percent complete.`) output are identical in both directions.
+- **Split panes and grids (`@flyingrobots/bijou-tui`)**: under `'rtl'` each `row` split puts pane A on the right with the `ltr` sizes, and each grid reads its columns from the right, in `createFramedApp()` layouts at every depth and in `splitPaneSurface()` and `gridSurface()` given a `ctx`; `column` splits, `Tab` order and saved ratios keep their logical meaning, and `inlineDirection: 'ltr'` keeps a physical order (see the bijou-tui README).
+
+Components that read the direction today:
+
 - **`box()`, `headerBox()`, `boxSurface()`, `headerBoxSurface()`**: Under a
   resolved `'rtl'` direction in `interactive` and `static` modes the title in
   the top border sits at the right edge (the logical start) instead of the
@@ -295,7 +285,8 @@ output is unchanged.
   `accessible` output keep their plain logical form. These components have no
   title-alignment option; a title is always at the logical start edge.
 
-Illustrative composition for a direction-sensitive Component:
+Illustrative composition for a direction-sensitive Component; per-family
+integration is tracked separately:
 
 ```ts
 const visual = mirrorsLayout(options) ? 'rtl' : 'ltr';
@@ -338,26 +329,40 @@ const items = orderForDirection(crumbs, visual);
 - **[Parity witness reference](../../docs/topics/ui-scene-parity/README.md)**:
   Review the facts that must be equal, the named gaps, and the limits.
 
-## Entry Points
-
-| Import path | Contents |
-| :--- | :--- |
-| `@flyingrobots/bijou` | Components, forms, themes, Surfaces, layout, Blocks, bindings, `ui-scene-ir/1`, and the data-visualization exports. |
-| `@flyingrobots/bijou/viz` | The data-visualization exports alone: scales, canvases, marks, `plot()`, heatmaps, force graphs, and flamegraphs. The root entry point re-exports all of them. |
-| `@flyingrobots/bijou/perf` | Byte layout constants and codec helpers for `PackedSurface` buffers. |
-| `@flyingrobots/bijou/adapters/test` | `createTestContext()`, mock ports, and test assertions. It imports `vitest`, so load it only from test files where `vitest` is installed. |
-
-[API.md](./API.md) lists every export by area with its signature.
-
 ## Documentation
 
 - **[GUIDE.md](./GUIDE.md)**: Productive-fast path.
 - **[ADVANCED_GUIDE.md](./ADVANCED_GUIDE.md)**: Rendering doctrine, themes, and testing.
-- **[API.md](./API.md)**: Export reference grouped by area.
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)**: Ports, context, and directory layout.
-- **[East Asian text width](../../docs/topics/text-width/README.md)**: How
-  cell width, wrapping, truncation, and tables treat wide characters.
 - **[Design System](../../docs/book/bijou-designs.pdf#page=338)**: Foundations, token vocabulary, and component families.
 
 ---
 Built with 💎 by [FLYING ROBOTS](https://github.com/flyingrobots)
+
+## Group measured intervals
+
+The 8.0.0-alpha.5 candidate exposes `@flyingrobots/bijou/gantt`.
+The root import stays independent of the parser.
+
+```ts
+import { renderGanttToSurface } from '@flyingrobots/bijou/gantt';
+
+const source = `gantt
+dateFormat YYYY-MM-DD HH:mm:ss
+Write :w, 2026-12-14 00:00:00, 40s
+Merge :milestone, m, 2026-12-14 00:01:00, 0s`;
+
+const chart = renderGanttToSurface(source, {
+  width: 80,
+  gantt: {
+    selected: 'm',
+    intervals: {
+      w: { lane: 'Policy', phase: 'Write' },
+      m: { lane: 'Policy', phase: 'Merge' },
+    },
+  },
+});
+console.log(chart.text);
+```
+
+_Listing 1. Use the same task IDs on resize. Read the selected cell from
+`chart.geometry?.get('m')`. Accessible mode returns a text summary without geometry._

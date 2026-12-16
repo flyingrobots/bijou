@@ -241,3 +241,11 @@ src/
 ├── factory.ts          # createBijou() factory
 └── index.ts            # Public API barrel (re-exports index.part*.ts)
 ```
+
+## Optional Gantt entry point
+
+The package build bundles the Gantt adapter from the private Mermaid workspace
+and Pele into `dist/gantt.js`. The subpath imports the public core for rendering
+and returns the same Surface type as the root. The root never imports the
+parser. The bundle includes MIT notices for Bijou Mermaid and Pele. The adapter parses local
+calendar times, so use explicit dates and a consistent time zone for replay.

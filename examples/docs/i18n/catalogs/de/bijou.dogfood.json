@@ -2589,6 +2589,215 @@
     {
       "key": {
         "namespace": "bijou.dogfood",
+        "id": "release.title.v7.gate"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "v6 issue-vollstandig, v7-Abschluss lauft"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.navigation"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Docs | Blocks | BlockLab | Release Notes"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.proofLane.blocklab"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "BlockLab"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.proofLane.releaseTitle"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Release-Titelbildschirm"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.proofLane.scopedNodeIo"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "begrenzte Node-E/A"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.proofLane.tableParity"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Tabellenparitat"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.subtitle"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Blocks belegen Produktoberflachen. DOGFOOD belegt Blocks."
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.summary"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Release-Identitat, aktuelle Nachweisbahnen und Lower-Mode-Release-Fakten fur DOGFOOD."
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7.title"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "V7-Produktwahrheit"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.gate"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "v7.0.0 veroffentlicht, Patch-Lane offen"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.motif"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Spurlinien statt Feuerwerk: Nachweis bleibt nach dem Ship sichtbar."
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.navigation"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Release Notes | Migration | DOGFOOD | BlockLab"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.proofLane.followUpPatch"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Folge-Patch"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.proofLane.mainCi"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "grune Main-CI"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.proofLane.publishedRelease"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "veroffentlichte Version"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.proofLane.titleGallery"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Titelgalerie"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.subtitle"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Eine veroffentlichte Linie hinterlasst eine lesbare Spur."
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.summary"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "Nach-Release-Titelbehandlung, sichtbarer Release-Nachweis und Lower-Mode-Fakten fur DOGFOOD."
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
+        "id": "release.title.v7Launch.title"
+      },
+      "kind": "message",
+      "sourceLocale": "en",
+      "values": {
+        "de": "V7-Startspur"
+      }
+    },
+    {
+      "key": {
+        "namespace": "bijou.dogfood",
         "id": "release.title.v8.gate"
       },
       "kind": "message",

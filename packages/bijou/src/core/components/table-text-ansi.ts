@@ -120,6 +120,15 @@ export function wrapCellToWidth(str: string, maxWidth: number): string[] {
       }
       continue;
     }
+    if (token.width > maxWidth) {
+      if (currentWidth > 0) {
+        lines.push(finalizeTableWrappedLine(current, activeOsc8, activeStyle));
+      }
+      lines.push(finalizeTableWrappedLine(activeOsc8 + activeStyle + ' ', activeOsc8, activeStyle));
+      current = activeOsc8 + activeStyle;
+      currentWidth = 0;
+      continue;
+    }
     if (currentWidth + token.width > maxWidth && currentWidth > 0) {
       lines.push(finalizeTableWrappedLine(current, activeOsc8, activeStyle));
       current = activeOsc8 + activeStyle + token.raw;

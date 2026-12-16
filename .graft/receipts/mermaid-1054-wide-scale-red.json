@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "test(mermaid): cover wide labels and descending scales",
+  "bytesConsumed": 22349,
+  "filesRead": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/renderer-labels.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/chart-coordinates.test.ts",
+    "packages/bijou-mermaid/src/renderer-labels.test.ts",
+    ".graft/receipts/mermaid-1054-wide-scale-red.json"
+  ],
+  "tripwires": [],
+  "validation": "Focused run: 2 failed and 17 passed. Wide actor names overwrite the border and a descending range displays an invented endpoint."
+}

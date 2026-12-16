@@ -1,4 +1,5 @@
 import {
+  graphemeClusterWidth,
   parseAnsiToSurface,
   resolveSafeCtx,
   type BijouContext,
@@ -94,15 +95,22 @@ export function applySurfaceBackground(
   }
   const hasForeground = token.hex.length > 0 || token.fgRGB != null;
   for (let y = 0; y < surface.height; y++) {
+    let previousChar = '';
+    let continuationEnd = 0;
     for (let x = 0; x < surface.width; x++) {
       const cell = surface.get(x, y);
+      if (cell.char === '' && previousChar !== '') {
+        // Measure the lead once, when its first possible continuation is encountered.
+        continuationEnd = x - 1 + graphemeClusterWidth(previousChar);
+      }
+      previousChar = cell.char;
       const needsBackground = cell.bg == null && cell.bgRGB == null;
       const needsForeground =
         hasForeground && cell.fg == null && cell.fgRGB == null;
       if (!needsBackground && !needsForeground) continue;
       surface.set(x, y, {
         ...cell,
-        char: cell.char.length > 0 ? cell.char : ' ',
+        char: cell.char.length > 0 || x < continuationEnd ? cell.char : ' ',
         fg: needsForeground ? token.hex : cell.fg,
         bg: needsBackground ? token.bg : cell.bg,
         fgRGB: needsForeground ? token.fgRGB : cell.fgRGB,

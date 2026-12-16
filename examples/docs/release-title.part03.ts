@@ -14,12 +14,12 @@ export function renderNarrowReleaseTitle(
   return [
     labeledRule(' BIJOU DOGFOOD ', frameWidth),
     `| ${fitLine(input.title, contentWidth)} |`,
-    `| ${fitLine(input.subtitle, contentWidth)} |`,
+    `| ${fitLine(shortenSubtitle(input.subtitle), contentWidth)} |`,
     `| ${fitLine(`lanes: ${input.proofLanes.slice(0, 2).join(', ')}`, contentWidth)} |`,
     `| ${fitLine(input.gate.includes('closeout') ? 'gate: closeout' : input.gate, contentWidth)} |`,
     ...(input.motif == null
       ? []
-      : [`| ${fitLine(`motif: ${input.motif}`, contentWidth)} |`]),
+      : [`| ${fitLine(shortenMotif(input.motif), contentWidth)} |`]),
     framedRule(frameWidth),
   ].join('\n');
 }
@@ -34,6 +34,15 @@ export function framedRule(width: number): string {
   if (width <= 0) return '';
   if (width === 1) return '+';
   return `+${'-'.repeat(Math.max(0, width - 2))}+`;
+}
+export function shortenSubtitle(subtitle: string): string {
+  if (subtitle.startsWith('Blocks prove')) return 'Blocks prove UX.';
+  if (subtitle.startsWith('A released')) return 'Release trail.';
+  return subtitle;
+}
+export function shortenMotif(motif: string): string {
+  if (motif.startsWith('Wake lines')) return 'motif: wake lines';
+  return `motif: ${motif}`;
 }
 export function fitLine(value: string, width: number): string {
   const text =

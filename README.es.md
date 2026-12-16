@@ -2,11 +2,13 @@
 
 ![Reel principal de Bijou: el título de Bijou, el raytracer del laboratorio de render, un panel en vivo, un componente en cuatro modos de salida, DOGFOOD cambiando de inglés a español, guidedFlow() y explainability(), la gramática de gráficos, cambios de tema y el comando de instalación](assets/recordings/hero.webp)
 
-[English](README.md) · [Français](README.fr.md) · Español · [Deutsch](README.de.md)
+[English](README.md) · [Français](README.fr.md) · Español · [Deutsch](README.de.md) · [简体中文](README.zh.md)
 
 Crea aplicaciones de terminal en TypeScript, desde una pequeña CLI hasta un banco de trabajo a pantalla completa.
 
 [Lee el libro didáctico](https://github.com/flyingrobots/bijou-job-monitor/blob/main/book/bijou-book.pdf) · [Archivo de diseño](docs/book/bijou-archive.pdf) · [Lee el libro completo de documentación de Bijou](docs/book/bijou-designs.pdf)
+
+![Pantalla de título de DOGFOOD en Ghostty, con el título en fuente raster de Bijou y el aviso Press Enter](assets/screenshots/dogfood-landing.png)
 
 ![DOGFOOD en Ghostty, con el explorador de componentes, la superposición de rendimiento y un gráfico braille](assets/screenshots/dogfood-components.png)
 
@@ -18,7 +20,7 @@ La Biblioteca de componentes muestra cada componente de Bijou en una diapositiva
 
 ## Prueba Bijou
 
-Usa Node.js 20.19 o posterior en la rama 20, o Node.js 22.12 o posterior, y npm, y luego ejecuta la aplicación que se muestra arriba:
+Usa Node.js 22.12 o posterior y npm, y luego ejecuta la aplicación que se muestra arriba:
 
 ```sh
 git clone https://github.com/flyingrobots/bijou.git
@@ -68,25 +70,7 @@ Fuentes Markdown configurables, un título animado de DOGFOOD, temas oscuros y c
 npm run markdown-font -- examples/markdown-font/sample.md --configure
 ```
 
-También en esta versión: diseño de derecha a izquierda para `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`, `tree()`, `enumeratedList()`, `accordion()` y los títulos de caja; la paleta Sapphire Noir de `BIJOU_DARK` y `BIJOU_LIGHT`, con funciones de color perceptual; DOGFOOD en francés, español y alemán; la Biblioteca de componentes en diapositivas (`npm run components`); demos animadas (`npm run fun`); y `SurfacePresenter`, una interfaz para hosts que no son terminales, que [`examples/web-gpu`](examples/web-gpu/README.md) muestra en un navegador.
-
-La versión 8.0.0 está preparada en `main` y aún no se ha publicado en npm, donde la última versión es la 7.2.0; el generador de arriba instala la última versión publicada. Consulta el [registro de cambios](docs/CHANGELOG.md) para ver los detalles de la versión y los cambios de compatibilidad.
-
-## Plataformas compatibles
-
-Bijou se desarrolla en macOS y Linux y se verifica en Linux, con Node.js 20 y 22.
-La CI ejecuta la suite de pruebas completa en Linux para ambas versiones. Las pruebas
-locales también se ejecutan en contenedores Linux, así que el comportamiento en macOS
-no se verifica por separado.
-
-> [!NOTE]
-> **Windows no es compatible por ahora.** Nada verifica Bijou en Windows:
-> el trabajo de CI que ejecutaba un conjunto acotado de pruebas en contenedores nativos de Windows
-> se desactivó el 2026-11-24, porque su worker se quedaba sin almacenamiento antes de que empezara
-> ninguna prueba, así que fallaba en cada ejecución y no demostraba nada
-> ([flyingrobots/bijou#788](https://github.com/flyingrobots/bijou/issues/788)).
-> Puede que Bijou funcione en Windows, en Windows Terminal o con WSL, pero no está
-> probado. La compatibilidad con Windows volverá cuando vuelva ese trabajo.
+Consulta el [registro de cambios](docs/CHANGELOG.md) para ver los detalles de la versión y los cambios de compatibilidad.
 
 ## Sigue explorando
 

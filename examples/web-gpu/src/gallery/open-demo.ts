@@ -1,5 +1,5 @@
 import type { BijouCanvasBackend } from '@flyingrobots/bijou-web';
-import { createShowcaseAtlas } from '../atlas.js';
+import { createShowcaseAtlas, loadShowcaseFace } from '../atlas.js';
 import { createShowcasePresenters } from '../presenters.js';
 import { installProbe } from '../probe.js';
 import { describeProblem } from '../problems.js';
@@ -34,8 +34,9 @@ export function openDemo(container: HTMLElement, id: string, search: string, rep
     if (error !== null) window.__bijouWebGpuError = error;
     report(error);
   };
-  // The session keeps a failed operation instead of throwing it: read what it kept.
-  session.mountApp(id, backend).then(() => { finish(session.failures().at(-1) ?? null); }, (error: unknown) => { finish(describeProblem(error)); });
+  // The session keeps a failed operation instead of throwing it: read what it kept. A demo
+  // stopped while the face loads never mounts, since its unmount is already queued.
+  loadShowcaseFace().then(() => (stopped ? undefined : session.mountApp(id, backend))).then(() => { finish(session.failures().at(-1) ?? null); }, (error: unknown) => { finish(describeProblem(error)); });
   return {
     stop() {
       stopped = true;

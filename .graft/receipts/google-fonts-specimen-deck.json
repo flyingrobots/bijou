@@ -1,0 +1,25 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "7B58D81E-F9C9-4C2B-A803-F2E55975BB97",
+  "agent": "codex",
+  "task": "Build the live Google Fonts specimen deck with typography editing",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/README.md",
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/controls.ts",
+    "examples/font-showcase/deck.ts",
+    "examples/font-showcase/main.ts",
+    "examples/font-showcase/specimen.ts",
+    "examples/markdown-font/font-rasterizer.ts",
+    "examples/markdown-font/google-fonts.ts",
+    "package.json",
+    "tests/font-showcase.test.ts",
+    "tests/markdown-font.test.ts",
+    ".graft/receipts/google-fonts-specimen-deck.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "The catalog returned 1,961 families. All four requested fonts rendered. A live terminal verified catalog search and text, color, size, bold, and italic controls. Strict example type checking, workspace lint, and 28 focused tests passed."
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "CA00DAC0-6ECF-4956-8DA7-D73125406136",
+  "agent": "codex",
+  "task": "Preserve the baseline and scale of editable font specimens",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/font-showcase/README.md",
+    "examples/font-showcase/specimen.ts",
+    "examples/markdown-font/font-rasterizer.ts",
+    "packages/bijou-tui/README.md",
+    "packages/bijou-tui/src/raster-text.ts",
+    "tests/font-showcase.test.ts",
+    ".graft/receipts/font-specimen-baseline.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with shell tools.",
+  "validation": "The leading-H regression failed with tight ink bounds and passed with the fixed font line box. Strict app type checking, workspace lint, and 52 focused tests passed."
+}

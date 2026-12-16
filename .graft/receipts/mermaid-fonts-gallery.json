@@ -1,0 +1,31 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "44330c0b-0ef0-4470-bee7-c87708230947",
+  "agent": "codex",
+  "task": "Capture and document the Mermaid and font showcases",
+  "bytesConsumed": 61490,
+  "filesRead": [
+    "README.md",
+    "docs/README.md",
+    "docs/CHANGELOG.md",
+    "docs/guides/mermaid-and-fonts.md",
+    "assets/screenshots/mermaid-fonts/README.md"
+  ],
+  "filesModified": [
+    "README.md",
+    "docs/README.md",
+    "docs/CHANGELOG.md",
+    "docs/guides/mermaid-and-fonts.md",
+    "assets/screenshots/mermaid-fonts/README.md",
+    "assets/screenshots/mermaid-fonts/font-gradient.png",
+    "assets/screenshots/mermaid-fonts/font-hairline.png",
+    "assets/screenshots/mermaid-fonts/font-risque.png",
+    "assets/screenshots/mermaid-fonts/mermaid-end.png",
+    "assets/screenshots/mermaid-fonts/mermaid-pie.png",
+    "assets/screenshots/mermaid-fonts/mermaid-title.png",
+    "assets/screenshots/mermaid-fonts/mermaid-xy.png",
+    ".graft/receipts/mermaid-fonts-gallery.json"
+  ],
+  "tripwires": [],
+  "validation": "Captured and visually inspected seven live pseudoterminal frames. All 50 focused tests and workspace lint passed after merging main; new documentation links resolve."
+}

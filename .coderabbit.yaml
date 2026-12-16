@@ -1,4 +1,6 @@
 reviews:
+  auto_review:
+    enabled: true
   path_filters:
     - "!CLAUDE.md"
     - "!TASKS.md"

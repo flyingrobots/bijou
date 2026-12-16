@@ -37,6 +37,14 @@ describe('raster font text', () => {
     expect([layout.width, layout.advance]).toEqual([2, 0]);
   });
 
+  it('preserves fractional ink and applies spacing between adjacent glyphs', () => {
+    const frame = rasterizeText('AA', FONT, {
+      height: 2, width: 4,
+      lineBox: { left: 0, top: 0, bottom: 4, letterSpacing: 1, fractionalCoverage: true },
+    });
+    expect([frame.data[3], frame.data[7], frame.data[11], frame.data[15]]).toEqual([128, 0, 128, 0]);
+  });
+
   it('uses existing Braille packing and caller colors', () => {
     const surface = rasterTextSurface('A', FONT, {
       columns: 3, rows: 1, fit: 'stretch', renderer: { kind: 'braille' }, fg: '#f7685f', bg: '#1c1716',

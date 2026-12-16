@@ -1,5 +1,5 @@
 import type { BijouCanvasBackend } from '@flyingrobots/bijou-web';
-import { createShowcaseAtlas } from '../atlas.js';
+import { createShowcaseAtlas, loadShowcaseFace } from '../atlas.js';
 import { createShowcasePresenters } from '../presenters.js';
 import { installProbe } from '../probe.js';
 import { describeProblem } from '../problems.js';
@@ -21,7 +21,7 @@ export function bootDogfood(container: HTMLElement): void {
   installProbe(session);
   const requested = new URLSearchParams(window.location.search).get('backend');
   const backend = BACKENDS.find((name) => name === requested) ?? 'auto';
-  session.mountApp('dogfood', backend).catch((error: unknown) => {
+  loadShowcaseFace().then(() => session.mountApp('dogfood', backend)).catch((error: unknown) => {
     window.__bijouWebGpuError = describeProblem(error);
   });
 }

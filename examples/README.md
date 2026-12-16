@@ -1,158 +1,177 @@
-# Examples
+# Example Inventory
 
-This is a secondary/internal inventory of the runnable example apps, for
-maintainers, agents and targeted reference.
-It is not the primary public docs surface or learning path: DOGFOOD is.
-The example tree serves as isolated API
-references, runtime and migration cases, smoke and regression substrate, and
-implementation sandboxes.
+This is a secondary/internal inventory for maintainers, agents, and
+targeted reference use.
 
-Each row below names one directory, what it demonstrates, and the command that
-runs it. Run every command from the repository root.
+If you are trying to learn Bijou, start with
+[DOGFOOD](../docs/book/bijou-designs.pdf#page=292), not this page.
 
-To learn Bijou, start with the two apps that browse the whole component set:
+The example tree still matters for:
 
-- **Components Library** (`npm run components`, [`components`](./components/)) shows one
-  Component at a time, with its variants, in all four output modes: `interactive`, `static`,
-  `pipe`, and `accessible`.
-- **DOGFOOD** (`npm run dogfood`, [`docs`](./docs/README.md)) is the docs app built with Bijou:
-  guides, the component field guide, packages, philosophy, and release notes.
+- isolated API seam references
+- migration and runtime reference cases
+- smoke and regression substrate
+- implementation sandboxes
 
-Both use the same catalog of 42 component stories. Most single-component examples that earlier
-versions of this index listed now live there as stories instead of as directories: accordion,
-alert, badge, box, browsable list, canvas, confirm, custom component, file picker, gradient text,
-help, hyperlink, input, interactive accordion, kbd, log, markdown, modal, multiselect, navigable
-table, animated progress, separator, skeleton, split pane, stepper, tabs, timeline, toast,
-viewport, and wizard.
+It is not the primary public docs surface or learning path anymore.
 
-To record the GIFs used in release material, run `npx tsx scripts/record-gifs.ts`.
+> Run any example: `npx tsx examples/<name>/main.ts`
+> Record release-facing GIFs: `npx tsx scripts/record-gifs.ts`
 
-## Start here
+## Runtime Feature References
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`hello`](./hello/) | The smallest app: `startApp()` runs an `App` whose model holds one line of text. | `npm run hello` |
-| [`counter`](./counter/) | A minimal TEA counter with `startApp()`, `App`, and `quit()`. | `npm run counter` |
-| [`components`](./components/) | Components Library: 59 slides, 42 components in 15 sections, with output mode and right-to-left switches. | `npm run components` |
-| [`docs`](./docs/README.md) | DOGFOOD, the docs app built with Bijou, in English, French, Spanish, and German. `npm run blocklab` opens the Block Lab workbench over the same stories. | `npm run dogfood` |
+These directories keep their historical `v3-*` names, but they are the canonical runtime references for the `4.0.0` line:
 
-## Apps and showcases
+| Example | What it proves |
+|---------|-----------------|
+| [`v3-demo`](./v3-demo/) | Minimal surface-first starter app using the current runtime contract |
+| [`v3-css`](./v3-css/) | BCSS type/class/id selectors, token vars, and media-query styling |
+| [`v3-motion`](./v3-motion/) | Keyed motion with spring, tween, and initial offsets |
+| [`v3-subapp`](./v3-subapp/) | Fractal TEA composition via `createSubAppAdapter()`, `initSubApp()`, `updateSubApp()`, and `mount()` |
+| [`v3-worker`](./v3-worker/) | Worker runtime plus main-thread/worker data channel |
+| [`v3-pipeline`](./v3-pipeline/) | Custom post-process middleware via `configurePipeline()` |
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`hero`](./hero/) | The live hero dashboard app. `npm run record:hero` renders the scripted reel of DOGFOOD, Block Lab, the Components Library, and this app; `npm run record:modes` renders one UI in all four output modes. | `npm run hero` |
-| [`showcase`](./showcase/) | A component explorer with 42 entries in 4 categories (Display 11, Data 11, Forms 8, TUI 12) and previews in `interactive`, `pipe`, and `accessible` modes. Secondary to the Components Library and DOGFOOD. | `npx tsx examples/showcase/main.ts` |
-| [`fun`](./fun/) | Demos ported from the bijou-fun project: a rainbow gradient, a wormhole, metaballs steered by the pointer, a particle fluid tank, a FLIP dam break, and font demos. | `npm run fun` |
-| [`composable`](./composable/) | A tabbed dashboard that combines `headerBox()`, `tabs()`, `table()`, `tree()`, `progressBar()`, and `timeline()` in a `flexSurface()` layout. | `npx tsx examples/composable/main.ts` |
-| [`package-manager`](./package-manager/) | A simulated `npm install`: spinners and progress bars through resolve, download, and link, ending with an `alert()` and a `tree()`. | `npx tsx examples/package-manager/main.ts` |
-| [`chat`](./chat/) | A chat UI: a `viewportSurface()` message list above an input line, laid out with `flexSurface()`. | `npx tsx examples/chat/main.ts` |
-| [`stopwatch`](./stopwatch/) | A stopwatch with laps, start, stop, and reset, driven by `tick()`. | `npx tsx examples/stopwatch/main.ts` |
-| [`split-editors`](./split-editors/) | Two scrollable viewports side by side, each with its own scroll state, and `Tab` to move focus. | `npx tsx examples/split-editors/main.ts` |
-| [`image-viewer`](./image-viewer/) | A file sidebar beside a pane that renders the selected image as Braille or ASCII glyph art. Pass a directory or file after `--`. | `npm run img` (alias `npm run image-viewer`) |
-| [`markdown-font`](./markdown-font/) | A Markdown reader that rasterizes each `# H1` to Braille with `RasterFont` and `rasterTextSurface()`; `--configure` sets fonts and sizes. | `npm run markdown-font -- examples/markdown-font/sample.md` |
+## Showcase
 
-## App shell
+Full-screen interactive component explorer with live previews across all output modes:
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`app-frame`](./app-frame/) | A compact `createFramedApp()` shell with tabs, pane focus, an inspector drawer, and the command palette. | `npm run app-frame` |
-| [`release-workbench`](./release-workbench/) | The canonical multi-view `createFramedApp()` workbench, with split and grid pages, inspector drawers, notifications, and the command palette. | `npx tsx examples/release-workbench/main.ts` |
-| [`transitions`](./transitions/) | Eight built-in page transitions in a framed app (`none`, `wipe`, `dissolve`, `grid`, `fade`, `melt`, `matrix`, `scramble`); `1`-`8` choose, `[` and `]` switch pages. | `npx tsx examples/transitions/main.ts` |
-| [`command-palette`](./command-palette/) | `commandPaletteSurface()` and `commandPaletteKeyMap()`: a fixed search row above viewport-backed results. | `npx tsx examples/command-palette/main.ts` |
-| [`status-bar`](./status-bar/) | `statusBarSurface()` as a segmented status rail for shell chrome. Prints once and exits. | `npx tsx examples/status-bar/main.ts` |
+```sh
+npx tsx examples/showcase/main.ts
+```
 
-## Display components
+Browse 45 components across 4 categories (Display, Data, Forms, TUI Blocks). Each component shows rendered output in rich, pipe, and accessible modes side-by-side.
 
-These examples print once and exit, so they also work in a pipe.
+See [showcase](./showcase/) for the structured preview contract and usage notes.
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`table`](./table/) | `table()` as a passive row and column comparison grid. | `npx tsx examples/table/main.ts` |
-| [`tree`](./tree/) | `tree()` for parent and child nesting, including right-to-left layout. | `npx tsx examples/tree/main.ts` |
-| [`breadcrumb`](./breadcrumb/) | `breadcrumb()` path trails, including right-to-left layout. | `npx tsx examples/breadcrumb/main.ts` |
-| [`paginator`](./paginator/) | `paginator()` page indicators as dots and as text. | `npx tsx examples/paginator/main.ts` |
-| [`enumerated-list`](./enumerated-list/) | `enumeratedList()` in the numbered, `alpha`, `roman`, `bullet`, and `dash` styles. | `npx tsx examples/enumerated-list/main.ts` |
-| [`note`](./note/) | `note()` as explanatory support inside a flow, titled and untitled. | `npx tsx examples/note/main.ts` |
-| [`progress-static`](./progress-static/) | `progressBar()` at several completion states and widths. | `npx tsx examples/progress-static/main.ts` |
-| [`logo`](./logo/) | `loadRandomLogo()` at several sizes, framed with `box()` and `headerBox()`. | `npx tsx examples/logo/main.ts` |
+## DOGFOOD
 
-## Output modes and themes
+Landing-first story-driven docs slice built with Bijou itself:
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`pipe`](./pipe/) | One sample rendered in the `interactive`, `pipe`, and `accessible` output modes, to compare graceful lowering. | `npx tsx examples/pipe/main.ts` |
-| [`theme`](./theme/) | The same Components in each of the six built-in theme presets, through `createBijou()`. | `npx tsx examples/theme/main.ts` |
-| [`background-panels`](./background-panels/) | Background tokens across `box()`, `flex()`, `modal()`, and `toast()`. | `npx tsx examples/background-panels/main.ts` |
+```sh
+npm run dogfood
+```
 
-## Prompts
+This example now opens on a hero screen, then drops into a terminal docs
+shell with top-level sections for guides, components, packages,
+philosophy, and release material. The `Components` section keeps the
+three-lane explorer with families on the left, selected-component docs
+in the center, and variants on the right.
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`select`](./select/) | `select()` for one stored value from a short, stable set. | `npx tsx examples/select/main.ts` |
-| [`filter`](./filter/) | `filter()` for one stored value from a large set, with search first. | `npx tsx examples/filter/main.ts` |
-| [`textarea`](./textarea/) | `textarea()` multi-line input with cursor navigation. | `npx tsx examples/textarea/main.ts` |
-| [`form-group`](./form-group/) | `group()` running `input()`, `select()`, `multiselect()`, and `confirm()` as one form. | `npx tsx examples/form-group/main.ts` |
+It proves DOGFOOD as both a docs shell and a living component field
+guide:
 
-## Layout, panes, and overlays
+- `Guides` establishes the reader-first docs path
+- `Components` carries the full family/story/variant browser
+- `Packages` and `Release` now publish real repo/package/release docs
+- `Philosophy` now publishes the doctrine/architecture corpus too
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`flex-layout`](./flex-layout/) | A sidebar and main layout with `flexSurface()` and `vstack()` that reflows on resize. | `npx tsx examples/flex-layout/main.ts` |
-| [`grid-layout`](./grid-layout/) | `gridSurface()` with named areas and fixed and fractional tracks. | `npx tsx examples/grid-layout/main.ts` |
-| [`focus-area`](./focus-area/) | `focusAreaSurface()`: a scrollable pane with a focus gutter and horizontal overflow. | `npx tsx examples/focus-area/main.ts` |
-| [`pager`](./pager/) | `pagerSurface()` and `pagerKeyMap()`: a scrollable text viewer with a help line. | `npx tsx examples/pager/main.ts` |
-| [`fullscreen`](./fullscreen/) | Centered content on the alternate screen, which `run()` enters by default. | `npx tsx examples/fullscreen/main.ts` |
-| [`drawer`](./drawer/) | `drawer()` and `compositeSurface()`: a side panel that keeps the main task visible. | `npx tsx examples/drawer/main.ts` |
-| [`tooltip`](./tooltip/) | `tooltip()` with `top`, `bottom`, `left`, and `right` placement around a movable target. | `npx tsx examples/tooltip/main.ts` |
-| [`notifications`](./notifications/) | The app-managed notification system: `ACTIONABLE`, `INLINE`, and `TOAST` variants, placement, stacking, history, and `Shift+N` review. | `npx tsx examples/notifications/main.ts` |
+See [docs](./docs/) for the first living-docs preview built from those shared story records.
 
-## Graphs and plots
+## Choosing Between Similar Examples
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`dag`](./dag/) | `dag()` as a passive dependency graph with badges and status tokens. Prints once and exits. | `npx tsx examples/dag/main.ts` |
-| [`dag-fragment`](./dag-fragment/) | `dagSlice()` ancestor, descendant, and neighborhood slices rendered with `dag()`. Prints once and exits. | `npx tsx examples/dag-fragment/main.ts` |
-| [`dag-stats`](./dag-stats/) | `dagStats()` structural metrics beside a graph render. Prints once and exits. | `npx tsx examples/dag-stats/main.ts` |
-| [`dag-pane`](./dag-pane/) | `dagPane()`: keyboard navigation across nodes, with the active path highlighted. | `npx tsx examples/dag-pane/main.ts` |
-| [`plot`](./plot/) | The plot grammar on `BrailleCanvas`: a synthetic chart showcase, and a host monitor with `btop`, `scope`, `force`, and `flame` views. | `npm run plot`; `npm run btop`, `npm run scope`, `npm run force-dag`, `npm run flame` |
+- Use [`note`](./note/) for explanatory, non-urgent support inside a flow.
+- Use [`alert`](./alert/) for in-flow status that should remain part of the page.
+- Use [`skeleton`](./skeleton/) only for short-lived known-shape loading states; prefer honest partial content once it exists.
+- Use [`kbd`](./kbd/) for local inline shortcut cues; use shell help examples when the user needs a broader keybinding reference.
+- Use [`toast`](./toast/) for a single low-level transient overlay you are composing directly.
+- Use [`notifications`](./notifications/) when the app needs stacking, actions, placement control, routing, or history.
+- Use [`progress-static`](./progress-static/) when completion is determinate; use [`spinner`](./spinner/) when activity is real but percent-complete is not.
+- Use [`table`](./table/) for passive row/column comparison.
+- Use [`navigable-table`](./navigable-table/) when the table itself becomes a keyboard-owned inspection surface.
+- Use [`gradient-text`](./gradient-text/) and [`logo`](./logo/) for deliberate expressive moments, not routine application chrome.
 
-## Motion and rendering
+## Static Components
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`spinner`](./spinner/) | `spinnerFrame()` for indeterminate work, with phase messages. | `npx tsx examples/spinner/main.ts` |
-| [`progress-download`](./progress-download/) | Per-item spinners and progress bars with an overall progress bar. | `npx tsx examples/progress-download/main.ts` |
-| [`spring`](./spring/) | `animate()` with the `gentle`, `default`, `wobbly`, and `stiff` spring presets side by side. | `npx tsx examples/spring/main.ts` |
-| [`timeline-anim`](./timeline-anim/) | A `sequence()` of five `animate()` commands that reveals a title, badges, and a progress bar. | `npx tsx examples/timeline-anim/main.ts` |
-| [`splash`](./splash/) | A splash screen: a `sequence()` drops in a `gradientText()` logo on a spring, then the tagline. | `npx tsx examples/splash/main.ts` |
-| [`perf-gradient`](./perf-gradient/) | A renderer stress test that repaints every cell in four scenes, with a frame time and memory panel. | `npm run perf` |
+| Example | Component | Description |
+|---------|-----------|-------------|
+| [`box`](./box/) | `box()`, `headerBox()` | Contained sections and titled panels |
+| [`table`](./table/) | `table()` | Passive row/column comparison grid |
+| [`tree`](./tree/) | `tree()` | Hierarchical tree views |
+| [`accordion`](./accordion/) | `accordion()` | Expandable content sections |
+| [`tabs`](./tabs/) | `tabs()` | Tab bar navigation with badges |
+| [`badge`](./badge/) | `badge()` | Inline status badges in 7 variants |
+| [`note`](./note/) | `note()` | Explanatory, non-urgent supporting text for form flows |
+| [`alert`](./alert/) | `alert()` | In-flow status block that persists in page content |
+| [`separator`](./separator/) | `separator()` | Horizontal dividers with labels |
+| [`skeleton`](./skeleton/) | `skeleton()` | Short-lived known-shape loading placeholders |
+| [`kbd`](./kbd/) | `kbd()` | Local inline shortcut cues |
+| [`breadcrumb`](./breadcrumb/) | `breadcrumb()` | Navigation breadcrumb trails |
+| [`stepper`](./stepper/) | `stepper()` | Step progress indicators |
+| [`timeline`](./timeline/) | `timeline()` | Event timelines with status |
+| [`paginator`](./paginator/) | `paginator()` | Page indicators (dots and text) |
+| [`gradient-text`](./gradient-text/) | `gradientText()` | Expressive gradient emphasis for splash and docs |
+| [`progress-static`](./progress-static/) | `progressBar()` | Determinate progress bars at fixed states |
+| [`dag`](./dag/) | `dag()` | Passive dependency and causal-flow graph |
+| [`dag-fragment`](./dag-fragment/) | `dagSlice()` + `dag()` | Focused DAG slices for local dependency review |
+| [`dag-stats`](./dag-stats/) | `dagStats()` | Graph health and structural metrics |
+| [`enumerated-list`](./enumerated-list/) | `enumeratedList()` | Ordered/unordered lists with 6 bullet styles |
+| [`markdown`](./markdown/) | `markdown()` | Bounded structured prose with mode-aware lowering |
+| [`logo`](./logo/) | `loadRandomLogo()` | ASCII brand treatment for splash and docs moments |
+| [`custom-component`](./custom-component/) | `renderByMode()` | App-authored mode-aware primitive example |
+| [`hyperlink`](./hyperlink/) | `hyperlink()` | Trusted terminal links with explicit fallback behavior |
+| [`log`](./log/) | `log()` | Leveled styled output (debug through fatal) |
+| [`pipe`](./pipe/) | Output modes, all components | Same components in interactive/pipe/accessible mode |
+| [`theme`](./theme/) | `createBijou()`, theme presets | Same components in all built-in themes |
+| [`background-panels`](./background-panels/) | `box()`, `flex()`, `modal()`, `toast()` | Background token treatment across containment and overlays |
 
-## Input events
+## Interactive Forms
 
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`print-key`](./print-key/) | A key event inspector with `kbd()` and modifier badges. Only `Ctrl+C` quits. | `npx tsx examples/print-key/main.ts` |
-| [`mouse`](./mouse/) | A mouse event inspector: action, button, position, and modifiers for the last 10 events. | `npx tsx examples/mouse/main.ts` |
+| Example | Component | Description |
+|---------|-----------|-------------|
+| [`input`](./input/) | `input()` | Text input with validation |
+| [`select`](./select/) | `select()` | Single-select menu |
+| [`multiselect`](./multiselect/) | `multiselect()` | Checkbox multi-select |
+| [`confirm`](./confirm/) | `confirm()` | Yes/no confirmation prompt |
+| [`textarea`](./textarea/) | `textarea()` | Multi-line text input with cursor navigation |
+| [`filter`](./filter/) | `filter()` | Fuzzy-filter select with real-time search |
+| [`form-group`](./form-group/) | `group()` | Multi-field form wizard |
+| [`wizard`](./wizard/) | `wizard()` | Multi-step form with conditional skip logic |
 
-## Runtime references
+## TUI Apps
 
-These directories keep their historical `v3-*` names. They are the reference cases for the
-current runtime.
-
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`v3-demo`](./v3-demo/) | The smallest surface-first app, sized from the runtime context. | `npx tsx examples/v3-demo/main.ts` |
-| [`v3-css`](./v3-css/) | BCSS type, class, and id selectors, `var()` tokens, and `@media (width < 80)`. | `npx tsx examples/v3-css/main.ts` |
-| [`v3-motion`](./v3-motion/) | Keyed layout motion with `motion({ key })`: a spring, a tween, and initial offsets. | `npx tsx examples/v3-motion/main.ts` |
-| [`v3-subapp`](./v3-subapp/) | Fractal TEA with `createSubAppAdapter()`, `initSubApp()`, `updateSubApp()`, and `mount()`. | `npx tsx examples/v3-subapp/main.ts` |
-| [`v3-worker`](./v3-worker/) | `runInWorker()` and `startWorkerApp()`, with a data channel between the main thread and the worker. | `npx tsx examples/v3-worker/main.ts` |
-| [`v3-pipeline`](./v3-pipeline/) | A post-process middleware added through `run(app, { configurePipeline })`. | `npx tsx examples/v3-pipeline/main.ts` |
-
-## Browser
-
-| Example | What it demonstrates | Run |
-| --- | --- | --- |
-| [`web-gpu`](./web-gpu/) | Example apps on a `<canvas>` through `mountBijouCanvas()` and the WebGPU, WebGL2, and Canvas 2D presenters, with a HUD. See the [showcase topic](../docs/topics/web-gpu-showcase/README.md). | `npm ci --ignore-scripts`, then `npm run web-gpu` |
-
-The web-gpu showcase and the `@flyingrobots/bijou-web` package it uses are workspace-only: the
-package is private and is not published to npm.
+| Example | Component | Description |
+|---------|-----------|-------------|
+| [`markdown-font`](./markdown-font/) | `RasterFont`, `rasterTextSurface()` | Markdown reader with Google/local fonts, per-element sizes, theme-color animation, and text fallbacks |
+| [`mermaid:app`](../packages/bijou-mermaid/examples/) | `createFramedApp()`, Mermaid renderers | Diagram slides with a deck progress bar and numbered TypeScript examples. Press **Enter** to start or restart, **t** to toggle the listing, and **↑** or **↓** to scroll. Pass `-- --reduced-motion` to skip transitions. |
+| [`fonts:app`](./font-showcase/) | `createFramedApp()`, `rasterTextSurface()` | Google Fonts specimen deck with three sizes per family, newest first, and search by name |
+| [`counter`](./counter/) | `startApp()`, `App`, `Cmd` | Minimal counter — hello world of TEA |
+| [`spinner`](./spinner/) | `spinnerFrame()`, `tick()` | Indeterminate activity with phase transitions |
+| [`progress-animated`](./progress-animated/) | `progressBar()`, `tick()` | TEA-driven animated determinate progress |
+| [`progress-download`](./progress-download/) | `progressBar()`, `spinnerFrame()`, `tick()` | Mixed determinate and indeterminate download feedback |
+| [`viewport`](./viewport/) | `viewportSurface()`, `createScrollStateForContent()`, `scrollBy()`, etc. | Masking viewport for overflow scrolling |
+| [`flex-layout`](./flex-layout/) | `flex()`, `vstack()`, `hstack()` | Responsive sidebar + main layout |
+| [`spring`](./spring/) | `animate()`, `springStep()`, `SPRING_PRESETS` | Spring physics comparison (4 presets) |
+| [`timeline-anim`](./timeline-anim/) | `timeline()`, `animate()`, `sequence()` | Orchestrated GSAP-style animation |
+| [`modal`](./modal/) | `modal()`, `compositeSurface()`, `createInputStack()` | Blocking decision overlay with layered input ownership |
+| [`toast`](./toast/) | `toast()`, `compositeSurface()` | Low-level transient overlay primitive with explicit anchoring |
+| [`notifications`](./notifications/) | `renderNotificationStack()`, `renderNotificationHistory()`, `pushNotification()`, `tickNotifications()` | App-managed notification system with stacking, actions, routing, placement changes, and shell-owned notification review |
+| [`help`](./help/) | `createKeyMap()`, `helpViewSurface()`, `helpShortSurface()` | Keybinding manager with surface-native help toggle |
+| [`print-key`](./print-key/) | `parseKey()` | Key event inspector with modifier badges |
+| [`fullscreen`](./fullscreen/) | `enterScreen()`, `exitScreen()` | Alternate screen with centered content |
+| [`stopwatch`](./stopwatch/) | `tick()`, view rendering | Stopwatch with laps, start/stop/reset |
+| [`chat`](./chat/) | `viewport()` + `input()` + `vstack()` + `flex()` | Chat UI with message input |
+| [`split-editors`](./split-editors/) | `flex()` + `hstack()` + `createInputStack()` | Dual-pane editor with focus switching |
+| [`split-pane`](./split-pane/) | `splitPane()`, `splitPaneResizeBy()` | Stateful split layout with focus and divider resizing |
+| [`grid-layout`](./grid-layout/) | `grid()`, `gridLayout()` | Named-area grid layout with fixed and fractional tracks |
+| [`app-frame`](./app-frame/) | `createFramedApp()` | Tabbed shell with pane focus, help, overlays, and command palette |
+| [`transitions`](./transitions/) | `createFramedApp()`, transitions | Dynamic tab transition animations (melt, matrix, scramble, etc.) |
+| [`release-workbench`](./release-workbench/) | `createFramedApp()`, `inspectorDrawer()`, command palette | Canonical multi-view control room with pane-scoped inspector drawers and shell-level action discovery |
+| [`docs`](./docs/) | `ComponentStory` v0, `createFramedApp()` | First story-driven living-docs slice with profile switching and live demos |
+| [`pager`](./pager/) | `pager()`, `pagerKeyMap()` | Scrollable text viewer with status line |
+| [`navigable-table`](./navigable-table/) | `navigableTableSurface()`, `navTableKeyMap()` | Keyboard-owned table inspection with row-aware surface scrolling |
+| [`browsable-list`](./browsable-list/) | `browsableListSurface()`, `browsableListKeyMap()` | Navigable list with viewport-backed surface masking |
+| [`file-picker`](./file-picker/) | `filePickerSurface()`, `filePickerKeyMap()` | Directory browser with fixed header and viewport-backed entry list |
+| [`image-viewer`](./image-viewer/) | `filePickerSurface()`, `rasterToGlyphSurface()` | Browse supported image files and render them as Braille or ASCII glyph art |
+| [`interactive-accordion`](./interactive-accordion/) | `interactiveAccordion()`, `accordionKeyMap()` | Keyboard-navigable accordion with expand/collapse |
+| [`composable`](./composable/) | `composable` | Tabbed dashboard combining many components |
+| [`package-manager`](./package-manager/) | `package-manager` | Simulated `npm install` (resolve → download → link) |
+| [`status-bar`](./status-bar/) | `statusBar()`, `statusBarSurface()` | Segmented header/footer with explicit text and surface paths |
+| [`drawer`](./drawer/) | `drawer()`, `compositeSurface()` | Togglable slide-in side panel overlay |
+| [`command-palette`](./command-palette/) | `commandPaletteSurface()`, `commandPaletteKeyMap()` | Filterable action list with fixed search row and viewport-backed results |
+| [`tooltip`](./tooltip/) | `tooltip()`, `compositeSurface()` | Positioned overlay with directional placement |
+| [`canvas`](./canvas/) | `canvas()`, `ShaderFn` | Deliberate shader-driven visual surface |
+| [`fun`](./fun/) | a typed demo contract, a shell, `mouseMode: 'any'` | Rainbow gradient, wormhole, metaballs, particle fluid and FLIP dam break demos from the owner's bijou-fun project |
+| [`mouse`](./mouse/) | `parseMouse()`, `MouseMsg` | Mouse event inspector |
+| [`focus-area`](./focus-area/) | `focusArea()`, `focusAreaKeyMap()` | Scrollable pane with colored focus gutter |
+| [`dag-pane`](./dag-pane/) | `dagPane()`, `dagPaneKeyMap()` | Interactive DAG inspection pane with viewport and focus |
+| [`splash`](./splash/) | `splash` | Animated splash screen |

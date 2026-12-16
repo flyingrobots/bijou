@@ -4,6 +4,8 @@ import { sanitizeNonNegativeInt, solveSplitAxisSizes } from '@flyingrobots/bijou
 
 import type { SplitLayoutDirection, Surface, WritePort } from '@flyingrobots/bijou';
 
+import type { LayoutInlineDirectionOptions } from './layout-inline-direction.js';
+
 import { clampRatio, warnInvalidRatio } from './split-pane.part02.js';
 
 import { clamp } from './split-pane.part03.js';
@@ -23,7 +25,7 @@ export interface SplitPaneLayout {
   /** Rectangle for divider area between panes. */
   readonly divider: LayoutRect;
 }
-export interface SplitPaneOptions {
+export interface SplitPaneOptions extends LayoutInlineDirectionOptions {
   /** Split direction. Default: `'row'`. */
   readonly direction?: SplitPaneDirection;
   /** Total available width. */

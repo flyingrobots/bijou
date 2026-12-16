@@ -61,8 +61,9 @@ export interface RasterTextLayout {
 }
 
 /** Code-point layout with explicit advances and newlines; no shaping, bidi or kerning. */
-export function layoutRasterText(text: string, font: RasterFont): RasterTextLayout {
+export function layoutRasterText(text: string, font: RasterFont, letterSpacing = 0): RasterTextLayout {
   if (text.length > 20000) throw new RangeError('Raster text exceeds 20000 UTF-16 code units.');
+  if (!Number.isFinite(letterSpacing)) throw new RangeError('Raster text letter spacing must be finite.');
   const glyphs: PositionedRasterGlyph[] = [];
   let x = 0;
   let y = 0;
@@ -71,8 +72,11 @@ export function layoutRasterText(text: string, font: RasterFont): RasterTextLayo
   let right = 0;
   let bottom = 0;
   let advance = 0;
+  let atLineStart = true;
   for (const character of text) {
-    if (character === '\n') { x = 0; y += font.lineHeight; continue; }
+    if (character === '\n') { x = 0; y += font.lineHeight; atLineStart = true; continue; }
+    if (!atLineStart) x += letterSpacing;
+    atLineStart = false;
     const glyph = font.glyph(character);
     const g = glyph.geometry;
     glyphs.push(Object.freeze({ glyph, x, y }));

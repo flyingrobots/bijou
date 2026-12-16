@@ -6,6 +6,7 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
+import { readRepoFile } from '../repo.js';
 
 const FORMS_STORY_ID = 'group-wizard';
 const EXPECTED_VARIANT_IDS = ['deploy-group', 'rollout-wizard'] as const;
@@ -44,6 +45,19 @@ function renderFormsVariantText(variantId: string, mode: OutputMode): string {
 
 describe('DF-049 multi-field and staged forms family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-049-audit-multi-field-and-staged-forms-family-across-real-surfaces.md');
+
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
 
   it('represents multi-field and staged forms in the DOGFOOD story catalog', () => {
     const story = getFormsStory();
@@ -111,5 +125,19 @@ describe('DF-049 multi-field and staged forms family audit', () => {
     expect(wizardAccessible).toContain('Current step: Step 2 of 3');
     expect(wizardAccessible).toContain('Health threshold: 0 failed probes for 10m');
     expect(wizardAccessible).toContain('Fallback owner: platform-ops');
+  });
+
+  it('keeps component-family guidance aligned with forms runtime truth', () => {
+    const families = readRepoFile('docs/design-system/component-families.md');
+
+    expect(families).toContain('### Multi-field and staged forms');
+    expect(families).toContain('- `group()`');
+    expect(families).toContain('- `wizard()`');
+    expect(families).toContain('single-step grouped form');
+    expect(families).toContain('staged or branching flow');
+    expect(families).toContain('each step or group should have a clear goal');
+    expect(families).toContain('summaries and progress text should orient the user');
+    expect(families).toContain('pipe: lower to sequential prompts');
+    expect(families).toContain('accessible: keep step names, requirements, and progress explicit');
   });
 });

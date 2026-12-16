@@ -1,3 +1,4 @@
+import { useDefaultTestContext } from '../../../packages/bijou/src/core/standard-blocks.test-support.js';
 import {
   describe,
   expect,
@@ -6,6 +7,8 @@ import {
   standardBlocks,
   standardBlockStories,
 } from './standard-blocks-closeout.test-support.js';
+
+useDefaultTestContext();
 
 describe('DX-031 standard blocks closeout', () => {
   it('keeps the first standard block set concrete and mode-aware', () => {

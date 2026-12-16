@@ -27,6 +27,7 @@ export function createFrameControlsRuntime<PageModel, Msg>(
   const { pagesById } = registry;
   const frameKeys = createFrameKeyMap({
     enableSettings: options.settings != null || themeRuntime.enableSettings,
+    enableShellThemeFamilyCycle: options.enableShellThemeFamilyCycle === true,
     enableShellThemeModeToggle: themeRuntime.specs.some(
       (theme) => (theme.modes?.length ?? 0) > 1,
     ),

@@ -1,5 +1,6 @@
 import type { EndpointReceipt } from '@flyingrobots/geordi-bijou-gpu';
 import type { BijouCanvasBackend, BijouCanvasFallbackReason } from '@flyingrobots/bijou-web';
+import { cellFontById } from './cell-fonts.js';
 import { HOST_LABELS, type ShowcaseHost } from './handoff.js';
 
 /** Everything the HUD reports. The browser suite reads the same object. */
@@ -16,6 +17,8 @@ export interface HudState {
   readonly fallbackReasons: readonly BijouCanvasFallbackReason[];
   readonly grid: { readonly cols: number; readonly rows: number } | null;
   readonly cellPx: { readonly width: number; readonly height: number };
+  /** The id of the cell font, from `CELL_FONTS`. */
+  readonly font: string;
   readonly dpr: number;
   readonly frameMs: number | null;
   readonly presents: number;
@@ -75,6 +78,7 @@ export function hudRows(state: HudState): readonly (readonly [string, string, st
     ['fallback', 'Fallback reasons', reasons.length === 0 ? 'none' : reasons.join('; ')],
     ['grid', 'Grid', state.grid === null ? 'none' : `${String(state.grid.cols)} × ${String(state.grid.rows)}`],
     ['cell', 'Cell', `${String(state.cellPx.width)} × ${String(state.cellPx.height)} px`],
+    ['font', 'Cell font', cellFontById(state.font).label],
     ['dpr', 'Device pixel ratio', String(state.dpr)],
     ['frame', 'Frame time', state.frameMs === null ? 'none' : `${state.frameMs.toFixed(2)} ms (${String(state.presents)} frames)`],
     ['evidence', 'Evidence', state.evidenceLevel ?? 'none'],

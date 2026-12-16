@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RE035_LAYOUT_SCOPE } from '../../../packages/bijou/src/index.js';
+import { readRepoFile } from '../repo.js';
 
 describe('RE-035 layout envelope closeout', () => {
   it('marks the first layout-envelope cycle as landed with explicit future scope', () => {
@@ -23,5 +24,16 @@ describe('RE-035 layout envelope closeout', () => {
         'WS-001 workspace tree',
       ],
     });
+  });
+
+  it('preserves closeout evidence in the Method design artifact', () => {
+    const design = readRepoFile('docs/design/RE-035-mandatory-layout-envelope-and-constraint-negotiation.md');
+
+    expect(design).toContain('## Drift Check');
+    expect(design).toContain('## Playback');
+    expect(design).toContain('## Retrospective');
+    expect(design).toContain('The first ten slices establish the boring floor');
+    expect(design).toContain('Follow-on adoption should be separate and test-led');
+    expect(design).toContain('RE-036 Text Measurement And Inline Flow');
   });
 });

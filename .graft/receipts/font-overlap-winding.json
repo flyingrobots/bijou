@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "51347144-4F3B-4B6F-9DA4-2AEC63673A73",
+  "agent": "codex",
+  "task": "Preserve overlapping contours in rasterized font outlines",
+  "bytesConsumed": 0,
+  "filesRead": [],
+  "filesModified": [
+    "examples/docs/svg-geometry.ts",
+    "examples/docs/svg-raster.ts",
+    "examples/markdown-font/font-rasterizer.ts",
+    "scripts/svg-raster.test.ts",
+    ".graft/receipts/font-overlap-winding.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft tools were unavailable. Source was inspected with bounded shell reads.",
+  "validation": "The regression reproduced erased overlap before the fix. Nine focused tests and workspace lint passed after the fix."
+}

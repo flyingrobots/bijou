@@ -37,6 +37,7 @@ export function createFrameKeyRouteServices<PageModel, Msg>(
 ) {
   const shared = createFrameKeyRouteShared<Msg>(
     dependencies.options.enableCommandPalette,
+    () => dependencies.resolveFrameThemeCtx(undefined),
   );
   const resolveRoutedKeyLayer = (
     msg: KeyMsg,

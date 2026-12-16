@@ -14,9 +14,9 @@ const font = new URL('../../assets/fonts/space-mono/SpaceMono-BoldItalic.ttf', i
 const entries = await loadDemos({ font: () => readFile(font) });
 const seed = Date.now() % 1_000_000;
 // Mouse mode 'any' reports pointer movement with no button held, which the metaballs follow.
-if (process.argv.includes('--app')) {
-  // The framed fun app (npm run fun:app), the one the published site runs. --debug halts on shadowed key bindings.
-  await createFramedFunApp({ ctx, entries, seed, debug: process.argv.includes('--debug') }).run({ ctx, mouseMode: 'any' });
-} else {
+if (process.argv.includes('--shell')) {
   await run(createFunApp({ ctx, entries, seed }), { ctx, mouseMode: 'any' });
+} else {
+  // The framed fun app (npm run fun and npm run fun:app), the one the published site runs. --debug halts on shadowed key bindings.
+  await createFramedFunApp({ ctx, entries, seed, debug: process.argv.includes('--debug') }).run({ ctx, mouseMode: 'any' });
 }

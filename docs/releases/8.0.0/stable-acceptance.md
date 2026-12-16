@@ -75,34 +75,46 @@ font and book-theme captures retain their original source coordinates.
 
 The twelve remaining Code Dojo file/context exceptions were removed through
 module extraction with public entrypoints preserved. The aggregate ceiling is
-now zero. This does not mean localization debt is zero: the candidate retained
-the existing 2,289 raw-string and 78 missing-Markdown baselines. The localization
-ratchets passed; this preparation adds no DOGFOOD TypeScript copy. Ongoing
-localization work remains in the tracker, including
+now zero. This does not mean localization debt is zero: the owner ruling
+accepts the verified 2,240 raw-string (ratchet baseline 2,244) and 78
+missing-Markdown baselines (`npm run dogfood:i18n:debt`; `0` changed/missing
+translations via `npm run dogfood:i18n:complete`) under a no-regression policy.
+Ongoing localization work remains in the tracker, including
 [#206](https://github.com/flyingrobots/bijou/issues/206).
+
+AppShell width (`#1049`): minimal reproduction and contract classification
+confirmed `renderSurfaceBounds` (`30..120` columns), `framedInnerWidth(78) = 74`,
+and `regionSurface` clipping match existing public layout/rendering contracts;
+cosmetic nested clipping at 78 columns is deferred to post-release issue
+[#1049](https://github.com/flyingrobots/bijou/issues/1049).
 
 ## Documentation review disposition
 
-The dispositions below are the preparation snapshot, **not human signoff**.
-The Release Law's human prose review must be recorded before a stable tag.
-The release PR's later maintainer disposition and exact-merge receipt supersede
-this snapshot's pending statuses; they do not change the candidate receipts.
+Owner Ruling (2026-12-03, "APPROVED WITH AMENDMENTS") approved all nine
+documentation surfaces in scope and policy conditional upon factual
+verification against the current repository state. Discrepancies identified
+and repaired during Wave 1 verification: added `@flyingrobots/bijou-web` to
+the lock-step package list in `docs/CHANGELOG.md`, updated the package README
+count from ten to eleven, and updated the verified i18n raw-string count from
+2,289 to 2,240 (baseline 2,244). Wave 1 acceptance evidence is distinct from
+final release-candidate evidence, which must identify the exact immutable
+release commit and artifact digests in external receipts.
 
 | Surface | Agent preparation | Human disposition |
 | :--- | :--- | :--- |
-| Root README | Current release framing, API ownership, verification commands and live packet link updated | Pending |
-| Changelog | Dated stable preparation boundary; history and RC entry retained | Pending |
-| Architecture | Archived R4/R5 assessed; current rendering/package addendum above; frozen sources unchanged | Pending |
-| VISION | Archived R1 read in full; no rewrite of its historical claims; current package boundaries and explicit limitations recorded here | Pending |
-| BEARING / METHOD / ROADMAP | Retired mirrors are not recreated. R261's tracker transition supersedes their review with GitHub scope and current AGENTS/standards | Pending |
-| DOGFOOD | Archived R40 assessed; current live guides, release story and automated landing/docs smoke evidence reviewed | Pending |
-| Package READMEs | All ten read; core override types and Node startup example corrected | Pending |
-| API / migration / design-system references | Theme and detection declarations checked; live core guide corrected; historical references retain original scope; design-system preflight passed | Pending |
-| Release evidence and residuals | Candidate receipts retained with exact source; final workflow, current-head review and final merge replay remain required | Pending |
+| Root README | Current release framing, API ownership, verification commands and live packet link verified against `README.md` | Approved (conditional on factual verification) |
+| Changelog | Dated stable preparation boundary; history and RC entry retained; added `@flyingrobots/bijou-web` to lock-step list | Approved (conditional on factual verification) |
+| Architecture | Archived R4/R5 assessed; current rendering/package addendum above; frozen sources unchanged | Approved (conditional on factual verification) |
+| VISION | Archived R1 read in full; no rewrite of its historical claims; current package boundaries and explicit limitations recorded here | Approved (conditional on factual verification) |
+| BEARING / METHOD / ROADMAP | Retired mirrors are not recreated. R261's tracker transition supersedes their review with GitHub scope and current AGENTS/standards | Approved (conditional on factual verification) |
+| DOGFOOD | Archived R40 assessed; current live guides, `examples/docs/content/release-story-active*.md`, and automated landing/docs smoke evidence reviewed | Approved (conditional on factual verification) |
+| Package READMEs | All eleven package READMEs (`packages/*/README.md`, including `@flyingrobots/bijou-web`) verified; core override types and Node startup example corrected | Approved (conditional on factual verification) |
+| API / migration / design-system references | Theme and detection declarations checked; live core guide corrected; historical references retain original scope; design-system preflight passed | Approved (conditional on factual verification) |
+| Release evidence and residuals | Wave 1 receipts retained (`bijou-sealed-node22:local` digest `sha256:ff044533a1bd9bc6b94925bcfec236a6cefb9c50c003ad31e63be221176fc32e`, `npm audit --omit=dev` 0 vulnerabilities, `#1049` AppShell cosmetic residual); final immutable release commit & artifact digests stored externally | Approved (conditional on factual verification) |
 
-No human approval is inferred from green CI, an agent review, or a historical
-review. Record the maintainer's concrete disposition on this packet in the
-release PR before claiming that gate complete.
+Final release-candidate evidence and exact-merge replay remain required on the
+versioned `8.0.0` commit, with final receipts stored externally to the release
+revision.
 
 ## Replay and final acceptance
 
@@ -118,9 +130,11 @@ npm run release:readiness
 ```
 
 On this shared workstation, tests and builds run in the guarded reusable Docker
-worker under the repository's resource and coordination agreements. The recorded
-candidate used two CPUs, a 3 GiB memory/swap limit, read-only root, bounded tmpfs
-outputs and a fail-closed monitor. A written budget alone is not enforcement.
+worker under the repository's resource and coordination agreements (`bijou-sealed-node22:local`,
+digest `sha256:ff044533a1bd9bc6b94925bcfec236a6cefb9c50c003ad31e63be221176fc32e`,
+built from `node:22-bookworm@sha256:63538dfe497cc29dfafdda25ada09b46db68a3f4cc205abf1f5d6bf0913f3384`).
+The recorded candidate used two CPUs, a 3 GiB memory/swap limit, read-only root,
+bounded tmpfs outputs and a fail-closed monitor. A written budget alone is not enforcement.
 
 Before final acceptance: finish the review disposition above; run the normal
 push/CI and Release Dry Run workflow on the reviewed head; obtain the required

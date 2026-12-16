@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ const ROOT = resolve(import.meta.dirname, '..');
 describe('compiled book document access', () => {
   it('preserves exact retired source bytes for DOGFOOD and contract checks', () => {
     const path = resolve(ROOT, 'docs/design/README.md');
+    expect(existsSync(path)).toBe(false);
     const text = readDocumentationFile(path, 'utf8');
     expect(createHash('sha256').update(text).digest('hex')).toBe('290c5925eb6bed530b7581bb390b3acbb53163b65e4a0d5896cf603c0cf939dd');
     expect(documentationFileExists(path)).toBe(true);

@@ -11,6 +11,8 @@ import {
 
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
 
+import { readRepoFile } from '../repo.js';
+
 function getStory(storyId: string) {
   const story = COMPONENT_STORIES.find((candidate) => candidate.id === storyId);
   return must(story);
@@ -63,5 +65,24 @@ describe('DF-066 data visualization family audit', () => {
     expect(perfAccessible).toContain('FPS: 60.');
     expect(perfAccessible).toContain('frame: 16.70 ms. Trend 15-18, falling with rebounds.');
     expect(perfAccessible).toContain('heap: 42.1 MB.');
+  });
+});
+
+describe('DF-066 data visualization family audit', () => {
+  afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps component-family guidance aligned with data visualization runtime truth', () => {
+    const families = readRepoFile('docs/design-system/component-families.md');
+    expect(families).toContain('### Data visualization');
+    expect(families).toContain('- `sparkline()`');
+    expect(families).toContain('- `brailleChartSurface()`');
+    expect(families).toContain('- `statsPanelSurface()`');
+    expect(families).toContain('- `perfOverlaySurface()`');
+    expect(families).toContain('numeric trends at a glance');
+    expect(families).toContain('time-series or rolling metric');
+    expect(families).toContain('ready-made FPS + memory overlay');
+    expect(families).toContain('always supply `min`/`max`');
+    expect(families).toContain('pipe: numeric summary');
+    expect(families).toContain('accessible: spoken trend summary');
   });
 });

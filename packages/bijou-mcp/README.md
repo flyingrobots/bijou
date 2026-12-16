@@ -29,15 +29,7 @@ Add to your MCP client config (e.g. `.mcp.json` for Claude Code):
 }
 ```
 
-The package also installs a `bijou-mcp` command that starts the same server.
-It takes no flags or arguments and speaks MCP over stdin and stdout until the
-client closes the connection.
-
-The package entry point (`@flyingrobots/bijou-mcp`) is the server itself:
-importing it starts a stdio server. It exports no functions.
-
-Or point directly at a local checkout (run `npm run build` in the package
-first, since `bin/bijou-mcp.js` loads `dist/server.js`):
+Or point directly at a local checkout:
 
 ```json
 {
@@ -104,46 +96,7 @@ first, since `bin/bijou-mcp.js` loads `dist/server.js`):
 | `bijou_kbd` | Keyboard key indicator |
 | `bijou_hyperlink` | Plain link text and URL, with configurable fallback |
 | `bijou_skeleton` | Placeholder loading block |
-| `bijou_docs` | Machine-readable docs for the render tools and for public first-party component families, including families with no render tool yet |
-
-## Tool Inputs
-
-Every tool also accepts `output` (see [How It Works](#how-it-works)). Every
-tool except `bijou_table` and `bijou_docs` accepts `terminalWidth`, the
-rendering width (default 80); `bijou_table` names it `width`. Required fields
-are marked with `*`. A default listed here is the one the renderer applies.
-
-| Tool | Fields |
-| --- | --- |
-| `bijou_table` | `columns`* (`{ header, width? }[]`), `rows`* (`string[][]`), `width` |
-| `bijou_tree` | `nodes`* (`{ label, children? }[]`, nested) |
-| `bijou_dag` | `nodes`* (`{ id, label, edges?, badge?, compactShape? }[]`; `compactShape` is `square`, `round`, `angle`, `brace` or `plain`), `nodeWidth`, `nodeStyle` (`box` or `compact`), `edgeStyle` (`single`, `heavy`, `double` or `dashed`), `maxWidth`. Without `terminalWidth`, the width is `maxWidth`, then 80. |
-| `bijou_enumerated_list` | `items`* (`string[]`), `style` (`arabic`, `alpha`, `roman`, `bullet`, `dash` or `none`; default `arabic`), `indent` (default 2), `start` (default 1) |
-| `bijou_box` | `content`*, `title`, `padding` (left and right; default 1), `width` |
-| `bijou_header_box` | `label`*, `detail`, `padding` (left and right; default 1), `width` |
-| `bijou_separator` | `label`, `width` |
-| `bijou_constrain` | `content`*, `maxWidth`, `maxHeight`, `ellipsis` (default `…`) |
-| `bijou_alert` | `message`*, `variant` (`success`, `error`, `warning` or `info`; default `info`) |
-| `bijou_progress_bar` | `percent`* (0 to 100), `width`, `showPercent` (default `true`), `filled`, `empty` |
-| `bijou_stepper` | `steps`* (`{ label }[]`), `current`* (0-based) |
-| `bijou_timeline` | `events`* (`{ label, description?, status? }[]`; `status` is `success`, `error`, `warning`, `info`, `active` or `muted`, default `muted`) |
-| `bijou_log` | `level`* (`debug`, `info`, `warn` or `error`), `message`*, `timestamp` (default `false`), `prefix` (default `true`) |
-| `bijou_badge` | `text`*, `variant` (`success`, `error`, `warning`, `info`, `accent` or `primary`; default `info`) |
-| `bijou_tabs` | `items`* (`{ label }[]`), `active`* (0-based), `separator` (default ` │ `) |
-| `bijou_breadcrumb` | `items`* (`string[]`), `separator` (default ` › `) |
-| `bijou_paginator` | `current`* (1-based), `total`*, `style` (`dots` or `text`; default `dots`) |
-| `bijou_explainability` | `title`*, `label`, `artifactKind`, `source`, `sourceMode`, `rationale`, `evidence` (`{ label, value }[]`), `nextAction`, `governance`, `confidence` (number or string), `width` |
-| `bijou_inspector` | `title`*, `currentValue`, `currentValueLabel`, `supportingText`, `supportingTextLabel`, `sections` (`{ title, content, tone? }[]`; `tone` is `default` or `muted`), `chrome` (`boxed` or `none`; default `boxed`), `width` |
-| `bijou_accordion` | `sections`* (`{ title, content, expanded? }[]`) |
-| `bijou_kbd` | `key`* |
-| `bijou_hyperlink` | `text`*, `url`*, `fallback` (`both`, `text` or `url`; default `both`) |
-| `bijou_skeleton` | `width` (default 20), `lines` (default 1) |
-| `bijou_docs` | `query` (matched against tool names, families, categories and aliases), `limit` (1 to 50; default 3 with a query, every entry without), `includeExamples` (default `true` with a query, `false` without) |
-
-The schema descriptions that MCP clients display state some defaults
-differently from the renderer: `bijou_enumerated_list` says `bullet`,
-`bijou_constrain` says `"..."`, and `bijou_breadcrumb` says `" > "`. The
-table above gives the values the server applies.
+| `bijou_docs` | Machine-readable docs for the MCP surface plus the full first-party component-family field guide |
 
 ## Example Output
 
@@ -153,9 +106,9 @@ bijou_table
 ┌────────────┬─────────┬─────────┐
 │ Name       │ Status  │ Version │
 ├────────────┼─────────┼─────────┤
-│ bijou      │ healthy │ 8.0.0   │
-│ bijou-node │ healthy │ 8.0.0   │
-│ bijou-mcp  │ new     │ 8.0.0   │
+│ bijou      │ healthy │ 5.0.0   │
+│ bijou-node │ healthy │ 5.0.0   │
+│ bijou-mcp  │ new     │ 5.0.0   │
 └────────────┴─────────┴─────────┘
 
 bijou_tree
@@ -168,21 +121,21 @@ bijou_tree
 
 bijou_dag
 
-          ╭──────────────╮
-          │    Parse     │
-          ╰──────────────╯
-                  │
-        ┌─────────┴─────────┐
-        ▼                   ▼
-╭──────────────╮    ╭──────────────╮
-│   Validate   │    │   Tokenize   │
-╰──────────────╯    ╰──────────────╯
-        │                   │
-        └─────────┬─────────┘
-                  ▼
-          ╭──────────────╮
-          │   Compile    │
-          ╰──────────────╯
+╭──────────────╮
+│ Parse        │
+╰──────────────╯
+        │
+        ├──────────────────╮
+        ▼                  ▼
+╭──────────────╮  ╭──────────────╮
+│ Validate     │  │ Tokenize     │
+╰──────────────╯  ╰──────────────╯
+        │                  │
+        ├──────────────────┘
+        ▼
+╭──────────────╮
+│ Compile      │
+╰──────────────╯
 
 bijou_stepper
 
@@ -190,22 +143,17 @@ bijou_stepper
 
 bijou_alert
 
-┌─────────────────────┐
-│ ✓︎ All tests passed. │
-└─────────────────────┘
+┌──────────────────────┐
+│ ✓ All tests passed.  │
+└──────────────────────┘
 ```
-
-These samples are the `rendered` text the server returned for the matching
-inputs. The alert icon carries U+FE0E (text presentation), so it occupies one
-column.
 
 ## How It Works
 
-The server creates a Bijou context for each call using `createTestContext`
-with `mode: 'interactive'`, whose default style is `plainStyle()`, and the
-call's width. This gives full Unicode box-drawing layout with plain styling.
-The hyperlink tool separately selects pipe rendering to preserve its
-plain-text fallback.
+The server creates a Bijou context using `createTestContext` with
+`mode: 'interactive'` and `plainStyle()`. This gives full Unicode
+box-drawing layout with plain styling. The hyperlink tool separately selects
+pipe rendering to preserve its plain-text fallback.
 
 Each tool accepts structured JSON input, renders via the corresponding
 Bijou component, and returns the result as a plain text string.
@@ -216,16 +164,11 @@ the label, and `url` returns only the target. This also applies to the
 `structuredContent.rendered` field; the semantic payload keeps the original
 text and URL.
 
-All tools also accept an optional `output` field. Every successful result
-carries MCP `structuredContent` of the shape `{ output, rendered?, data }`,
-where `data` is the semantic payload: the tool's input without `output` for a
-render tool, and the catalog result for `bijou_docs`.
+All tools also accept an optional `output` field:
 
-- `text` (default): the rendered text in `content`, and `structuredContent`
-  with `rendered` and `data`
-- `both`: the same result as `text`, with `output: 'both'`
-- `data`: empty `content`, and `structuredContent` with `data` but no
-  `rendered`
+- `text` (default): return the rendered plain-text output in `content`
+- `data`: return only MCP `structuredContent` with machine-readable semantic payload
+- `both`: return both the rendered text and the structured payload
 
 ## Runtime compatibility
 

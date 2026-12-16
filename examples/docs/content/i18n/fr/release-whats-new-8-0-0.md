@@ -2,131 +2,106 @@
 title: "Nouveautés de la v8.0.0"
 summary: "Le récit détaillé de la version pour la ligne 8.0.0."
 ---
-# Nouveautés de Bijou 8.0.0
+# Nouveautés de Bijou 8.0.0-rc.1
 
-État : préparée sur `main`, pas encore étiquetée ni publiée. Le [dossier
-d’acceptation stable](./stable-acceptance.md) indique quelles étapes de publication restent ouvertes.
-`8.0.0-rc.1` est la dernière version publiée.
+Une version candidate, publiée pour que les changements incompatibles ci-dessous puissent être validés
+sur de vraies applications avant la sortie de `8.0.0`. Épinglez la version exacte ; la
+dist-tag est `next`, pas `latest`.
 
-Tous les paquets de l’espace de travail passent ensemble à `8.0.0`. Lisez le
-[guide de migration](./migration-guide.md) avant de mettre à niveau depuis `7.2.0` ou depuis la version
-candidate.
+## L’essentiel est une suppression
 
-## Deux changements de comportement
+`detectOutputMode()` ne tient plus compte de `NO_COLOR`.
 
-### `NO_COLOR` n’est pas une capacité
+Cette variable signifie une seule chose : ne m’envoyez pas de couleur. Elle n’a jamais signifié « ne
+dessinez pas d’interface utilisateur ». Bijou la lisait comme un signal de capacité, si bien qu’un développeur
+ayant `NO_COLOR=1` dans le profil de son shell n’obtenait pas une TUI monochrome — il n’obtenait aucune
+TUI. Chaque composant retombait sur sa forme à image unique, et la confirmation de sortie
+cessait de demander.
 
-`detectOutputMode()` ne consulte plus `NO_COLOR`. La variable demande l’absence
-de couleur ; elle n’a jamais demandé l’absence d’interface. Auparavant, avec
-`NO_COLOR=1` dans le profil du shell, on perdait la TUI : chaque composant
-passait à sa forme en une seule image, et la confirmation de sortie ne demandait
-plus rien. On obtient désormais une TUI monochrome. La couleur ne change pas :
-`NO_COLOR` donne toujours `theme.noColor === true` et une sortie sans style.
+L’indice révélateur : deux consommateurs internes avaient chacun écrit indépendamment
+leur propre détecteur pour contourner le problème. `git-cas` fournit un `detectCliTuiMode` accompagné d’un
+commentaire expliquant le problème ; `muniment` a écrit le même contournement pour la même
+raison. Quand les consommateurs réimplémentent votre détecteur, c’est que celui-ci répond à une
+question qu’ils n’ont pas posée.
 
-### Une clé d’état inconnue ne paraît plus annulée
+La couleur n’est pas affectée — elle n’a jamais été couplée au mode dans l’implémentation,
+seulement dans le détecteur. `NO_COLOR` est lu indépendamment à trois endroits, dont aucun
+ne consulte `ctx.mode` ; lorsqu’elle est définie, vous obtenez donc toujours `theme.noColor === true`
+et une sortie sans style. Ce que vous obtenez en plus désormais, c’est une TUI qui fonctionne.
 
-`ctx.status('typo')` se rabattait sur `status.muted`, qui porte `strikethrough`
-dans chaque preset fourni ; une clé mal saisie barrait donc son texte. Le repli
-est désormais `semantic.muted`, simplement atténué.
+La forme du test mérite d’être reprise. Plutôt que d’affirmer quel mode
+`NO_COLOR` produit, la propriété affirme qu’ajouter `NO_COLOR` à *n’importe quel*
+environnement laisse le mode de cet environnement inchangé — le contrat énoncé
+directement, sur 200 combinaisons générées de valeur, d’état TTY, de `CI` et de `TERM`.
 
-## `extendTheme()` atteint tous les groupes de tokens
+## Une clé d’état inconnue n’a plus l’air annulée
 
-`border` et `semantic` rejoignent `status`, `ui`, `gradient` et `surface`. Les
-presets fournis réutilisent une couleur d’un groupe à l’autre ; surcharger
-seulement `status` laissait cette couleur sur les titres, curseurs et bordures.
+`ctx.status('typo')` se rabattait auparavant sur `status.muted`, et `status.muted`
+porte `strikethrough` dans chaque préréglage fourni. Une clé mal saisie — ou une clé qu’une
+application comptait définir sans le faire — affichait donc le texte barré. Le
+lecteur comprend « annulé ». L’application n’a jamais dit cela.
 
-## Thèmes et couleur
+Elle se rabat désormais sur `semantic.muted`, qui est atténué et rien d’autre, comme
+le faisait déjà l’accesseur voisin `ui()` avec `semantic.primary`.
 
-- **Sapphire Noir.** `BIJOU_DARK` et `BIJOU_LIGHT` sont générés à partir d’un
-  système de référence ancré sur la teinte. Graphite et glace mènent le mode
-  sombre ; porcelaine chaude et encre saphir, le mode clair. Focus,
-  avertissement, information, succès et erreur restent distincts en truecolor,
-  ANSI-256 et ANSI-16. Les anciens presets vifs ne changent pas.
-- **Couleur perceptuelle.** `@flyingrobots/bijou` exporte des conversions entre
-  sRGB, OKLAB et OKLCH, des aides de gamut, la distance OKLAB, l’interpolation de
-  teinte et `createSapphireReferencePalette()`.
-- **Provenance des thèmes.** Les presets fondés sur des règles conservent leurs
-  définitions quand on les renomme, et les graphes de tokens signalent les
-  dépendants directs et transitifs. Theme Lab explique la règle, le gagnant, les
-  candidats écartés et le contraste d’un token.
-- **Conflits de raccourcis.** `findKeyBindingConflicts()` et
-  `describeKeyBindingConflict()` de `@flyingrobots/bijou-tui` signalent les
-  raccourcis qui réclament la même touche.
+Ce cas vient d’une vraie application qui livrait le bogue : un peintre avait été déclaré,
+sa clé d’état avait ensuite été retirée du thème comme doublon, et le peintre
+continuait à se résoudre sur la valeur de repli. Rien ne l’a détecté — ni le vérificateur de types, ni un
+audit de palette, ni la revue — parce qu’aucune vue ne l’avait encore appelé.
+[#521](https://github.com/flyingrobots/bijou/issues/521) suit le typage des
+accesseurs afin que cela devienne une erreur de compilation.
 
-## Mise en page de droite à gauche
+## `extendTheme()` atteint enfin chaque groupe
 
-`BijouContext` et `createBijou()` acceptent `direction: 'ltr' | 'rtl'`.
-`resolveDirection()`, `mirrorsLayout()` et les aides de glyphes associent bords
-logiques et glyphes directionnels. Ces composants se reflètent dans la sortie
-`interactive` et `static` : `breadcrumb()`, `progressBar()`, `stepper()`,
-`paginator()`, `tree()`, `enumeratedList()`, `accordion()` et les titres de bordure
-de `box()` et `headerBox()`. `pipe` et `accessible` gardent l’ordre logique, et la
-sortie de gauche à droite ne change pas.
+`Theme` comporte six groupes de jetons. `extendTheme()` acceptait des extensions pour quatre d’entre eux, ce qui
+ressemble à un oubli et se comporte comme un piège, car les préréglages fournis
+attribuent une même couleur à plusieurs groupes, y compris ceux que vous ne pouviez pas atteindre.
 
-## Hôtes qui ne sont pas des terminaux
+`bijou-dark` peint `status.warning`, `status.active`, `semantic.warning`,
+`semantic.accent`, `ui.cursor`, `ui.focusGutter`, `ui.sectionHeader`, `ui.logo`,
+`border.secondary` et `border.warning` d’un seul et même ambre. Dix jetons. Ainsi
+`extendTheme(BIJOU_DARK, { status })` vous donnait vos états mais laissait cet ambre
+sur chaque titre, curseur et bordure — et si l’un de vos nouveaux états tirait aussi
+sur l’ambre, vos titres devenaient impossibles à distinguer de vos avertissements. C’est
+ainsi que le problème a été découvert, à un ΔE de 0,023 en OKLab.
 
-- `SurfacePresenter` de `@flyingrobots/bijou-tui` permet à `run()` de confier les
-  images à un hôte au lieu d’écrire des octets de terminal
-  (`RunOptions.presenter`).
-- `SemanticSceneApp` projette le modèle d’une app vers une scène `ui-scene-ir/1`
-  et associe les actions déclarées à des messages.
-- `@flyingrobots/bijou` abaisse les scènes `ui-scene-ir/1` vers un arbre
-  d’éléments de navigateur (`lowerUiSceneToBrowser()`) et compare l’abaissement
-  terminal à l’abaissement navigateur (`witnessUiSceneParity()`).
-- `@flyingrobots/bijou-web` fournit `createWebContext()`, `mountBijouCanvas()`
-  (WebGPU, WebGL2 ou canvas 2D), `mountBijouDom()` et `createWebInteractiveIO()`.
-  C’est un paquet de l’espace de travail, **non publié sur npm** avec 8.0.0.
-- `examples/web-gpu` est une page de démonstration avec galerie qui monte
-  DOGFOOD, la Components Library, l’app hero, le banc d’endurance et les démos
-  fun. Une suite navigateur la pilote dans Chrome.
+`border` et `semantic` sont désormais atteignables. Ils sont surchargeables plutôt
+qu’extensibles, puisque `Theme` fixe leurs ensembles de clés.
 
-## Texte et polices
+L’alias lui-même est toujours là. `extendTheme()` permet d’y échapper, sans le corriger —
+voir [#519](https://github.com/flyingrobots/bijou/issues/519), qui consigne aussi
+que `error` et `success` se confondent à un ΔE de 0,059 en protanopie dans le préréglage
+sombre et de 0,064 dans le clair, et que l’échelle de gravité de `bijou-light` est
+inversée en luminosité. Si vous comptez sur les préréglages fournis pour distinguer
+les niveaux de gravité, lisez cette issue.
 
-`@flyingrobots/bijou-tui` exporte des polices raster immuables, une mise en
-page du texte par point de code et un rendu de police vers Surface.
-`npm run markdown-font` dessine les titres Markdown avec de vraies polices, et la
-démo typographique règle police et taille par élément.
+## Également dans cette version candidate
 
-## DOGFOOD et la Components Library
+Tout ce qui s’est accumulé sur `main` depuis `7.2.0` :
 
-- DOGFOOD s’ouvre sur un titre V8 qui fait rouler des glyphes Jacquard 12 autour
-  d’un cylindre, avec des informations de version lisibles dans chaque mode
-  inférieur.
-- DOGFOOD utilise par défaut une paire de thèmes assortie au livre, avec des
-  modes de shell sombre et clair.
-- DOGFOOD est traduit en français, en espagnol et en allemand. Les traductions
-  ont été rédigées par des agents et attendent une relecture par des locuteurs
-  natifs.
-- Les pages de documentation ont un tiroir contextuel (`i`) avec les
-  métadonnées des variantes et des guides.
-- La Components Library (`npm run components`) est un diaporama : une
-  diapositive par section suivie de ses composants, chacun avec des onglets de
-  variantes, des onglets de mode de sortie et les conseils de sa famille.
-- `npm run audit:components` vérifie l’ajustement et le contraste de chaque
-  variante dans chaque mode de sortie et thème de shell.
-- La famille Guided flows documente `guidedFlow()`.
+- **Inspection en terminal des Profunctor Pages** — `lowerProfunctorPageArtifacts()`
+  valide la famille canonique `profunctor-page/0` et émet de manière déterministe l’IR de scène, les surfaces,
+  les cartes de cibles, les reçus, les cartes de sources de cellules et les preuves textuelles
+  dans six modes d’inspection, la sémantique de navigateur non prise en charge étant conservée sous forme
+  de résidus de capacité explicites.
+- **Preuve de bundle d’artefacts VISOR** — `createVisorArtifactBundleFromGraphql()`,
+  `createVisorArtifactBundle()` et les types `visor-artifact-bundle/1`.
+- **Reçus de cellules compactées RE-036** — `adaptPackedBijouCellsToSurface()` copie
+  les octets et les entrées de tables annexes validés sans réencoder les cellules.
+- **Clôture de la sécurité des dépendances** — planchers corrigés dans tout le graphe résolu,
+  avec un test de non-régression qui les verrouille et un `npm ci` propre reproduisant un
+  audit sans aucune vulnérabilité.
+- **Progression du cliquet Code Dojo** — tranches A à E, plus les prérequis
+  de DX-050, la dette de localisation de DOGFOOD et le travail sur le contrat de documentation.
 
-## Paquets et dépendances
+## À quoi sert cette version candidate
 
-- La validation MCP utilise Zod 4. Les noms d’outils, les champs d’entrée et les
-  modes de sortie ne changent pas ; la formulation des erreurs de validation peut
-  varier.
-- Les versions minimales du SDK MCP, de `@hono/node-server` et d’autres
-  dépendances d’exécution ont été relevées. L’audit d’exécution ne signale aucun
-  problème, quelle que soit la gravité.
-- Les types d’options publiés indiquent `| undefined` là où l’appelant le passe,
-  si bien que le code compilé avec `exactOptionalPropertyTypes` passe la
-  vérification de types.
+Deux changements de comportement corrects sur le principe et non éprouvés sur le terrain.
+Si `NO_COLOR` ou un thème personnalisé compte pour votre application, c’est la version
+à essayer avant que `8.0.0` n’existe.
 
-## Plateformes
-
-Bijou est développé sous macOS et Linux et vérifié sous Linux, avec Node.js 20
-et 22 ; les tests locaux s’exécutent aussi dans des conteneurs Linux, donc macOS
-n’est pas vérifié séparément.
-Windows n’est pas pris en charge pour l’instant : sa ligne de CI est désactivée
-([#788](https://github.com/flyingrobots/bijou/issues/788)).
-
-## Liste complète
-
-[`docs/CHANGELOG.md`](../../CHANGELOG.md) recense chaque changement, y compris l’entrée de
-`8.0.0-rc.1`.
+Lisez le [guide de migration](./migration-guide.md) pour les points précis à vérifier,
+ainsi que le [dossier de preuves de publication](./README.md) — qui indique explicitement quelles
+preuves ont été rejouées pour cette version candidate et lesquelles ont été héritées, car neuf des
+onze étapes de revue de la loi de publication n’ont toujours pas été examinées. C’est précisément pour cela qu’il s’agit
+d’une rc et non d’une version finale.

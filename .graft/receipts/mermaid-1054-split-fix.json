@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "fix(tui): preserve plain text and thin strokes in SplitText",
+  "bytesConsumed": 17823,
+  "filesRead": [
+    "packages/bijou-tui/src/split-text-paint.ts",
+    "packages/bijou-tui/src/split-text.test.ts",
+    "packages/bijou-tui/src/split-text.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-tui/src/split-text.ts",
+    "packages/bijou-tui/src/split-text-paint.ts",
+    "packages/bijou-tui/src/split-text.test.ts",
+    ".graft/receipts/mermaid-1054-split-fix.json"
+  ],
+  "tripwires": [],
+  "validation": "35 focused SplitText and raster tests passed, including both plain modes, hard line breaks, minified ink at rotation, rest and revert, exact dot columns, and an empty atlas mask. TypeScript and targeted ESLint passed."
+}

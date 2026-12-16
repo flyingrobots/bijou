@@ -24,5 +24,7 @@
       "@bijou-examples/soak": ["./examples/web-gpu/src/gallery/soak-app.d.ts"]
     }
   },
-  "include": ["packages/*/src/**/*.test.ts", "packages/*/src/**/*.d.ts", "scripts/**/*.test.ts", "scripts/**/*.d.ts", "tests/**/*.test.ts", "tests/**/*.d.ts"]
+  "include": ["packages/*/src/**/*.test.ts", "packages/*/src/**/*.d.ts", "scripts/**/*.test.ts", "scripts/**/*.d.ts", "tests/**/*.test.ts", "tests/**/*.d.ts"],
+  // Bun package tests import bun:test; they run under scripts/docker-bun, not Node tsc/vitest.
+  "exclude": ["packages/bijou-bun/src/**/*.test.ts"]
 }

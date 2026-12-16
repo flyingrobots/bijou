@@ -17,5 +17,5 @@ lieu d'un exemple synthétique.
 
 Le fixture SDL versionné définit `DogfoodNavigationList`, cible
 `bijou-terminal`, groupe les régions d'en-tête et d'items, lie l'élément de
-navigation actif, porte les clés de repli i18n et nomme le composant
+navigation actif, porte les clés fallback i18n et nomme le composant
 `NavigationListBlock`.

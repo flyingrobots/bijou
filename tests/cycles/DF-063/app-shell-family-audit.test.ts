@@ -6,6 +6,7 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
+import { readRepoFile } from '../repo.js';
 
 const APP_SHELL_STORY_ID = 'app-shell';
 const EXPECTED_VARIANT_IDS = ['framed-page', 'command-discovery'] as const;
@@ -44,6 +45,19 @@ function renderAppShellVariantText(variantId: string, mode: OutputMode): string 
 
 describe('DF-063 app shell family audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
+
+  it('keeps the active cycle doc tied to the playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-063-audit-app-shell-family-across-real-surfaces.md');
+
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
 
   it('represents app shell in the DOGFOOD story catalog', () => {
     const story = getAppShellStory();
@@ -107,5 +121,22 @@ describe('DF-063 app shell family audit', () => {
       expect(text).toContain('Page: Docs');
       expect(text).toMatch(/Command palette: search.*docs/);
     }
+  });
+
+  it('keeps component-family guidance aligned with app shell runtime truth', () => {
+    const families = readRepoFile('docs/design-system/component-families.md');
+
+    expect(families).toContain('### App shell');
+    expect(families).toContain('- `createFramedApp()`');
+    expect(families).toContain('- `statusBar()`');
+    expect(families).toContain('- `statusBarSurface()`');
+    expect(families).toContain('- `commandPalette()`');
+    expect(families).toContain('- `commandPaletteSurface()`');
+    expect(families).toContain('shell container, status rail, action discovery');
+    expect(families).toContain('multiple views, overlays, navigation, and shell chrome');
+    expect(families).toContain('status lines should carry concise global context');
+    expect(families).toContain('command palette entries should prefer actions');
+    expect(families).toContain('pipe: lower to current page content plus minimal status/context framing');
+    expect(families).toContain('accessible: linearize active shell state');
   });
 });

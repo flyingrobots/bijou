@@ -1,0 +1,18 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "3b4c46e6-4f07-45ee-8546-66023b679eaf",
+  "agent": "codex",
+  "task": "Keep the syntax snapshot check in a focused test file",
+  "bytesConsumed": 9605,
+  "filesRead": [
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    "packages/bijou-mermaid/src/showcase-syntax.test.ts"
+  ],
+  "filesModified": [
+    "packages/bijou-mermaid/src/mermaid.test.ts",
+    "packages/bijou-mermaid/src/showcase-syntax.test.ts",
+    ".graft/receipts/mermaid-syntax-test-context.json"
+  ],
+  "tripwires": [],
+  "validation": "Code Dojo strict and both focused test files passed."
+}

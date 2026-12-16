@@ -1,37 +1,16 @@
-import type { BijouCanvasBackend, BijouCanvasBackendChoice, MountedBijouCanvas } from '@flyingrobots/bijou-web';
+import type { BijouCanvasBackendChoice, MountedBijouCanvas } from '@flyingrobots/bijou-web';
 import { SHOWCASE_APPS, type ShowcaseBuild } from './apps.js';
 import type { ShowcaseAtlas } from './atlas.js';
+import { loadCellFace } from './cell-fonts.js';
 import type { ShowcaseHost } from './handoff.js';
 import { mountInDom, mountOnCanvas, type Carried, type LiveMount } from './host-mounts.js';
-import { hostNote, type HudState } from './hud.js';
+import { hostNote } from './hud.js';
 import { describeProblem, until } from './problems.js';
 import type { ShowcasePresenters } from './presenters.js';
+import type { ShowcaseSession } from './session-api.js';
 import { readState } from './session-state.js';
 
-/** One mounted app at a time, and every operation the HUD controls run on it. */
-export interface ShowcaseSession {
-  state(): Promise<HudState>;
-  mountApp(id: string, backend?: BijouCanvasBackendChoice): Promise<void>;
-  switchBackend(next: BijouCanvasBackend): Promise<void>;
-  /** Stop the mount and present the same app, with its model, on the other host. */
-  switchHost(next: ShowcaseHost): Promise<void>;
-  /** Switch to the other host; does nothing for an app with no scene projection. */
-  toggleHost(): Promise<void>;
-  /** Lose the WebGL2 context with `WEBGL_lose_context`, then restore it. */
-  loseContext(): Promise<void>;
-  resetAtlas(): Promise<void>;
-  /** Mount the current app again on the current backend, as after a cell size change. */
-  remount(): Promise<void>;
-  /** Stop the mounted app; the mount removes its canvas and textarea. */
-  unmount(): Promise<void>;
-  /** The latest model of the mounted app. */
-  model(): unknown;
-  /** Every operation that failed, oldest first; a later mount does not clear it. */
-  failures(): readonly string[];
-  /** The physical cell size the current mount was created with. */
-  cellPx(): { readonly width: number; readonly height: number };
-  readonly handle: () => MountedBijouCanvas<unknown, HTMLCanvasElement> | undefined;
-}
+export type { ShowcaseSession } from './session-api.js';
 
 export function createShowcaseSession(container: HTMLElement, atlas: ShowcaseAtlas, presenters: ShowcasePresenters): ShowcaseSession {
   let live: LiveMount | undefined;
@@ -138,9 +117,29 @@ export function createShowcaseSession(container: HTMLElement, atlas: ShowcaseAtl
       title = null;
     }),
     resetAtlas: () => enqueue(() => { atlas.reset(); return Promise.resolve(); }),
+    setFont: (font) => enqueue(async () => {
+      await loadCellFace(font);
+      const previous = atlas.font();
+      atlas.setFont(font);
+      // An idle app draws no new frame, so the canvas mount restarts with its model; the DOM host has no cells.
+      const from = live;
+      if (from?.host !== 'canvas' || built === undefined) return;
+      const backend = from.canvas?.backend ?? lastBackend;
+      await from.stop();
+      const carried: Carried = { model: from.model() };
+      live = undefined;
+      try {
+        await start('canvas', backend, carried);
+      } catch (error: unknown) {
+        // The mount could not start in the new font: bring the app back in the one it had, with the same model.
+        atlas.setFont(previous);
+        await start('canvas', backend, carried);
+        throw error;
+      }
+    }),
     state: () => readState({
       container, presenters, live, metrics, problem, app: appId, appTitle: title,
-      sceneApp: built?.scene !== undefined, contextLost: webgl2()?.getDiagnostics().contextLost ?? false,
+      sceneApp: built?.scene !== undefined, font: atlas.font().id, contextLost: webgl2()?.getDiagnostics().contextLost ?? false,
     }),
   };
 }

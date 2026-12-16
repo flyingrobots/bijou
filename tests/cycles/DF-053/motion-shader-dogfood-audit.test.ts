@@ -6,6 +6,7 @@ import {
   storyPreviewSurface,
 } from '../../../examples/_stories/protocol.js';
 import { COMPONENT_STORIES } from '../../../examples/docs/stories.js';
+import { readRepoFile } from '../repo.js';
 
 const MOTION_STORY_ID = 'motion-and-shader-effects';
 const EXPECTED_VARIANT_IDS = [
@@ -47,6 +48,19 @@ function renderMotionVariantText(variantId: string, mode: OutputMode): string {
 describe('DF-053 motion and shader DOGFOOD audit', () => {
   afterEach(() => { _resetDefaultContextForTesting(); });
 
+  it('keeps the active cycle doc tied to the Design Thinking playback contract', () => {
+    const cycle = readRepoFile('docs/design/DF-053-audit-motion-and-shader-effects-family-across-real-surfaces.md');
+
+    expect(cycle).toContain('## Sponsored Users');
+    expect(cycle).toContain('## Hills');
+    expect(cycle).toContain('## Playback Questions');
+    expect(cycle).toContain('## Requirements');
+    expect(cycle).toContain('## Acceptance Criteria');
+    expect(cycle).toContain('## Drift Check');
+    expect(cycle).toContain('## Playback');
+    expect(cycle).toContain('## Retrospective');
+  });
+
   it('represents the full motion and shader family in the DOGFOOD story', () => {
     const story = getMotionStory();
 
@@ -81,5 +95,15 @@ describe('DF-053 motion and shader DOGFOOD audit', () => {
         expect(text).toMatch(/motion|shader|raytrace|timeline|spring|transition/i);
       }
     }
+  });
+
+  it('keeps current transition and spring examples aligned with the public API', () => {
+    const transitionExample = readRepoFile('examples/transitions/main.ts');
+    const springExample = readRepoFile('examples/spring/main.ts');
+
+    expect(transitionExample).toContain('createFramedApp');
+    expect(transitionExample).toContain('transitionOverride');
+    expect(springExample).toContain('animate({');
+    expect(springExample).not.toContain('fps:');
   });
 });

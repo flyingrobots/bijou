@@ -1,4 +1,4 @@
-import type { TokenValue } from '@flyingrobots/bijou';
+import type { InlineDirection, TokenValue } from '@flyingrobots/bijou';
 import type { GridTrack } from './grid.js';
 import type { OverflowX } from './focus-area.js';
 import type { LayoutRect } from './layout-rect.js';
@@ -26,6 +26,14 @@ export type FrameLayoutNode =
       readonly paneA: FrameLayoutNode;
       readonly paneB: FrameLayoutNode;
       readonly dividerChar?: string;
+      /**
+       * Explicit inline direction for this node and its descendants.
+       *
+       * Absent, the node follows the frame direction: under `rtl`, row splits
+       * and grid columns put their logical start on the right. Set `'ltr'` where order
+       * is physical rather than semantic.
+       */
+      readonly inlineDirection?: InlineDirection;
     }
   | {
       readonly kind: 'grid';
@@ -35,6 +43,14 @@ export type FrameLayoutNode =
       readonly areas: readonly string[];
       readonly gap?: number;
       readonly cells: Readonly<Record<string, FrameLayoutNode>>;
+      /**
+       * Explicit inline direction for this node and its descendants.
+       *
+       * Absent, the node follows the frame direction: under `rtl`, row splits
+       * and grid columns put their logical start on the right. Set `'ltr'` where order
+       * is physical rather than semantic.
+       */
+      readonly inlineDirection?: InlineDirection;
     };
 
 /** Context passed to an application-owned overlay factory. */
