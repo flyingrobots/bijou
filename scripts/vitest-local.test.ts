@@ -13,8 +13,10 @@ function packageScripts(): Record<string, unknown> {
 }
 
 describe('the local unit-test lane', () => {
-  it('builds, then runs Vitest with the local config', () => {
-    expect(packageScripts()['test:local']).toBe('tsc -b && vitest run --config scripts/vitest-local.config.ts');
+  it('compiles workspaces and bundles the MCP server before local Vitest starts', () => {
+    const scripts = packageScripts();
+    expect(scripts['build']).toBe('tsc -b && node scripts/build-gantt.mjs && npm run bundle --workspace=@flyingrobots/bijou-mcp');
+    expect(scripts['test:local']).toBe('npm run build && vitest run --config scripts/vitest-local.config.ts');
   });
 
   it('uses the shared settings and no seal guard, while the sealed config keeps its guard', () => {

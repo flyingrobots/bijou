@@ -13,6 +13,8 @@
     "types": ["node", "vitest/globals"],
     "baseUrl": ".",
     "paths": {
+      "#pele/*": ["./node_modules/pele/src/*"],
+      "@flyingrobots/bijou-mermaid": ["./packages/bijou-mermaid/src/index.ts"],
       "@flyingrobots/bijou": ["./packages/bijou/src/index.ts"],
       "@flyingrobots/bijou-i18n": ["./packages/bijou-i18n/src/index.ts"],
       "@flyingrobots/bijou-i18n-tools": ["./packages/bijou-i18n-tools/src/index.ts"],

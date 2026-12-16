@@ -1,4 +1,5 @@
 import { accessibleGenericGraph } from './accessible-graphs.js';
+import { checkEdges } from './limits.js';
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { cnode, compoundLayout, shiftLayout, type CNode, type Dir } from '#pele/layout/compound.js';
@@ -52,6 +53,7 @@ export function renderGenericGraphToSurface(
   spec: GenericGraphSpec,
   options: GraphTerminalOptions = {},
 ): GraphTerminalResult {
+  checkEdges(spec.edges.length, options.limits);
   if (options.ctx?.mode === 'accessible') return accessibleGenericGraph(spec, options);
   const pad = options.padding ?? 1;
   const dir = spec.dir ?? 'TB';
@@ -103,7 +105,7 @@ export function renderGenericGraphToSurface(
   shiftLayout(cnodes, cedges, pad + Math.floor((contentWidth - layout.width) / 2), pad + titleOffset);
   const width = Math.max(1, Math.ceil(contentWidth + pad * 2));
   const height = Math.max(1, Math.ceil(layout.height + pad * 2 + titleOffset));
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
 
   if (spec.title) {
     const tx = Math.max(0, Math.floor((width - graphemeWidth(spec.title)) / 2));

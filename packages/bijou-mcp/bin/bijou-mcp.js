@@ -1,2 +1,2 @@
 #!/usr/bin/env node
-import '../dist/server.js';
+import '../dist/bijou-mcp.js';

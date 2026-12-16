@@ -47,7 +47,7 @@ export function renderRequirementToSurface(source: string, options: GraphTermina
 export function renderAgentflowToSurface(source: string, options: GraphTerminalOptions = {}): GraphTerminalResult {
   const { pre, encoded } = prep(source);
   const pal = resolveMermaidPalette(options.ctx);
-  const db = new AgentflowDb({ maxEdges: 5000 });
+  const db = new AgentflowDb({ maxEdges: options.limits?.maxEdges ?? 5000 });
   if (pre.title) db.title = pre.title;
   parseAgentflow(encoded, db);
   const g = buildAgentGraph(db, pal.series.length);

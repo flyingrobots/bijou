@@ -11,10 +11,11 @@ import { SeqDb } from '#pele/diagrams/sequence/db.js';
 import { parseSequence } from '#pele/diagrams/sequence/parser.js';
 import { accessibleGantt, accessibleSequence } from './accessible-diagrams.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
-import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
+import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette, type BijouRenderOptions } from './theme.js';
 
-import type { LaneTerminalOptions, LaneTerminalResult } from '@flyingrobots/bijou/gantt';
-export type { LaneTerminalOptions, LaneTerminalResult } from '@flyingrobots/bijou/gantt';
+import type { LaneTerminalOptions as GanttTerminalOptions, LaneTerminalResult } from '@flyingrobots/bijou/gantt';
+export type { LaneTerminalResult } from '@flyingrobots/bijou/gantt';
+export type LaneTerminalOptions = GanttTerminalOptions & BijouRenderOptions;
 
 export function renderSequenceToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
   const pre = preprocess(source);
@@ -26,7 +27,7 @@ export function renderSequenceToSurface(source: string, options: LaneTerminalOpt
 
   const actors = [...db.actors.values()];
   const { width, height, step, titleOffset, titleLines, rows } = sequenceLayout(actors, db.messages, db.title, options.width);
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   titleLines.forEach((line, y) => { writeSurfaceText(surface, 2, y, line, pal.title, undefined, ['bold']); });
 
   actors.forEach((a, i) => {
@@ -108,7 +109,7 @@ export function renderGanttToSurface(source: string, options: LaneTerminalOption
   const titleOffset = db.title ? 2 : 0;
   const width = labelW + barAreaW + 2;
   const height = titleOffset + tasks.length * 2 + 2;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   tasks.forEach((t, i) => {

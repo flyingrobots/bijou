@@ -36,7 +36,7 @@ export function renderXyChartToSurface(source: string, options: ChartTerminalOpt
   const w = options.width ?? 64;
   const h = options.height ?? 18;
   const top = db.title ? 2 : 0;
-  const surface = makeSurface(w, h + top + 2);
+  const surface = makeSurface(w, h + top + 2, options);
   if (db.title) writeSurfaceText(surface, Math.max(0, Math.floor((w - graphemeWidth(db.title)) / 2)), 0, db.title, pal.title, undefined, ['bold']);
   const labelWidth = horizontal ? Math.min(Math.floor(w / 2), Math.max(1, ...ticks.map(graphemeWidth))) : Math.max(5, String(min).length, String(max).length);
   const left = labelWidth + 2;

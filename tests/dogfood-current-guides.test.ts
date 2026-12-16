@@ -35,6 +35,8 @@ describe('current DOGFOOD documentation', () => {
     expect(mcp).toMatch(/OSC[- ]8/u);
     expect(mcp).toContain('fallback: "both"');
     expect(mcp).toContain('bijou_docs');
+    expect(mcp).toContain('bijou_mermaid');
+    expect(mcp).toContain('mode: "accessible"');
     const notice = port.resolve({ key: { namespace: 'bijou.dogfood', id: 'docs.historicalSourceNotice' } });
     expect(notice.status).toBe('translated');
     if (typeof notice.value !== 'string') throw new Error('Missing translated archive notice.');

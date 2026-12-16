@@ -23,7 +23,7 @@ This guide is for AI agents and human operators recovering context in the Bijou 
   as blocked; preserve its evidence and fix the boundary.
 
 - **The local lane runs Vitest unit tests on this machine, for a quick answer.**
-  `npm run test:local -- <files>` builds (`tsc -b`) and runs Vitest with
+  `npm run test:local -- <files>` runs `npm run build` (TypeScript and the MCP bundle), then runs Vitest with
   `scripts/vitest-local.config.ts`: no seal, no copy-in, the host's own network,
   files, Node and dependencies. Use it for focused runs of named test files while
   working; it refuses to run on Windows. It is not a gate: CI on the exact head

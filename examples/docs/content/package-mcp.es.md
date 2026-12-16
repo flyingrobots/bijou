@@ -17,7 +17,11 @@ Cada herramienta acepta `output`: `text` devuelve contenido renderizado,
 `data` devuelve `structuredContent` de MCP y `both` devuelve ambos. Elige datos
 semánticos cuando el consumidor necesite valores en lugar de imágenes de terminal.
 
-El servidor usa layout interactivo con un adaptador de estilo plano.
+La herramienta Mermaid aún no se ha publicado. Compila el servidor desde esta copia del repositorio para probarla. En el modo de datos, Mermaid devuelve el código fuente, las opciones de renderizado y las dimensiones.
+
+Pasa el código Mermaid a `bijou_mermaid` en el campo `source`. El servidor detecta el tipo de diagrama a partir del encabezado. Usa `mode: "accessible"` para obtener una descripción de las relaciones o los valores del gráfico. Con `terminalWidth` puedes elegir entre 20 y 240 columnas (80 de forma predeterminada).
+
+De forma predeterminada, el servidor usa layout interactivo con un adaptador de estilo plano.
 `bijou_hyperlink` selecciona por separado su alternativa de texto sin controles
 OSC 8. El valor predeterminado `fallback: "both"` devuelve `text (url)`;
 `text` devuelve la etiqueta y `url` el destino. También se aplica a

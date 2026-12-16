@@ -7,6 +7,7 @@ import { parseJourney } from '#pele/diagrams/journey/parser.js';
 import { TimelineDb } from '#pele/diagrams/timeline/db.js';
 import { parseTimeline } from '#pele/diagrams/timeline/parser.js';
 import { accessibleGitGraph, accessibleJourney, accessibleTimeline } from './accessible-diagrams.js';
+import { checkEdges } from './limits.js';
 import type { LaneTerminalOptions, LaneTerminalResult } from './seq-gantt-render.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
 import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './theme.js';
@@ -25,7 +26,7 @@ export function renderTimelineToSurface(source: string, options: LaneTerminalOpt
   const width = Math.max(40, periods.length * colW + 2);
   const maxEvents = periods.reduce((m, p) => Math.max(m, p.events.length), 1);
   const height = titleOffset + 5 + maxEvents * 3;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   const spineY = titleOffset + 2;
@@ -57,7 +58,7 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
   const titleOffset = db.title ? 2 : 0;
   const width = options.width ?? 68;
   const height = titleOffset + tasks.length * 2 + 2;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   tasks.forEach((t, i) => {
@@ -75,10 +76,12 @@ export function renderJourneyToSurface(source: string, options: LaneTerminalOpti
 export function renderGitGraphToSurface(source: string, options: LaneTerminalOptions = {}): LaneTerminalResult {
   const pre = preprocess(source);
   const db = buildGit(parseGit(encodeEntities(pre.text) + '\n'), pre.config, pre.title);
+  const commits = [...db.commits.values()];
+  checkEdges(commits.reduce((count, commit) => count + commit.parents.length, 0), options.limits);
   if (options.ctx?.mode === 'accessible') return accessibleGitGraph(db, options);
   const pal = resolveMermaidPalette(options.ctx);
 
-  const commits = [...db.commits.values()].sort((a, b) => a.seq - b.seq);
+  commits.sort((a, b) => a.seq - b.seq);
   const lanes = db.lanes;
   const titleOffset = db.title ? 2 : 0;
   const laneStep = 4;
@@ -86,7 +89,7 @@ export function renderGitGraphToSurface(source: string, options: LaneTerminalOpt
   const leftPad = 14;
   const width = Math.max(48, leftPad + commits.length * colStep + 4);
   const height = titleOffset + Math.max(1, lanes.length) * laneStep + 2;
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
   if (db.title) writeSurfaceText(surface, 2, 0, db.title, pal.title, undefined, ['bold']);
 
   const laneY = new Map<string, number>();

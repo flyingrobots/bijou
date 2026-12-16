@@ -30,7 +30,7 @@ export function renderRadarToSurface(source: string, options: RadarTerminalOptio
   const titleOffset = model.title ? 2 : 0;
   const legendOffset = model.options.showLegend && model.curves.length > 0 ? 2 : 0;
 
-  const surface = makeSurface(cellW, cellH + titleOffset + legendOffset);
+  const surface = makeSurface(cellW, cellH + titleOffset + legendOffset, options);
   if (model.title) {
     writeSurfaceText(surface, Math.max(0, Math.floor((cellW - graphemeWidth(model.title)) / 2)), 0, model.title, pal.title, undefined, ['bold']);
   }

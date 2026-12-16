@@ -6,6 +6,14 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyi
 
 ## [Unreleased]
 
+### Added
+
+- The `bijou_mermaid` MCP tool detects 33 diagram kinds and renders Unicode diagrams or accessible descriptions over stdio. The server bundles the private Mermaid renderer and Pele, with MIT notices in the package.
+
+### Changed
+
+- The local test lane runs the workspace build, including the MCP bundle, before starting Vitest. The packed server starts without Vitest installed.
+
 ## [8.0.0-alpha.5] - 2026-12-14
 
 The [candidate](releases/8.0.0-alpha.5/README.md) targets the npm alpha channel.

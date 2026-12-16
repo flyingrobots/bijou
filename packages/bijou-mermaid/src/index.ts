@@ -1,3 +1,5 @@
+export { detectMermaidKind, MERMAID_KINDS, renderMermaidDiagram, type MermaidDiagramOptions, type MermaidKind } from './dispatch.js';
+export { MERMAID_LIMITS, type RenderLimits } from './limits.js';
 export {
   renderFlowDbToSurface,
   renderMermaid,

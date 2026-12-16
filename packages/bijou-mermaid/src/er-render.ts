@@ -1,4 +1,5 @@
 import { accessibleEr } from './accessible-graphs.js';
+import { checkEdges } from './limits.js';
 import { layoutEdges } from './graph-layout-edges.js';
 import { graphemeWidth, type Surface } from '@flyingrobots/bijou';
 import { cnode, compoundLayout, direction, shiftLayout, type CNode } from '#pele/layout/compound.js';
@@ -36,6 +37,7 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
   parseEr(encodeEntities(pre.text) + '\n', db);
 
   const graph = buildErGraph(db);
+  checkEdges(graph.edges.length, options.limits);
   if (options.ctx?.mode === 'accessible') return accessibleEr(db, graph, options);
   const pad = options.padding ?? 1;
   const pal = resolveMermaidPalette(options.ctx);
@@ -83,7 +85,7 @@ export function renderErToSurface(source: string, options: ErTerminalOptions = {
   shiftLayout(cnodes, cedges, pad, pad + titleOffset);
   const width = Math.max(1, Math.ceil(layout.width + pad * 2));
   const height = Math.max(1, Math.ceil(layout.height + pad * 2 + titleOffset));
-  const surface = makeSurface(width, height);
+  const surface = makeSurface(width, height, options);
 
   if (db.title) writeSurfaceText(surface, Math.max(0, Math.floor((width - graphemeWidth(db.title)) / 2)), pad, db.title, pal.accent, undefined, ['bold']);
 

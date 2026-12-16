@@ -5,6 +5,7 @@ import { parseCynefin } from '#pele/diagrams/cynefin/parser.js';
 import { buildWardley } from '#pele/diagrams/wardley/model.js';
 import { parseWardley } from '#pele/diagrams/wardley/parser.js';
 import { accessibleCynefin, accessibleWardley } from './accessible-spatial.js';
+import { checkEdges } from './limits.js';
 import { BrailleCanvas } from './braille.js';
 import type { ChartTerminalOptions, ChartTerminalResult } from './chart-pie-quadrant.js';
 import { drawSurfaceBox, makeSurface, writeSurfaceText } from './surface-draw.js';
@@ -13,13 +14,14 @@ import { formatSurfaceForOptions, seriesColor, resolveMermaidPalette } from './t
 export function renderWardleyToSurface(source: string, options: ChartTerminalOptions = {}): ChartTerminalResult {
   const pre = preprocess(source);
   const model = buildWardley(parseWardley(encodeEntities(pre.text) + '\n'), pre.title);
+  checkEdges(model.links.length, options.limits);
   if (options.ctx?.mode === 'accessible') return accessibleWardley(model, options);
   const pal = resolveMermaidPalette(options.ctx);
 
   const w = options.width ?? 72;
   const h = options.height ?? 20;
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(w, h + titleOffset + 2);
+  const surface = makeSurface(w, h + titleOffset + 2, options);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
 
   const gx = 4;
@@ -69,7 +71,7 @@ export function renderCynefinToSurface(source: string, options: ChartTerminalOpt
   const w = options.width ?? 68;
   const h = options.height ?? 18;
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(w, h + titleOffset);
+  const surface = makeSurface(w, h + titleOffset, options);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
 
   const hw = Math.floor(w / 2);

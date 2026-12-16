@@ -32,7 +32,7 @@ export function renderPieToSurface(source: string, options: ChartTerminalOptions
   const cellW = options.width ?? 64;
   const cellH = options.height ?? 18;
   const titleOffset = model.title ? 2 : 0;
-  const surface = makeSurface(cellW, cellH + titleOffset);
+  const surface = makeSurface(cellW, cellH + titleOffset, options);
   if (model.title) writeSurfaceText(surface, 2, 0, model.title, pal.title, undefined, ['bold']);
 
   const pieW = Math.min(34, Math.floor(cellW * 0.55));
@@ -87,7 +87,7 @@ export function renderQuadrantToSurface(source: string, options: ChartTerminalOp
   const titleOffset = db.title ? 2 : 0;
   const gy = titleOffset + (db.yAxisTop ? 1 : 0);
   const xAxisRow = gy + h + (db.yAxisBottom ? 1 : 0);
-  const surface = makeSurface(w, xAxisRow + 2);
+  const surface = makeSurface(w, xAxisRow + 2, options);
   if (db.title) writeSurfaceText(surface, Math.max(0, Math.floor((w - graphemeWidth(db.title)) / 2)), 0, db.title, pal.title, undefined, ['bold']);
 
   const gx = 4;

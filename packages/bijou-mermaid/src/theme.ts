@@ -5,6 +5,7 @@ import {
   type StylePort,
   type Surface,
 } from '@flyingrobots/bijou';
+import type { RenderLimits } from './limits.js';
 
 export interface MermaidPalette {
   fg: string;
@@ -20,6 +21,8 @@ export interface MermaidPalette {
 export interface BijouRenderOptions {
   ctx?: BijouContext;
   style?: StylePort;
+  width?: number;
+  limits?: RenderLimits;
 }
 
 const FALLBACK_PALETTE: MermaidPalette = {
