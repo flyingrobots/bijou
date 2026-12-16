@@ -16,8 +16,8 @@ The teaching book follows a job monitor through five Parts: why Bijou, building
 the application, understanding its machinery, making it dependable, and shipping
 and maintaining it. It includes practical reference material and the component atlas.
 
-The archive preserves 426 guides, principles, design records,
-release notes, audits and retrospectives as historical appendices. Their original
+The archive preserves 417 guides, principles, design records,
+release notes and retrospectives as historical appendices. Their original
 claims and status have not been reclassified as current implementation guarantees.
 The complete edition preserves the combined 20 October 2026 publication. The live
 teaching book and its LaTeX sources now belong to the job-monitor repository.

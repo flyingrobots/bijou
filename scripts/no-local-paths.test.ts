@@ -22,14 +22,10 @@ const BINARY_EXTENSIONS = new Set([
   '.ttf',
 ]);
 
-// Frozen source and delivery evidence retain original paths. Exact hashes prevent
+// The retained source corpus preserves original record bytes. Exact hashes prevent
 // these exceptions from admitting new machine-specific content or mutable code.
 const FROZEN_EVIDENCE = new Map([
-  ['docs/book/source-corpus.json', 'c572fbf99570e76b73e4d75319728f7e1e766927339e0df0f9d872da8da723b7'],
-  ['docs/book/build-report.json', 'b799ee9fa864da133b4dad4a66483b5aaaf933a51179349621905ccf4233ec2c'],
-  ['docs/book/reader-delivery.json', '199e7d6c3d7bca303e03bde778f79d848a2e28c7e9985a331c72fa29d1e7adb9'],
-  ['docs/book/history/2026-10-20-before-progressive-build-report.json', 'eed9b35ce2cccffba4c2368cd6a75991f350c3afdfd0a20446867a8796709c46'],
-  ['docs/book/history/2026-10-20-before-progressive-reader-delivery.json', 'f5ebbeb9edd234a3d5fce9d281971030b2ba95fd42def593f6ea974ee4040253'],
+  ['docs/book/source-corpus.json', '7278ff30ddeb8ffcae5db9c4ebf1c3cf6eedba50a41974d58b712ddaf359bf4a'],
 ]);
 
 function listTrackedFiles(): string[] {

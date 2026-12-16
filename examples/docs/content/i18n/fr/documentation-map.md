@@ -16,7 +16,7 @@ Le livre d’apprentissage suit un moniteur de tâches à travers cinq parties :
 de l’application, la compréhension de ses mécanismes, sa fiabilisation, puis sa livraison
 et sa maintenance. Il comprend des documents de référence pratiques et l’atlas des composants.
 
-L’archive préserve 426 guides, principes, archives de conception,
+L’archive préserve 417 guides, principes, archives de conception,
 notes de version, audits et rétrospectives sous forme d’annexes historiques. Leurs affirmations
 et statuts d’origine n’ont pas été reclassés comme garanties d’implémentation actuelles.
 L’édition complète préserve la publication combinée du 20 octobre 2026. Le livre

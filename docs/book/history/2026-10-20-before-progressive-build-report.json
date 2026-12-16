@@ -84,11 +84,9 @@
     "Unrelated dirty framed-app tutorial retains its pre-existing page links."
   ],
   "reader_previous_edition": {
-    "id": "bdf1d8e9-27fc-40bd-8417-7ebba2543691",
     "status": "awaiting_filing",
     "integrity": "intact",
-    "pdf_sha256": "fb779af06ccfb046c51988f4583ee12e461130b5a0947f11872136e706b7febe",
-    "supersedes": "499c188f-2133-4469-9c7f-216d63386bdb"
+    "pdf_sha256": "fb779af06ccfb046c51988f4583ee12e461130b5a0947f11872136e706b7febe"
   },
   "documentation_checks": {
     "npm_run_lint": "passed across all workspaces",
@@ -106,13 +104,11 @@
     "complete host entrypoint listing"
   ],
   "reader_delivery": {
-    "id": "21a2e2bb-ffe4-4ff5-9a94-2c9701f76d9c",
     "status": "awaiting_filing",
     "integrity": "intact",
     "fingerprint": "4445c40be4917f6c7ff30aee6332c5eafc2a6e8a28d06d6000cfa726fb1039af",
-    "document_path": "/Users/j/git/reader/inbox/21a2e2bb-ffe4-4ff5-9a94-2c9701f76d9c/bijou-book-and-archive.md",
+    "document_path": "bijou-book-and-archive.md",
     "received_at": "2026-10-20T21:49:24.407552+00:00",
-    "supersedes": "bdf1d8e9-27fc-40bd-8417-7ebba2543691",
     "editions": {
       "teaching": {
         "pdf": "bijou-book.pdf",

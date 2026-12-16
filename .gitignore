@@ -58,3 +58,8 @@ audit/
 # Playwright (examples/web-gpu)
 test-results/
 playwright-report/
+
+# Internal audit notes and regenerated audit chapter files
+/docs/audit/
+/docs/audits/
+/docs/book/chapters/13-audits-and-archive-records/

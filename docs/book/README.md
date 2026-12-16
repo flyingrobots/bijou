@@ -4,8 +4,8 @@
 
 The live teaching book and its build sources now live in
 [flyingrobots/bijou-job-monitor](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).
-Bijou retains the Design Archive and the frozen complete edition. Their PDFs
-remain unchanged, preserving existing physical-page links. The complete edition
+Bijou retains the Design Archive and the frozen complete edition. Nine audit records were removed from the public editions. Their pages were left
+blank to preserve existing physical-page links. The complete edition
 uses a frozen teaching snapshot under `history/complete-edition-2026-10-20/`.
 
 The 20 October 2026 publication originally had three PDFs from one source tree.
@@ -16,8 +16,8 @@ appendices and keeps the existing filename used by repository links.
 The retained PDFs are:
 
 - Teaching: now maintained and distributed in the job-monitor repository.
-- Archive: 1,872 physical pages, 20,333,134 bytes.
-- Complete: 1,933 physical pages, 22,710,082 bytes.
+- Archive: 1,872 physical pages.
+- Complete: 1,933 physical pages.
 
 ## Learn through one application
 
@@ -33,7 +33,7 @@ organized into five Parts with introductions and explicit learning outcomes:
 A component atlas, renderer gallery, glossary, practical topic finder, explained
 exercise answers and unfamiliar-reader protocol follow the main text. The atlas, gallery and glossary also appear in the archive; the practical topic finder belongs to the teaching text. The
 teaching book has no archived source chapters; historical guides and principles
-are kept with the other 426 records rather than mixed into the instructional route.
+are kept with the other 417 records rather than mixed into the instructional route.
 
 The public companion is [flyingrobots/bijou-job-monitor](https://github.com/flyingrobots/bijou-job-monitor),
 pinned to published **Bijou 7.2.0**, commit
@@ -160,5 +160,4 @@ is a static fixture.
 
 `learning-material-manifest.json` identifies the exact companion Markdown sources
 typeset into the new appendices. `companion-material/` retains the stage hash
-manifest and blank observation form. The source corpus and all 426 historical
-TeX record bodies remain unchanged.
+manifest and blank observation form. The remaining 417 historical TeX record bodies preserve their source text.

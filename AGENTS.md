@@ -137,7 +137,7 @@ This guide is for AI agents and human operators recovering context in the Bijou 
 - **[Teaching book](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book)**:
   canonical five-part book, workshops and application live in the companion repo.
 - **`docs/book/bijou-archive.pdf`** and **`docs/book/bijou-archive.tex`**:
-  all 426 preserved historical source records, identified as R1–R426.
+  all 417 preserved historical source records, identified as R1–R426.
 - **`docs/book/bijou-designs.pdf`** and **`docs/book/bijou-designs.tex`**:
   frozen complete edition with historical appendices; existing links target this PDF.
   Its teaching snapshot lives in `docs/book/history/complete-edition-2026-10-20/`.

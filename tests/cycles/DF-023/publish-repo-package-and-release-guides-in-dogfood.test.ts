@@ -42,7 +42,7 @@ describe('DF-023 publish repo, package, and release guides in DOGFOOD', () => {
     expect(result.model.docsModel.activePageId).toBe('guides');
     expect(text).toContain('Documentation Map');
     expect(text).toContain('complete book');
-    expect(text).toContain('426 guides');
+    expect(text).toContain('417 guides');
   });
 
   it('publishes package explainer pages in the Packages section', async () => {
