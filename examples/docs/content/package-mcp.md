@@ -28,6 +28,8 @@ Every tool accepts `output`: `text` returns rendered content, `data` returns
 MCP `structuredContent`, and `both` returns both. Choose semantic data when a
 consumer needs values rather than terminal artwork.
 
+The Mermaid tool is unreleased. Build the server from this checkout to try it. In Mermaid data mode, the server returns the source, rendering options, and dimensions.
+
 Pass Mermaid source to `bijou_mermaid` in `source`. The server detects the diagram kind from the header. Set `mode: "accessible"` for a text description of relationships or chart values. Use `terminalWidth` to choose 20 to 240 columns (default 80).
 
 The server defaults to interactive component layout with a plain style adapter.

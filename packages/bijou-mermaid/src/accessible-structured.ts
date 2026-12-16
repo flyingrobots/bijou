@@ -1,17 +1,22 @@
+import { graphemeWidth } from '@flyingrobots/bijou';
 import type { InfoModel } from '#pele/diagrams/info/model.js';
 import type { IshikawaDb } from '#pele/diagrams/ishikawa/db.js';
 import type { IshikawaNode } from '#pele/diagrams/ishikawa/types.js';
 import type { PacketModel } from '#pele/diagrams/packet/model.js';
 import type { RailroadDb } from '#pele/diagrams/railroad/db.js';
 import type { RailroadNode } from '#pele/diagrams/railroad/types.js';
+import { checkCells } from './limits.js';
 import type { BijouRenderOptions } from './theme.js';
 import { accessibleTitleLines, renderAccessibleLines, type AccessibleRenderResult } from './accessible-surface.js';
 
 export function accessiblePacket(model: PacketModel, options: BijouRenderOptions = {}): AccessibleRenderResult {
   const lines = accessibleTitleLines(model.title);
+  const height = model.rows.length + lines.length;
   model.rows.forEach((row, idx) => {
     const fields = row.map((blk) => `${blk.label} (bits ${String(blk.start)}-${String(blk.end)})`).join(', ');
-    lines.push(`Row ${String(idx + 1)}: ${fields}`);
+    const line = `Row ${String(idx + 1)}: ${fields}`;
+    if (options.limits) checkCells(Math.max(1, graphemeWidth(line)), height, options.limits);
+    lines.push(line);
   });
   return renderAccessibleLines(lines, options);
 }

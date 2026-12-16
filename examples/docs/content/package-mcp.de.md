@@ -18,6 +18,8 @@ Jedes Werkzeug akzeptiert `output`: `text` liefert gerenderten Inhalt, `data`
 liefert MCP-`structuredContent`, `both` liefert beides. Semantische Daten sind
 passend, wenn ein Verbraucher Werte statt Terminalgrafik benötigt.
 
+Das Mermaid-Werkzeug ist noch nicht veröffentlicht. Baue den Server aus diesem Checkout, um es auszuprobieren. Im Datenmodus liefert Mermaid den Quelltext, die Darstellungsoptionen und die Abmessungen.
+
 Übergib den Mermaid-Quelltext im Feld `source` an `bijou_mermaid`. Der Server erkennt den Diagrammtyp an der Kopfzeile. Mit `mode: "accessible"` erhältst du eine Beschreibung der Beziehungen oder Diagrammwerte als Text. Mit `terminalWidth` wählst du 20 bis 240 Spalten (Standardwert 80).
 
 Der Server verwendet standardmäßig interaktives Komponentenlayout mit einem schlichten
