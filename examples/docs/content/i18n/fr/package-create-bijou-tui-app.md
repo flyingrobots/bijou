@@ -117,7 +117,7 @@ Utilisez ce générateur lorsque vous voulez un vrai point de départ de shell, 
 Pour les options et les touches du shell généré, consultez le
 [README de `@flyingrobots/bijou-tui-app`](../bijou-tui-app/README.md). Pour les
 notes de mise à niveau, consultez le
-[guide de migration 8.0.0](../../docs/releases/8.0.0/migration-guide.md). Les
+[Journal des modifications de la version 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03). Les
 documents historiques [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
 et [ARCHITECTURE (R5)](../../docs/book/bijou-designs.pdf#page=141) donnent
 un contexte plus ancien.
