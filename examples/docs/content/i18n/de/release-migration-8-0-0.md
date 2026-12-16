@@ -61,14 +61,16 @@ verlangt es.
 **Wenn du dich auf `NO_COLOR` verlassen hast, um Einzelbild-Ausgabe zu erhalten**, etwa in einem Skript oder
 einem Harness, das Logs mitschneidet, funktioniert das nicht mehr. Verwende, was zutrifft:
 
+Wenn dein Terminal den Cursor nicht positionieren kann, setze `TERM` beim Start der Anwendung.
+
+```sh
+TERM=dumb node my-app.js
+```
+
+Leite die Standardausgabe um, um sie aufzuzeichnen. Ohne TTY wählt Bijou den
+Modus `pipe`. Um den Modus in der Anwendung auszuwählen, setze ihn im Kontext.
+
 ```ts
-// The terminal genuinely cannot do cursor addressing:
-TERM=dumb
-
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
-
-// You want to force it from inside the app:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 

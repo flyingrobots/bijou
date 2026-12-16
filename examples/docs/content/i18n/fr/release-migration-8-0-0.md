@@ -65,14 +65,16 @@ style**, ce qui est exactement ce qu'il demande.
 exemple dans un script ou un harnais de capture de logs, ce n'est plus le cas.
 Utilisez l'option qui correspond à la réalité :
 
+Si le terminal ne permet pas de positionner le curseur, définissez `TERM` au lancement de l’application.
+
+```sh
+TERM=dumb node my-app.js
+```
+
+Redirigez la sortie standard pour la capturer. Sans TTY, Bijou sélectionne le
+mode `pipe`. Pour choisir le mode dans l’application, définissez-le sur le contexte.
+
 ```ts
-// The terminal genuinely cannot do cursor addressing:
-TERM=dumb
-
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
-
-// You want to force it from inside the app:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 

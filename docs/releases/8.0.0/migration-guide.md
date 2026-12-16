@@ -57,14 +57,16 @@ it asks for.
 **If you relied on `NO_COLOR` to get single-frame output**, say in a script or a
 log-capturing harness, it no longer does that. Use whichever is accurate:
 
+For a terminal that cannot address the cursor, set `TERM` when launching your app.
+
+```sh
+TERM=dumb node my-app.js
+```
+
+Redirect standard output to capture it. A non-TTY standard output selects
+`pipe` mode. To select the mode in your app, set it on the context.
+
 ```ts
-// The terminal genuinely cannot do cursor addressing:
-TERM=dumb
-
-// You are capturing output rather than driving a terminal:
-//   redirect stdout — a non-TTY stdout still yields 'pipe'
-
-// You want to force it from inside the app:
 const ctx = { ...createBijou(ports), mode: 'pipe' as const };
 ```
 
