@@ -2,21 +2,21 @@
 title: "Guide de migration v8.0.0"
 summary: "Conseils de migration pour la mise à niveau vers 8.0.0."
 ---
-# Migrer vers Bijou 8.0.0-rc.1
+# Migrer vers Bijou 8.0.0
 
-Il s'agit d'une version candidate. Épinglez la version exacte ; n'utilisez pas de plage avec accent circonflexe.
+Installez la même version pour tous les paquets Bijou utilisés par votre application.
 
 ```bash
-npm install @flyingrobots/bijou@8.0.0-rc.1 \
-            @flyingrobots/bijou-node@8.0.0-rc.1 \
-            @flyingrobots/bijou-tui@8.0.0-rc.1
+npm install @flyingrobots/bijou@8.0.0 \
+            @flyingrobots/bijou-node@8.0.0 \
+            @flyingrobots/bijou-tui@8.0.0
 ```
 
 Tous les packages de l'espace de travail sont versionnés de concert ; mélanger
-des packages `8.0.0-rc.1` et `7.2.0` n'est donc pas pris en charge.
+des packages `8.0.0` et `7.2.0` n'est donc pas pris en charge.
 
 Deux changements incompatibles, tous deux issus de
-[`DX-052`](../../design/DX-052-no-color-is-not-a-capability.md). Aucun des deux
+[`DX-052`](../../../../../docs/book/chapters/05-developer-experience-design-records/0147-dx-052-no-color-is-not-a-capability.tex). Aucun des deux
 n'exige de modification de code pour la plupart des applications ; tous deux
 changent ce que votre application *fait* dans des situations que vous n'avez
 peut-être pas testées.
@@ -166,9 +166,6 @@ séparation perceptive en cas de déficience de la vision des couleurs — voir
 livrés ne la satisfont pas actuellement
 ([#519](https://github.com/flyingrobots/bijou/issues/519)).
 
-## Signaler vos retours sur la rc
+## Signaler un problème de migration
 
-Cette version candidate existe pour découvrir ce que ces deux changements cassent
-dans de vraies applications. Merci de signaler vos retours sur
-[#518](https://github.com/flyingrobots/bijou/issues/518) ou d'ouvrir un nouveau
-ticket avec le label `lane:release`.
+Si vous constatez une régression lors de la mise à niveau, [ouvrez un ticket](https://github.com/flyingrobots/bijou/issues/new/choose) avec les étapes pour la reproduire.

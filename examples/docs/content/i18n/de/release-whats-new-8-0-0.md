@@ -2,11 +2,16 @@
 title: "Was ist neu in v8.0.0"
 summary: "Die ausführliche Release-Geschichte der Linie 8.0.0."
 ---
-# Was ist neu in Bijou 8.0.0-rc.1
+# Was ist neu in Bijou 8.0.0
 
-Ein Release Candidate, veröffentlicht, damit die folgenden Breaking Changes an
-echten Anwendungen validiert werden können, bevor `8.0.0` erscheint. Pinne die exakte
-Version; das Dist-Tag ist `next`, nicht `latest`.
+Bijou 8.0.0 ist die stabile v8-Version und auf npm unter `latest` verfügbar.
+
+## Mermaid-Diagramme darstellen
+
+Der veröffentlichte MCP-Server bietet `bijou_mermaid`. Das Werkzeug erkennt
+33 Diagrammtypen und rendert Unicode-Diagramme oder barrierefreien Text.
+`@flyingrobots/bijou/gantt` rendert gruppierte Zeitachsen offline. Bun-Apps
+können den Terminaladapter `@flyingrobots/bijou-bun` verwenden.
 
 ## Die Schlagzeile ist eine Löschung
 
@@ -80,7 +85,7 @@ siehe [#519](https://github.com/flyingrobots/bijou/issues/519), das auch festhä
 umgekehrt ist. Wenn du dich darauf verlässt, dass die mitgelieferten Presets
 Schweregrade unterscheiden, lies dieses Issue.
 
-## Außerdem in diesem Candidate
+## Weitere Änderungen in dieser Version
 
 Alles, was sich seit `7.2.0` auf `main` angesammelt hat:
 
@@ -99,14 +104,9 @@ Alles, was sich seit `7.2.0` auf `main` angesammelt hat:
 - **Fortschritt der Code-Dojo-Ratsche** – Tranchen A bis E, dazu die Voraussetzungen
   für DX-050, die DOGFOOD-Lokalisierungsschulden und Arbeit am Dokumentationsvertrag.
 
-## Wofür dieser Candidate gedacht ist
+## Auf 8.0.0 aktualisieren
 
-Zwei Verhaltensänderungen, die im Prinzip richtig und in der Praxis unerprobt sind.
-Wenn `NO_COLOR` oder ein eigenes Theme für deine Anwendung wichtig ist, ist dies die
-Version, die du ausprobieren solltest, bevor es `8.0.0` gibt.
-
-Lies den [Migrationsleitfaden](./migration-guide.md) für die konkreten Prüfpunkte und
-das [Release-Nachweispaket](./README.md) – es benennt ausdrücklich, welche Nachweise
-für diesen Candidate erneut abgespielt und welche übernommen wurden, denn neun von elf
-Review-Gates des Release-Gesetzes sind noch ungeprüft. Genau deshalb ist dies ein rc und
-kein Release.
+Der [Migrationsleitfaden](./release-migration-8-0-0.md)
+beschreibt die Prüfpunkte für `NO_COLOR` und eigene Themes. Die
+[Versionshinweise](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)
+enthalten die vollständige Liste der Änderungen.

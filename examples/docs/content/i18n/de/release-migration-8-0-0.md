@@ -2,21 +2,21 @@
 title: "Migrationsleitfaden v8.0.0"
 summary: "Migrationshinweise für das Upgrade auf 8.0.0."
 ---
-# Migration auf Bijou 8.0.0-rc.1
+# Migration auf Bijou 8.0.0
 
-Dies ist ein Release Candidate. Pinne die exakte Version; verwende keinen Caret-Bereich.
+Installiere für alle Bijou-Pakete deiner Anwendung dieselbe Version.
 
 ```bash
-npm install @flyingrobots/bijou@8.0.0-rc.1 \
-            @flyingrobots/bijou-node@8.0.0-rc.1 \
-            @flyingrobots/bijou-tui@8.0.0-rc.1
+npm install @flyingrobots/bijou@8.0.0 \
+            @flyingrobots/bijou-node@8.0.0 \
+            @flyingrobots/bijou-tui@8.0.0
 ```
 
-Alle Workspace-Pakete werden im Gleichschritt versioniert, daher wird das Mischen von `8.0.0-rc.1`- mit
+Alle Workspace-Pakete werden im Gleichschritt versioniert, daher wird das Mischen von `8.0.0`- mit
 `7.2.0`-Paketen nicht unterstützt.
 
 Zwei Breaking Changes, beide aus
-[`DX-052`](../../design/DX-052-no-color-is-not-a-capability.md). Keine davon erfordert
+[`DX-052`](../../../../../docs/book/chapters/05-developer-experience-design-records/0147-dx-052-no-color-is-not-a-capability.tex). Keine davon erfordert
 bei den meisten Anwendungen eine Codeänderung; beide ändern, was deine Anwendung in
 Situationen *tut*, die du womöglich nicht getestet hast.
 
@@ -156,9 +156,6 @@ bei Farbsehschwächen – siehe
 Presets diese derzeit nicht erfüllen
 ([#519](https://github.com/flyingrobots/bijou/issues/519)).
 
-## Feedback zum RC melden
+## Probleme bei der Migration melden
 
-Dieser Kandidat existiert, um herauszufinden, was diese beiden Änderungen in realen
-Anwendungen kaputt machen. Bitte melde dich unter
-[#518](https://github.com/flyingrobots/bijou/issues/518) oder eröffne ein neues Issue mit
-dem Label `lane:release`.
+Wenn beim Upgrade eine Regression auftritt, [eröffne ein Issue](https://github.com/flyingrobots/bijou/issues/new/choose) mit Schritten zur Reproduktion.

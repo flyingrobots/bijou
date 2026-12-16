@@ -26,7 +26,6 @@ package.json gelesen; die Release-Seiten zeigen die aktuelle Version.
 - Öffne `Migrationsleitfaden`, wenn du von einem früheren Major/Minor
   aktualisierst.
 
-Was ist neu und Migrationsleitfaden stammen derzeit aus bewahrten Archivquellen
-und sind als historische Referenzen markiert. Ihre Verfügbarkeit belegt keine
-stabile Veröffentlichung. Das Lehrbuch liegt jetzt im Job-Monitor-Begleitdepot;
-seine Lehranwendung auf Basis von 7.2.0 ist von der laufenden Paketversion getrennt.
+Was ist neu und der Migrationsleitfaden beschreiben die stabile Version 8.0.0.
+Das Lehrbuch und seine Anwendung auf Basis von 7.2.0 liegen im
+[Job-Monitor-Begleitdepot](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).

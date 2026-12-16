@@ -25,7 +25,6 @@ páginas Release muestran la versión actual.
 - Abre `Historial de CHANGELOG` para recorrer límites de versión.
 - Abre `Guía de migración` si actualizas desde un major/minor anterior.
 
-Novedades y la guía de migración proceden de registros preservados del archivo
-y se marcan como referencias históricas. Su disponibilidad no prueba una
-publicación estable. El libro didáctico ahora está en el repositorio compañero
-del job monitor; su aplicación 7.2.0 es distinta de la versión del paquete actual.
+Novedades y la guía de migración describen la versión estable 8.0.0.
+El libro didáctico y su aplicación 7.2.0 están en el
+[repositorio del job monitor](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).

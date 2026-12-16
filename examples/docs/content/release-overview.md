@@ -39,7 +39,6 @@ at startup — see the Release pages for the current version.
 - open `CHANGELOG History` to move through release version boundaries
 - open `Migration Guide` if you are upgrading from a prior major/minor
 
-What’s New and migration currently come from preserved archive records and are
-labeled as historical references. Their availability is not a stable-release
-claim. The teaching book now lives in the job-monitor companion repository;
-its 7.2.0 teaching application is distinct from the running package version.
+What’s New and the migration guide describe the stable v8.0.0 release.
+The teaching book and its 7.2.0 application live in the
+[job-monitor companion repository](https://github.com/flyingrobots/bijou-job-monitor/tree/main/book).
