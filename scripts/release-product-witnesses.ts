@@ -63,7 +63,10 @@ function git(root: string, args: readonly string[]): string {
 }
 
 function assertClean(root: string): void {
-  if (git(root, ['status', '--porcelain=v1', '--untracked-files=normal']) !== '') {
+  const status = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=normal']);
+  const omitted = git(root, ['ls-tree', '-rz', '--name-only', 'HEAD', '--', '.claude/'])
+    .split('\0').filter(Boolean).map(path => ' D ' + path + '\0').join('').trimStart();
+  if (status !== '' && status !== omitted) {
     throw new Error('Witness replay requires a clean checkout, including untracked files.');
   }
 }

@@ -118,7 +118,7 @@ Usa este generador cuando quieras una plantilla de shell real, no solo un arranq
 Para las opciones y teclas del shell generado, consulta el
 [README de `@flyingrobots/bijou-tui-app`](../bijou-tui-app/README.md). Para las
 notas de actualización, consulta la
-[Registro de cambios de 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800---2026-12-03). Los
+[Registro de cambios de 8.0.0](https://github.com/flyingrobots/bijou/blob/main/docs/CHANGELOG.md#800). Los
 registros históricos [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
 y [ARCHITECTURE (R5)](../../docs/book/bijou-designs.pdf#page=141) aportan
 contexto más antiguo.

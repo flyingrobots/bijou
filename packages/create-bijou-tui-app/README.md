@@ -113,7 +113,7 @@ Use this scaffolder when you want a real shell starter, not just an empty `run(a
 For the generated shell's options and keys, see the
 [`@flyingrobots/bijou-tui-app` README](../bijou-tui-app/README.md). For
 upgrade notes, see the
-[8.0.0 changelog](../../docs/CHANGELOG.md#800---2026-12-03). The
+[8.0.0 changelog](../../docs/CHANGELOG.md#800). The
 historical records [Migrating To Bijou v4.0.0 (R47)](../../docs/book/bijou-designs.pdf#page=322)
 and [ARCHITECTURE (R5)](../../docs/book/bijou-designs.pdf#page=141) give
 older context.
