@@ -103,7 +103,8 @@ Todo lo que se ha acumulado en `main` desde `7.2.0`:
 
 ## Actualizar a 8.0.0
 
-La [guía de migración](./release-migration-8-0-0.md)
-detalla qué comprobar con `NO_COLOR` y los temas personalizados. Las
-[notas de la versión](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)
-recogen todos los cambios.
+Abre **Guía de migración v8.0.0** en la sección de versiones de DOGFOOD
+para ver qué comprobar con `NO_COLOR` y los temas personalizados. Las notas
+de la versión recogen todos los cambios.
+
+`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`

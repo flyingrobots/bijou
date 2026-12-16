@@ -163,4 +163,6 @@ incluidos no la cumplen actualmente
 
 ## Comunicar problemas de migración
 
-Si detectas una regresión al actualizar, [abre un issue](https://github.com/flyingrobots/bijou/issues/new/choose) con los pasos para reproducirla.
+Si detectas una regresión al actualizar, abre un issue con los pasos para reproducirla.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

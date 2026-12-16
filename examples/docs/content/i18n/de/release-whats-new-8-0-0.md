@@ -106,7 +106,8 @@ Alles, was sich seit `7.2.0` auf `main` angesammelt hat:
 
 ## Auf 8.0.0 aktualisieren
 
-Der [Migrationsleitfaden](./release-migration-8-0-0.md)
-beschreibt die Prüfpunkte für `NO_COLOR` und eigene Themes. Die
-[Versionshinweise](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)
+Öffne **Migrationsleitfaden v8.0.0** im Release-Bereich von DOGFOOD. Dort
+findest du die Prüfpunkte für `NO_COLOR` und eigene Themes. Die Versionshinweise
 enthalten die vollständige Liste der Änderungen.
+
+`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`

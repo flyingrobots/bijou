@@ -171,4 +171,6 @@ livrés ne la satisfont pas actuellement
 
 ## Signaler un problème de migration
 
-Si vous constatez une régression lors de la mise à niveau, [ouvrez un ticket](https://github.com/flyingrobots/bijou/issues/new/choose) avec les étapes pour la reproduire.
+Si vous constatez une régression lors de la mise à niveau, ouvrez un ticket avec les étapes pour la reproduire.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

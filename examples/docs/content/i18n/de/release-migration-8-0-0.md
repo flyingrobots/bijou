@@ -161,4 +161,6 @@ Presets diese derzeit nicht erfüllen
 
 ## Probleme bei der Migration melden
 
-Wenn beim Upgrade eine Regression auftritt, [eröffne ein Issue](https://github.com/flyingrobots/bijou/issues/new/choose) mit Schritten zur Reproduktion.
+Wenn beim Upgrade eine Regression auftritt, eröffne ein Issue mit Schritten zur Reproduktion.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

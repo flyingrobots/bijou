@@ -156,4 +156,6 @@ presets do not currently satisfy it
 
 ## Report migration issues
 
-If you encounter a regression while upgrading, [open an issue](https://github.com/flyingrobots/bijou/issues/new/choose) with a reproduction.
+If you encounter a regression while upgrading, open an issue with a reproduction.
+
+`https://github.com/flyingrobots/bijou/issues/new/choose`

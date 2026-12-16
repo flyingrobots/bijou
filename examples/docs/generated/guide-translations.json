@@ -3502,7 +3502,9 @@
     "",
     "## Probleme bei der Migration melden",
     "",
-    "Wenn beim Upgrade eine Regression auftritt, [eröffne ein Issue](https://github.com/flyingrobots/bijou/issues/new/choose) mit Schritten zur Reproduktion.",
+    "Wenn beim Upgrade eine Regression auftritt, eröffne ein Issue mit Schritten zur Reproduktion.",
+    "",
+    "`https://github.com/flyingrobots/bijou/issues/new/choose`",
     ""
   ],
   "de/release-whats-new-8-0-0": [
@@ -3614,10 +3616,11 @@
     "",
     "## Auf 8.0.0 aktualisieren",
     "",
-    "Der [Migrationsleitfaden](./release-migration-8-0-0.md)",
-    "beschreibt die Prüfpunkte für `NO_COLOR` und eigene Themes. Die",
-    "[Versionshinweise](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)",
+    "Öffne **Migrationsleitfaden v8.0.0** im Release-Bereich von DOGFOOD. Dort",
+    "findest du die Prüfpunkte für `NO_COLOR` und eigene Themes. Die Versionshinweise",
     "enthalten die vollständige Liste der Änderungen.",
+    "",
+    "`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`",
     ""
   ],
   "de/secondary-example-map": [
@@ -7265,7 +7268,9 @@
     "",
     "## Comunicar problemas de migración",
     "",
-    "Si detectas una regresión al actualizar, [abre un issue](https://github.com/flyingrobots/bijou/issues/new/choose) con los pasos para reproducirla.",
+    "Si detectas una regresión al actualizar, abre un issue con los pasos para reproducirla.",
+    "",
+    "`https://github.com/flyingrobots/bijou/issues/new/choose`",
     ""
   ],
   "es/release-whats-new-8-0-0": [
@@ -7374,10 +7379,11 @@
     "",
     "## Actualizar a 8.0.0",
     "",
-    "La [guía de migración](./release-migration-8-0-0.md)",
-    "detalla qué comprobar con `NO_COLOR` y los temas personalizados. Las",
-    "[notas de la versión](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)",
-    "recogen todos los cambios.",
+    "Abre **Guía de migración v8.0.0** en la sección de versiones de DOGFOOD",
+    "para ver qué comprobar con `NO_COLOR` y los temas personalizados. Las notas",
+    "de la versión recogen todos los cambios.",
+    "",
+    "`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`",
     ""
   ],
   "es/secondary-example-map": [
@@ -11033,7 +11039,9 @@
     "",
     "## Signaler un problème de migration",
     "",
-    "Si vous constatez une régression lors de la mise à niveau, [ouvrez un ticket](https://github.com/flyingrobots/bijou/issues/new/choose) avec les étapes pour la reproduire.",
+    "Si vous constatez une régression lors de la mise à niveau, ouvrez un ticket avec les étapes pour la reproduire.",
+    "",
+    "`https://github.com/flyingrobots/bijou/issues/new/choose`",
     ""
   ],
   "fr/release-whats-new-8-0-0": [
@@ -11141,10 +11149,11 @@
     "",
     "## Passer à la version 8.0.0",
     "",
-    "Le [guide de migration](./release-migration-8-0-0.md)",
-    "indique quoi vérifier pour `NO_COLOR` et les thèmes personnalisés. Les",
-    "[notes de version](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)",
-    "donnent la liste complète des changements.",
+    "Ouvrez **Guide de migration v8.0.0** dans la section des versions de DOGFOOD",
+    "pour savoir quoi vérifier avec `NO_COLOR` et les thèmes personnalisés. Les",
+    "notes de version donnent la liste complète des changements.",
+    "",
+    "`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`",
     ""
   ],
   "fr/secondary-example-map": [

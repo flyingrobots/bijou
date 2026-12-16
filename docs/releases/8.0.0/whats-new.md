@@ -98,6 +98,10 @@ Everything that accumulated on `main` since `7.2.0`:
 
 ## Upgrade to 8.0.0
 
-Read the [migration guide](./migration-guide.md) for checks to run in your app,
-including `NO_COLOR` and custom themes. See the [release notes](https://github.com/flyingrobots/bijou/releases/tag/v8.0.0)
-for the full change list.
+Open **Migration Guide v8.0.0** in DOGFOOD’s Release section for checks to
+run in your app, including `NO_COLOR` and custom themes. The complete change
+list is in the release notes.
+
+The [migration guide](./migration-guide.md) is also available in the checkout.
+
+`https://github.com/flyingrobots/bijou/releases/tag/v8.0.0`
