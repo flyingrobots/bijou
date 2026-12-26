@@ -14,7 +14,7 @@ export interface FrameBridgeOptions {
 /** The `SurfacePresenter` a canvas mount runs with, in front of a swappable presenter. */
 export interface FrameBridge extends SurfacePresenter {
   /** Present to `next` from now on, starting with a full refresh of the last frame. */
-  setPresenter(next: BijouCanvasPresenter | null, gridChanged?: boolean): void;
+  setPresenter(next: BijouCanvasPresenter | null): void;
   /**
    * Present the last frame again, in full, on the next animation frame. A
    * canvas loses its picture when its pixel size is set, and a resize that
@@ -123,13 +123,15 @@ export function createFrameBridge(options: FrameBridgeOptions): FrameBridge {
       pending = frame;
       schedule();
     },
-    setPresenter(next, gridChanged) {
+    onResize() {
+      // Only the runtime can confirm that a replacement frame is coming.
+      // Crash mode ignores resize and needs its queued or visible frame.
+      shown = null;
+      pending = null;
+      force = true;
+    },
+    setPresenter(next) {
       presenter = next;
-      if (gridChanged === true) {
-        // Neither old frame fits. Wait for the runtime's resize frame.
-        shown = null;
-        pending = null;
-      }
       requeue();
     },
     refresh() {
