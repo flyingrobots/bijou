@@ -123,6 +123,13 @@ export function createFrameBridge(options: FrameBridgeOptions): FrameBridge {
       pending = frame;
       schedule();
     },
+    onResize() {
+      // Only the runtime can confirm that a replacement frame is coming.
+      // Crash mode ignores resize and needs its queued or visible frame.
+      shown = null;
+      pending = null;
+      force = true;
+    },
     setPresenter(next) {
       presenter = next;
       requeue();

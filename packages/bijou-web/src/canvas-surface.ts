@@ -1,14 +1,14 @@
-import type { BijouCanvasBox, BijouCanvasElement, BijouCanvasResize } from './canvas-contract.js';
+import type { BijouCanvasBox, BijouCanvasElement, BijouCanvasPresenter, BijouCanvasResize } from './canvas-contract.js';
 import type { WebGridSize } from './pointer.js';
 import type { WebListenerOptions, WebPointerEvent, WebPointerSurface, WebRect } from './web-dom.js';
 
-/** Physical pixels per cell. */
+/** Pixels per cell in the active presenter’s units. */
 export interface CellPx {
   readonly width: number;
   readonly height: number;
 }
 
-/** A resize plus the grid and physical canvas size it gives. */
+/** A resize plus the grid and layout size it gives. */
 export interface CanvasGeometry {
   readonly size: BijouCanvasResize;
   readonly grid: WebGridSize;
@@ -17,13 +17,17 @@ export interface CanvasGeometry {
 }
 
 /**
- * The grid a box holds: physical size divided by the cell size, floored, as
- * Geordi's `presenterGridGeometry()` computes it. The physical size is the
- * device-pixel content box when observed, else `round(css * dpr)`.
+ * Canvas2D scales the context by DPR, so its cells occupy CSS pixels.
+ * Atlas presenters use physical pixels from the measured or inferred backing box.
  */
-export function canvasGeometry(box: BijouCanvasBox, dpr: number, cellPx: CellPx): CanvasGeometry {
+export function canvasGeometry(
+  box: BijouCanvasBox,
+  dpr: number,
+  cellPx: CellPx,
+  units: BijouCanvasPresenter['cellUnits'] = 'css',
+): CanvasGeometry {
   const device = box.devicePixelContentBox;
-  const canvasPx = device ?? {
+  const canvasPx = units === 'css' ? { width: box.cssWidth, height: box.cssHeight } : device ?? {
     width: Math.max(1, Math.round(box.cssWidth * dpr)),
     height: Math.max(1, Math.round(box.cssHeight * dpr)),
   };

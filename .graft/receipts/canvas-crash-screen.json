@@ -1,0 +1,22 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "AE0F3F51-684F-4886-A4FC-F1783C6E2A0D",
+  "agent": "codex",
+  "task": "Keep queued and visible crash screens across canvas switches (#1286)",
+  "bytesConsumed": 11620,
+  "filesRead": [
+    "packages/bijou-web/src/canvas-frames.ts",
+    "packages/bijou-web/src/canvas-mount.ts",
+    "packages/bijou-web/src/canvas-switch-fault.test.ts"
+  ],
+  "filesModified": [
+    "docs/topics/bijou-web/README.md",
+    "packages/bijou-web/src/canvas-frames.ts",
+    "packages/bijou-web/src/canvas-mount.ts",
+    "packages/bijou-web/src/canvas-switch-fault.test.ts",
+    ".graft/receipts/canvas-crash-screen.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft safe_read bytes for the three changed TypeScript files. Additional bounded shell reads and searches are excluded.",
+  "validation": "All four crash replay cases failed on 6ca3099a. All 314 web tests passed after the fix. The nine focused tests passed ten shuffled runs. Type checking, code size and Code Dojo prepush passed."
+}

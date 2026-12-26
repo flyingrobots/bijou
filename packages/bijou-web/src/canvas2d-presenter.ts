@@ -73,6 +73,7 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('2D canvas context unavailable');
     return {
+      cellUnits: 'css',
       resize(size: BijouCanvasResize): void {
         const dpr = size.dpr > 0 ? size.dpr : 1;
         canvas.width = Math.max(1, Math.floor(size.cssWidth * dpr));

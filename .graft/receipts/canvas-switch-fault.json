@@ -1,0 +1,22 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "AE0F3F51-684F-4886-A4FC-F1783C6E2A0D",
+  "agent": "codex",
+  "task": "Preserve crash frames and release presenters during failed backend switches (#1286)",
+  "bytesConsumed": 19448,
+  "filesRead": [
+    "packages/bijou-web/src/canvas-mount.ts",
+    "packages/bijou-web/src/canvas-stage.ts",
+    "packages/bijou-web/src/canvas-switch-fault.test.ts"
+  ],
+  "filesModified": [
+    "docs/topics/bijou-web/README.md",
+    "packages/bijou-web/src/canvas-mount.ts",
+    "packages/bijou-web/src/canvas-stage.ts",
+    "packages/bijou-web/src/canvas-switch-fault.test.ts",
+    ".graft/receipts/canvas-switch-fault.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft safe_read bytes for the three changed TypeScript files. Additional bounded shell reads and searches are excluded.",
+  "validation": "Both switch fault tests failed on a18bc893 and passed after the fix. All 310 web tests passed locally. The focused file passed ten shuffled runs. Type checking, code size and Code Dojo prepush passed."
+}
