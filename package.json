@@ -151,7 +151,7 @@
     "@flyingrobots/geordi-core": "file:examples/web-gpu/vendor/flyingrobots-geordi-core-0.1.0.tgz",
     "@flyingrobots/geordi-bijou-gpu": "file:examples/web-gpu/vendor/flyingrobots-geordi-bijou-gpu-0.1.0.tgz",
     "@playwright/test": "1.64.1",
-    "vite": "8.3.5",
+    "vite": "8.4.6",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
