@@ -436,7 +436,7 @@ and the default textarea is visually hidden when they have an inline style.
 | `done` | Resolves when the run ends by `stop()` or app quit; rejects on a presenter fault. |
 | `model()` | The app's latest model. |
 | `cellFromPoint(x, y)` | The 0-based cell under a client point. |
-| `switchBackend(next)` | Builds `next` on a fresh canvas while the old one still shows, then swaps the pointer listeners, draws a fresh frame if the grid changes or re-presents the last frame otherwise, disposes the old presenter and removes the old canvas. The run, model and textarea stay, and focus stays on the textarea. Switches run one at a time. If `next` cannot start, it rejects and the current backend stays. After `stop()` it rejects with `BIJOU_WEB_CANVAS_STOPPED`. |
+| `switchBackend(next)` | Builds `next` on a fresh canvas while the old one still shows, then swaps the pointer listeners, draws a fresh frame if the grid changes or re-presents the last frame otherwise, disposes the old presenter and removes the old canvas. The run, model and textarea stay, and focus stays on the textarea. Switches run one at a time. If `next` cannot start, it rejects and the current backend stays. If a resize listener throws during activation, the switch and `done` reject and the mount releases both presenters. After `stop()` it rejects with `BIJOU_WEB_CANVAS_STOPPED`. |
 | `stop()` | Aborts pending switches, ends the run, and removes every listener, observer, frame, timer, presenter, canvas and textarea the mount added. Returns the same promise on every call. |
 
 A switch still waiting on an async factory when `stop()` is called rejects
