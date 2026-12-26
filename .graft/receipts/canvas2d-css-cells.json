@@ -1,0 +1,28 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "AE0F3F51-684F-4886-A4FC-F1783C6E2A0D",
+  "agent": "codex",
+  "task": "Size the built-in Canvas2D grid and pointer bounds in CSS pixels (#1059)",
+  "bytesConsumed": 7069,
+  "filesRead": [
+    "docs/typescript-code-standards.editors-edition.md"
+  ],
+  "filesModified": [
+    "docs/CHANGELOG.md",
+    "docs/topics/bijou-web/README.md",
+    "packages/bijou-web/src/canvas-contract.ts",
+    "packages/bijou-web/src/canvas-frames.ts",
+    "packages/bijou-web/src/canvas-mount.ts",
+    "packages/bijou-web/src/canvas-options.ts",
+    "packages/bijou-web/src/canvas-stage.ts",
+    "packages/bijou-web/src/canvas-surface.test.ts",
+    "packages/bijou-web/src/canvas-surface.ts",
+    "packages/bijou-web/src/canvas-watch.ts",
+    "packages/bijou-web/src/canvas2d-presenter.test.ts",
+    "packages/bijou-web/src/canvas2d-presenter.ts",
+    ".graft/receipts/canvas2d-css-cells.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft safe_read returned the standards outline. Additional bounded shell reads and searches covered the canvas implementation, tests, reference and project rules. These are excluded from the Graft metrics.",
+  "validation": "The four regression tests failed on main and passed after the fix. All 308 web tests passed locally. The focused pair passed ten shuffled runs. Type checking, code size and Code Dojo prepush passed."
+}

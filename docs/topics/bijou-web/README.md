@@ -266,7 +266,7 @@ whole life of the mount; switching backends never restarts it.
 | --- | --- |
 | `presenters` | `{ webgpu?, webgl2?, canvas2d? }`: one `BijouCanvasPresenterFactory` per backend. Required. |
 | `createCanvas` | Creates one canvas, for example `() => document.createElement('canvas')`. Required. Its return type is what the factories receive. |
-| `cellPx` | `{ width, height }`: physical pixels per cell, the glyph atlas's cell size. Required. |
+| `cellPx` | `{ width, height }`: pixels per cell in the presenter's units. Required. |
 | `backend` | `'auto'` (default), `'webgpu'`, `'webgl2'` or `'canvas2d'`. |
 | `isBackendUnavailable` | Tells unavailability from a renderer fault. Defaults to `isGpuBackendUnavailable`: `error.code === 'GEORDI_E_BIJOU_BACKEND_UNAVAILABLE'`. |
 | `createTextarea` | Creates the hidden textarea. Defaults to `container.ownerDocument.createElement('textarea')`. |
@@ -306,6 +306,7 @@ interface BijouCanvasResize {
 }
 
 interface BijouCanvasPresenter {
+  readonly cellUnits?: 'css' | 'physical';
   present(current: BijouCanvasFrame, target: BijouCanvasFrame,
     ctx: { readonly forceFullRefresh?: boolean }): void;
   resize(size: BijouCanvasResize): void;
@@ -396,10 +397,18 @@ while drawing is outside the runtime's crash mode: the mount ends the run and
 
 ### Size, input and focus
 
-The mount observes the container's content box, preferring the
-device-pixel content box, and the device pixel ratio. The grid is the
-physical size divided by `cellPx`, floored: physical size is the
-device-pixel box when observed, else `round(css * dpr)`. Each new box calls
+The mount divides the container size by `cellPx` in the active presenter's
+units, rounding down to whole cells with a minimum of one per axis. The
+pointer surface covers those cells in the same units.
+
+- `createCanvas2dPresenter()` sets `cellUnits` to `'css'`. Match `cellPx` to
+  its CSS cell width and height. At 800 × 480 CSS pixels with 10 × 20 cells,
+  the grid stays 80 × 24 even when the device pixel ratio doubles.
+- Presenters that omit `cellUnits` or specify `'physical'` use the device-pixel
+  content box when observed, otherwise `round(css * dpr)`. This preserves
+  the physical cell size of Geordi's glyph atlas.
+
+Each new box calls
 the presenter's `resize()` and resizes `ctx.runtime`, which sends the app a
 resize message. A box with zero width or height is ignored, so a mount into a
 hidden container waits, with nothing added, until the first box with area.
@@ -427,7 +436,7 @@ and the default textarea is visually hidden when they have an inline style.
 | `done` | Resolves when the run ends by `stop()` or app quit; rejects on a presenter fault. |
 | `model()` | The app's latest model. |
 | `cellFromPoint(x, y)` | The 0-based cell under a client point. |
-| `switchBackend(next)` | Builds `next` on a fresh canvas while the old one still shows, then swaps the pointer listeners, re-presents the last frame with a full refresh, disposes the old presenter and removes the old canvas. The run, model and textarea stay, and focus stays on the textarea. Switches run one at a time. If `next` cannot start, it rejects and the current backend stays. After `stop()` it rejects with `BIJOU_WEB_CANVAS_STOPPED`. |
+| `switchBackend(next)` | Builds `next` on a fresh canvas while the old one still shows, then swaps the pointer listeners, draws a fresh frame if the grid changes or re-presents the last frame otherwise, disposes the old presenter and removes the old canvas. The run, model and textarea stay, and focus stays on the textarea. Switches run one at a time. If `next` cannot start, it rejects and the current backend stays. After `stop()` it rejects with `BIJOU_WEB_CANVAS_STOPPED`. |
 | `stop()` | Aborts pending switches, ends the run, and removes every listener, observer, frame, timer, presenter, canvas and textarea the mount added. Returns the same promise on every call. |
 
 A switch still waiting on an async factory when `stop()` is called rejects

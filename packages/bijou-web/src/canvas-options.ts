@@ -27,7 +27,7 @@ export interface MountBijouCanvasOptions<C extends BijouCanvasElement> {
    * removes the canvas itself. Its return type is what the factories receive.
    */
   readonly createCanvas: () => C;
-  /** Physical pixels per cell, such as the glyph atlas's `cellPxW` and `cellPxH`. */
+  /** Pixels per cell in the presenter's units. Match the Canvas2D cell size or the atlas dimensions. */
   readonly cellPx: { readonly width: number; readonly height: number };
   /** `'auto'` (the default) walks `webgpu`, `webgl2`, `canvas2d`; a name forces one. */
   readonly backend?: BijouCanvasBackendChoice;
