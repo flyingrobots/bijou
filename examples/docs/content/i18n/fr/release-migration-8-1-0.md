@@ -4,7 +4,7 @@ summary: "Vérifier la taille des cellules et le changement de présentateur."
 ---
 # Passer à Bijou 8.1.0
 
-**8.1.0-alpha.1 est une préversion.** Utilisez la même version pour tous
+**8.1.0-alpha.2 est une préversion.** Utilisez la même version pour tous
 les paquets Bijou. Pour les déploiements stables, gardez la version 8.0.0.
 
 1. Donnez à `cellPx` les valeurs CSS de `cellWidth` et `cellHeight` dans
@@ -15,3 +15,4 @@ les paquets Bijou. Pour les déploiements stables, gardez la version 8.0.0.
    puis après un redimensionnement et un changement de moteur.
 4. Gérez les rejets de `switchBackend()` et `done`. Si un gestionnaire lève
    une exception pendant le changement, remontez la vue.
+5. Vérifiez que le curseur de soulignement reste visible sur une espace.

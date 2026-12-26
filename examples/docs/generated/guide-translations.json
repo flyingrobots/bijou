@@ -3514,7 +3514,7 @@
     "---",
     "# Migration auf Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 ist eine Vorschau.** Verwende für alle Bijou-Pakete dieselbe",
+    "**8.1.0-alpha.2 ist eine Vorschau.** Verwende für alle Bijou-Pakete dieselbe",
     "Version. Für den stabilen Betrieb bleibt 8.0.0 die richtige Wahl.",
     "",
     "1. Setze `cellPx` auf die CSS-Werte von `cellWidth` und `cellHeight` in",
@@ -3525,6 +3525,7 @@
     "   Zeigerposition, auch nach einer Größenänderung und einem Backendwechsel.",
     "4. Behandle Fehler von `switchBackend()` und `done`. Wirft ein Listener",
     "   beim Wechsel eine Ausnahme, starte die Ansicht neu.",
+    "5. Prüfe, ob ein Unterstrich als Cursor auf einem Leerzeichen sichtbar bleibt.",
     ""
   ],
   "de/release-whats-new-8-0-0": [
@@ -3650,7 +3651,7 @@
     "---",
     "# Was ist neu in Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 ist eine Vorschau.** Die stabile Version bleibt 8.0.0.",
+    "**8.1.0-alpha.2 ist eine Vorschau.** Die stabile Version bleibt 8.0.0.",
     "",
     "Bei 805 × 410 CSS-Pixeln und Zellen von 10 × 20 CSS-Pixeln zeigt der",
     "integrierte Canvas2D-Presenter 80 Spalten und 20 Zeilen. Bei doppelter",
@@ -3661,6 +3662,8 @@
     "Atlas-Presenter verwenden weiterhin physische Pixel. Fehlermeldungen",
     "bleiben beim Wechsel sichtbar. Löst ein Größenänderungslistener während",
     "des Wechsels eine Ausnahme aus, gibt die Anwendung beide Presenter frei.",
+    "",
+    "Canvas2D zeichnet nun auch bei Leerzeichen Unter- und Durchstreichungen. Ein Unterstrich als Cursor bleibt auf Leerzeichen sichtbar.",
     ""
   ],
   "de/secondary-example-map": [
@@ -7320,7 +7323,7 @@
     "---",
     "# Migrar a Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 es una versión preliminar.** Usa la misma versión para",
+    "**8.1.0-alpha.2 es una versión preliminar.** Usa la misma versión para",
     "todos los paquetes de Bijou. Para despliegues estables, conserva 8.0.0.",
     "",
     "1. Asigna a `cellPx` los valores CSS de `cellWidth` y `cellHeight` en",
@@ -7331,6 +7334,7 @@
     "   Repite la prueba tras cambiar el tamaño y el motor de renderizado.",
     "4. Gestiona los errores de `switchBackend()` y `done`. Si un controlador",
     "   lanza una excepción durante el cambio, vuelve a montar la vista.",
+    "5. Comprueba que el cursor de subrayado siga visible sobre un espacio.",
     ""
   ],
   "es/release-whats-new-8-0-0": [
@@ -7453,7 +7457,7 @@
     "---",
     "# Novedades de Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 es una versión preliminar.** La versión estable sigue siendo 8.0.0.",
+    "**8.1.0-alpha.2 es una versión preliminar.** La versión estable sigue siendo 8.0.0.",
     "",
     "En 805 × 410 píxeles CSS con celdas de 10 × 20 píxeles CSS, el presentador",
     "Canvas2D integrado muestra 80 columnas y 20 filas. Al duplicar la densidad",
@@ -7464,6 +7468,8 @@
     "Los presentadores de atlas conservan los píxeles físicos. La pantalla de",
     "error sigue visible al cambiar de motor. Si un controlador de cambio de",
     "tamaño lanza una excepción durante el cambio, se liberan ambos presentadores.",
+    "",
+    "Canvas2D ahora dibuja el subrayado y el tachado en los espacios. El cursor de subrayado sigue visible sobre un espacio.",
     ""
   ],
   "es/secondary-example-map": [
@@ -11131,7 +11137,7 @@
     "---",
     "# Passer à Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 est une préversion.** Utilisez la même version pour tous",
+    "**8.1.0-alpha.2 est une préversion.** Utilisez la même version pour tous",
     "les paquets Bijou. Pour les déploiements stables, gardez la version 8.0.0.",
     "",
     "1. Donnez à `cellPx` les valeurs CSS de `cellWidth` et `cellHeight` dans",
@@ -11142,6 +11148,7 @@
     "   puis après un redimensionnement et un changement de moteur.",
     "4. Gérez les rejets de `switchBackend()` et `done`. Si un gestionnaire lève",
     "   une exception pendant le changement, remontez la vue.",
+    "5. Vérifiez que le curseur de soulignement reste visible sur une espace.",
     ""
   ],
   "fr/release-whats-new-8-0-0": [
@@ -11263,7 +11270,7 @@
     "---",
     "# Nouveautés de Bijou 8.1.0",
     "",
-    "**8.1.0-alpha.1 est une préversion.** La version stable reste la 8.0.0.",
+    "**8.1.0-alpha.2 est une préversion.** La version stable reste la 8.0.0.",
     "",
     "Dans un conteneur de 805 × 410 pixels CSS avec des cellules de 10 × 20",
     "pixels CSS, le présentateur Canvas2D intégré affiche 80 colonnes et 20 lignes.",
@@ -11274,6 +11281,8 @@
     "Les présentateurs à atlas conservent les pixels physiques. L’écran d’erreur",
     "reste visible lors du changement de moteur. Si un gestionnaire de redimensionnement",
     "lève une exception pendant le changement, les deux présentateurs sont libérés.",
+    "",
+    "Canvas2D peut désormais souligner et barrer les espaces. Le curseur en forme de trait de soulignement reste visible sur une espace.",
     ""
   ],
   "fr/secondary-example-map": [
