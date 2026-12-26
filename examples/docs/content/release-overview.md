@@ -39,7 +39,7 @@ at startup — see the Release pages for the current version.
 - open `CHANGELOG History` to move through release version boundaries
 - open `Migration Guide` if you are upgrading from a prior major/minor
 
-What’s New and the migration guide describe the stable v8.0.0 release.
+These guides cover {{RELEASE_VERSION}}. Alpha, beta and RC versions are previews.
 The teaching book and its 7.2.0 application live in the
 job-monitor companion repository.
 

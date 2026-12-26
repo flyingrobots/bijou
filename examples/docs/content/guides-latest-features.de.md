@@ -114,10 +114,9 @@ npm run check:dogfood:title
 npm run check:dogfood:prompt
 ```
 
-## Bijou 8 auf main
+## Bijou 8.0.0
 
-8.0.0 ist auf `main` vorbereitet und noch nicht veröffentlicht. **Release → Was
-ist neu in v8.0.0** enthält die vollständige Liste; die wichtigsten Neuerungen:
+Die stabile Version 8.0.0 enthält unter anderem folgende Neuerungen.
 
 - Rechts-nach-links-Layout: `createBijou({ direction: 'rtl' })` oder eine Option
   `direction`. `breadcrumb()`, `progressBar()`, `stepper()`, `paginator()`,

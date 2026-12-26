@@ -6,6 +6,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyi
 
 ## [Unreleased]
 
+## [8.1.0-alpha.1]
+
 ### Fixed
 
 - `@flyingrobots/bijou-web` now sizes the built-in Canvas2D grid and pointer area in CSS pixels on HiDPI displays, including after fallback and backend switches. Atlas presenters retain physical cells (#1059).

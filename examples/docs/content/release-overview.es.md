@@ -25,7 +25,7 @@ páginas Release muestran la versión actual.
 - Abre `Historial de CHANGELOG` para recorrer límites de versión.
 - Abre `Guía de migración` si actualizas desde un major/minor anterior.
 
-Novedades y la guía de migración describen la versión estable 8.0.0.
+Estas guías cubren {{RELEASE_VERSION}}. Las versiones alfa, beta y RC son preliminares.
 El libro didáctico y su aplicación 7.2.0 están en el
 repositorio del job monitor.
 
