@@ -26,7 +26,7 @@ package.json gelesen; die Release-Seiten zeigen die aktuelle Version.
 - Öffne `Migrationsleitfaden`, wenn du von einem früheren Major/Minor
   aktualisierst.
 
-Was ist neu und der Migrationsleitfaden beschreiben die stabile Version 8.0.0.
+Die Leitfäden behandeln {{RELEASE_VERSION}}. Alpha-, Beta- und RC-Versionen sind Vorschauen.
 Das Lehrbuch und seine Anwendung auf Basis von 7.2.0 liegen im
 Job-Monitor-Begleitdepot.
 

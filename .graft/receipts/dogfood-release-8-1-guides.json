@@ -1,0 +1,37 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "AE0F3F51-684F-4886-A4FC-F1783C6E2A0D",
+  "agent": "codex",
+  "task": "Supply the missing DOGFOOD release guides for 8.1.0-alpha.1 (#1287)",
+  "bytesConsumed": 15101,
+  "filesRead": [
+    "docs/releases/8.1.0/README.md",
+    "docs/releases/8.1.0/migration-guide.md",
+    "docs/releases/8.1.0/whats-new.md",
+    "tests/dogfood-current-guides.test.ts"
+  ],
+  "filesModified": [
+    "docs/releases/8.1.0/README.md",
+    "docs/releases/8.1.0/migration-guide.md",
+    "docs/releases/8.1.0/whats-new.md",
+    "examples/docs/content/guides-latest-features.de.md",
+    "examples/docs/content/guides-latest-features.es.md",
+    "examples/docs/content/guides-latest-features.fr.md",
+    "examples/docs/content/i18n/de/release-migration-8-1-0.md",
+    "examples/docs/content/i18n/de/release-whats-new-8-1-0.md",
+    "examples/docs/content/i18n/es/release-migration-8-1-0.md",
+    "examples/docs/content/i18n/es/release-whats-new-8-1-0.md",
+    "examples/docs/content/i18n/fr/release-migration-8-1-0.md",
+    "examples/docs/content/i18n/fr/release-whats-new-8-1-0.md",
+    "examples/docs/content/release-overview.de.md",
+    "examples/docs/content/release-overview.es.md",
+    "examples/docs/content/release-overview.fr.md",
+    "examples/docs/content/release-overview.md",
+    "examples/docs/generated/guide-translations.json",
+    "tests/dogfood-current-guides.test.ts",
+    ".graft/receipts/dogfood-release-8-1-guides.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft safe_read bytes for the release-line pages and reader test. Additional bounded shell reads and searches are excluded.",
+  "validation": "Reproduced the startup ENOENT, fixed guide ID failure and missing translations. 132 tests passed locally. Type checking, preflight, web GPU build, generated data and localization gates passed."
+}

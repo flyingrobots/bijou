@@ -70,9 +70,25 @@ describe('current DOGFOOD documentation', () => {
     }
   });
 
-  it('presents the v8 release guides as current documentation', () => {
-    expect(guideDocBody(guide('release-whats-new-8-0-0'))).toMatch(/^# What's New in Bijou 8\.0\.0\n/);
-    expect(guideDocBody(guide('release-migration-8-0-0'))).toMatch(/^# Migrating to Bijou 8\.0\.0\n/);
+  const line = BIJOU_VERSION.split('-')[0] ?? BIJOU_VERSION;
+  const slug = line.replaceAll('.', '-');
+  it('presents the running release line as current documentation', () => {
+    const changes = guideDocBody(guide(`release-whats-new-${slug}`));
+    const migration = guideDocBody(guide(`release-migration-${slug}`));
+    expect(changes.startsWith(`# What's New in Bijou ${line}\n`)).toBe(true);
+    expect(migration.startsWith(`# Migrating to Bijou ${line}\n`)).toBe(true);
+  });
+
+  it.each(['de', 'es', 'fr'])('opens both translated release guides in %s', (locale) => {
+    const port = createRuntimeLocalizationPort(createDocsI18nRuntime({ locale }));
+    for (const id of [`release-whats-new-${slug}`, `release-migration-${slug}`]) {
+      const doc = guide(id);
+      const body = guideDocBody(doc, port);
+      expect(body.startsWith('# ')).toBe(true);
+      expect(body).not.toBe(doc.body);
+      expect(body).toContain(BIJOU_VERSION);
+      expect(guideDocTitle(doc, port)).not.toBe(doc.title);
+    }
   });
 
   it('labels frozen reader articles without altering their underlying source bodies', () => {
