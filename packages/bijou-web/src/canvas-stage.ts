@@ -15,8 +15,8 @@ export interface CanvasStageInput<C extends BijouCanvasElement> {
   readonly bridge: FrameBridge;
   /** The ladder request of the first mount; a switch reuses it with its own choice and token. */
   readonly request: Omit<LadderRequest<C>, 'choice' | 'token'>;
-  /** Select the new presenter's cell units and report whether its grid changed. */
-  readonly onSwitch: (presenter: BijouCanvasPresenter) => boolean;
+  /** Install the presenter before resize can synchronously draw a crash frame. */
+  readonly onSwitch: (presenter: BijouCanvasPresenter) => void;
   /** Called when a presenter throws outside `present()`. */
   readonly onFault: (error: unknown) => void;
 }
@@ -68,10 +68,18 @@ export function createCanvasStage<C extends BijouCanvasElement>(
     const focused = hasFocus(container, textarea);
     const old = live;
     live = next;
-    surface.retarget(next.canvas);
-    bridge.setPresenter(next.presenter, input.onSwitch(next.presenter));
-    old.presenter.dispose();
-    detachNode(container, old.canvas);
+    try {
+      surface.retarget(next.canvas);
+      input.onSwitch(next.presenter);
+    } catch (error: unknown) {
+      // The live presenter belongs to teardown. No further switch may run.
+      close();
+      input.onFault(error);
+      throw error;
+    } finally {
+      old.presenter.dispose();
+      detachNode(container, old.canvas);
+    }
     if (focused && !hasFocus(container, textarea)) textarea.focus();
   };
   const run = async (next: BijouCanvasBackend): Promise<void> => {
