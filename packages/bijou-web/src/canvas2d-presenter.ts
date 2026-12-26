@@ -104,12 +104,15 @@ export function createCanvas2dPresenter<C extends Canvas2dElementLike>(
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           if ((flags & FLAG_EMPTY) !== 0) continue;
           const glyph = decodeGlyph(target.buffer, off, target.sideTable);
-          if (glyph === ' ') continue;
+          const decorated = (flags & (UNDERLINE_MASK | FLAG_STRIKETHROUGH)) !== 0;
+          if (glyph === ' ' && !decorated) continue;
           ctx.globalAlpha = (flags & FLAG_DIM) !== 0 ? 0.55 : 1;
-          ctx.font = `${(flags & FLAG_BOLD) !== 0 ? '700' : '400'} ${String(fontSize)}px ${fontFamily}`;
-          ctx.fillStyle = fg;
-          ctx.fillText(glyph, x, y + 2);
-          if ((flags & UNDERLINE_MASK) !== 0 || (flags & FLAG_STRIKETHROUGH) !== 0) {
+          if (glyph !== ' ') {
+            ctx.font = `${(flags & FLAG_BOLD) !== 0 ? '700' : '400'} ${String(fontSize)}px ${fontFamily}`;
+            ctx.fillStyle = fg;
+            ctx.fillText(glyph, x, y + 2);
+          }
+          if (decorated) {
             ctx.strokeStyle = fg;
             ctx.lineWidth = 1;
             ctx.beginPath();

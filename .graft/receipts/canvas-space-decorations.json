@@ -1,0 +1,20 @@
+{
+  "schema": "graft.receipt.v1",
+  "sessionId": "42E4878C-E699-4B41-9BE9-38A5ED86C8FD",
+  "agent": "codex",
+  "task": "Render Canvas2D decorations on spaces without drawing space glyphs (#1067)",
+  "bytesConsumed": 8797,
+  "filesRead": [
+    "packages/bijou-web/src/canvas2d-presenter.ts",
+    "packages/bijou-web/src/canvas2d-decorations.test.ts"
+  ],
+  "filesModified": [
+    "docs/CHANGELOG.md",
+    "packages/bijou-web/src/canvas2d-presenter.ts",
+    "packages/bijou-web/src/canvas2d-decorations.test.ts",
+    ".graft/receipts/canvas-space-decorations.json"
+  ],
+  "tripwires": [],
+  "metricsScope": "Graft safe_read bytes returned for the changed TypeScript files after editing. Earlier reads and bounded shell excerpts excluded.",
+  "validation": "The original presenter produced no strokes. Removing the early return alone drew four space glyphs. The fix passed 315 web tests, ten shuffled focused runs, type checks and code size."
+}
