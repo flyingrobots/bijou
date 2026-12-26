@@ -110,7 +110,7 @@ export async function mountBijouCanvas<Model, C extends BijouCanvasElement>(
     onSwitch(presenter) {
       const { grid } = watch.selectPresenter(presenter, geometry);
       const changed = grid.columns !== ctx.runtime.columns || grid.rows !== ctx.runtime.rows;
-      bridge.setPresenter(presenter, changed);
+      bridge.setPresenter(presenter);
       if (changed) ctx.runtime.resize(grid.columns, grid.rows);
     },
   }, first);
