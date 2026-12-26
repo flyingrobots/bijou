@@ -1,6 +1,6 @@
 {
   "name": "@flyingrobots/bijou-bun",
-  "version": "8.1.0-alpha.1",
+  "version": "8.1.0-alpha.2",
   "description": "Bun host adapter for bijou — process I/O and startup policy over the shared terminal host.",
   "type": "module",
   "sideEffects": false,
@@ -24,11 +24,11 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@flyingrobots/bijou-terminal-host": "8.1.0-alpha.1",
-    "@flyingrobots/bijou-tui": "8.1.0-alpha.1"
+    "@flyingrobots/bijou-terminal-host": "8.1.0-alpha.2",
+    "@flyingrobots/bijou-tui": "8.1.0-alpha.2"
   },
   "peerDependencies": {
-    "@flyingrobots/bijou": "8.1.0-alpha.1"
+    "@flyingrobots/bijou": "8.1.0-alpha.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

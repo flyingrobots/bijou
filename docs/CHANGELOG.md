@@ -6,6 +6,8 @@ All packages (`@flyingrobots/bijou`, `@flyingrobots/bijou-terminal-host`, `@flyi
 
 ## [Unreleased]
 
+## [8.1.0-alpha.2]
+
 ### Fixed
 
 - The Canvas2D presenter in `@flyingrobots/bijou-web` now draws underlines and strikethroughs on spaces, keeping underline cursors visible over whitespace (#1067).
