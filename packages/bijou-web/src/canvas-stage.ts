@@ -1,5 +1,5 @@
 import type {
-  BijouCanvasAbortToken, BijouCanvasBackend, BijouCanvasContainer, BijouCanvasElement, BijouCanvasTextarea,
+  BijouCanvasAbortToken, BijouCanvasBackend, BijouCanvasContainer, BijouCanvasElement, BijouCanvasPresenter, BijouCanvasTextarea,
 } from './canvas-contract.js';
 import { detachNode, hasFocus } from './canvas-elements.js';
 import { BijouCanvasError } from './canvas-errors.js';
@@ -15,6 +15,8 @@ export interface CanvasStageInput<C extends BijouCanvasElement> {
   readonly bridge: FrameBridge;
   /** The ladder request of the first mount; a switch reuses it with its own choice and token. */
   readonly request: Omit<LadderRequest<C>, 'choice' | 'token'>;
+  /** Select the new presenter's cell units and report whether its grid changed. */
+  readonly onSwitch: (presenter: BijouCanvasPresenter) => boolean;
   /** Called when a presenter throws outside `present()`. */
   readonly onFault: (error: unknown) => void;
 }
@@ -67,7 +69,7 @@ export function createCanvasStage<C extends BijouCanvasElement>(
     const old = live;
     live = next;
     surface.retarget(next.canvas);
-    bridge.setPresenter(next.presenter);
+    bridge.setPresenter(next.presenter, input.onSwitch(next.presenter));
     old.presenter.dispose();
     detachNode(container, old.canvas);
     if (focused && !hasFocus(container, textarea)) textarea.focus();

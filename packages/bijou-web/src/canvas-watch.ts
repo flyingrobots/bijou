@@ -1,4 +1,4 @@
-import type { BijouCanvasBox, BijouCanvasContainer, BijouCanvasHost } from './canvas-contract.js';
+import type { BijouCanvasBox, BijouCanvasContainer, BijouCanvasHost, BijouCanvasPresenter } from './canvas-contract.js';
 import { abortedError } from './canvas-errors.js';
 import type { BijouCanvasAbortSignal } from './canvas-options.js';
 import { canvasGeometry, hasArea, type CanvasGeometry, type CellPx } from './canvas-surface.js';
@@ -11,6 +11,8 @@ export interface CanvasWatch {
   geometry(): CanvasGeometry | null;
   /** Resolves on the first box with area; rejects when the signal aborts first. */
   firstArea(): Promise<CanvasGeometry>;
+  /** Select cell units for the presenter that actually mounted. */
+  selectPresenter(presenter: BijouCanvasPresenter, initial: CanvasGeometry): CanvasGeometry;
   /** Receive every later geometry. */
   onChange(listener: (geometry: CanvasGeometry) => void): void;
   /** Stop listening to the signal; observation continues. */
@@ -32,6 +34,7 @@ export function watchCanvasBox(
 ): CanvasWatch {
   const token = { aborted: false };
   let geometry: CanvasGeometry | null = null;
+  let units: BijouCanvasPresenter['cellUnits'] = 'physical';
   let lastBox: BijouCanvasBox | undefined;
   let listener: ((geometry: CanvasGeometry) => void) | undefined;
   let arrive: (geometry: CanvasGeometry) => void = () => undefined;
@@ -40,7 +43,7 @@ export function watchCanvasBox(
   const update = (box: BijouCanvasBox): void => {
     if (!hasArea(box)) return;
     lastBox = box;
-    geometry = canvasGeometry(box, host.devicePixelRatio(), cellPx);
+    geometry = canvasGeometry(box, host.devicePixelRatio(), cellPx, units);
     arrive(geometry);
     listener?.(geometry);
   };
@@ -57,6 +60,12 @@ export function watchCanvasBox(
     token,
     geometry: () => geometry,
     firstArea: () => first,
+    selectPresenter(presenter, initial) {
+      units = presenter.cellUnits ?? 'physical';
+      const size = geometry?.size ?? initial.size;
+      geometry = canvasGeometry(size, size.dpr, cellPx, units);
+      return geometry;
+    },
     onChange(next) { listener = next; },
     releaseSignal,
     dispose() {

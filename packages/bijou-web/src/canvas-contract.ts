@@ -53,6 +53,8 @@ export interface BijouCanvasResize {
  * satisfies it as it is.
  */
 export interface BijouCanvasPresenter {
+  /** Units of cellPx. Atlas presenters default to physical pixels. */
+  readonly cellUnits?: 'css' | 'physical';
   /**
    * Draw `target`. The union of both frames' `renderDirtyWords` is the
    * damage; `current` is the frame this presenter showed last. Synchronous:

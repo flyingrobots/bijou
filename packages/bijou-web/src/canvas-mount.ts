@@ -22,8 +22,9 @@ async function prepare<C extends BijouCanvasElement>(
   request: LadderRequest<C>,
 ): Promise<{ readonly geometry: CanvasGeometry; readonly first: LadderResult<C> }> {
   try {
-    const geometry = await watch.firstArea();
-    return { geometry, first: await negotiateBackend(request) };
+    const initial = await watch.firstArea();
+    const first = await negotiateBackend(request);
+    return { geometry: watch.selectPresenter(first.presenter, initial), first };
   } catch (error: unknown) {
     watch.dispose();
     throw error;
@@ -38,13 +39,10 @@ function resolveApp<Model>(app: BijouCanvasApp<Model>, ctx: BijouContext): App<M
 /**
  * Mount a TEA app on a `<canvas>` that this function owns inside `container`.
  *
- * In `interactive` mode it waits for the container's first box with area,
- * negotiates a presenter (`'auto'`: `webgpu`, then `webgl2`, then
- * `canvas2d`, each on a fresh canvas, passing over a backend only when it is
- * unavailable), adds a hidden textarea for keyboard, IME and paste input,
- * and runs the app with a `SurfacePresenter` that draws once per animation
- * frame. In any other output mode the app's text goes to the output sinks
- * and no canvas is created.
+ * In `interactive` mode wait for a nonempty box, add a hidden textarea and
+ * draw once per animation frame. Auto tries webgpu, webgl2 then canvas2d,
+ * each on a fresh canvas, skipping only unavailable backends. Other modes
+ * send text to the output sinks without creating a canvas.
  *
  * Rejects with the presenter's own error on a renderer fault or a forced
  * backend's unavailability, with `BIJOU_WEB_CANVAS_NO_BACKEND` when the ladder
@@ -107,7 +105,15 @@ export async function mountBijouCanvas<Model, C extends BijouCanvasElement>(
     control.requestStop();
   };
   const bridge = createFrameBridge({ requestFrame: (callback) => clock.requestFrame(() => { callback(); }), onFault: fail });
-  const stage = createCanvasStage({ container, textarea, surface, bridge, request, onFault: fail }, first);
+  const stage = createCanvasStage({
+    container, textarea, surface, bridge, request, onFault: fail,
+    onSwitch(presenter) {
+      const { grid } = watch.selectPresenter(presenter, geometry);
+      const changed = grid.columns !== ctx.runtime.columns || grid.rows !== ctx.runtime.rows;
+      if (changed) ctx.runtime.resize(grid.columns, grid.rows);
+      return changed;
+    },
+  }, first);
   watch.onChange((next) => {
     const sameGrid = next.grid.columns === ctx.runtime.columns && next.grid.rows === ctx.runtime.rows;
     stage.apply(next, sameGrid);
